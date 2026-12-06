@@ -1,0 +1,12 @@
+{
+  "_readme": "How each element biases its dragons' stats. Base elements are set here; every combined element averages its two parents unless listed under overrides. Numbers are relative weights (higher = more points tend to land in that stat).",
+  "base": {
+    "fire":   { "gathering": 1,   "hunting": 3, "mining": 2,   "logging": 1.5, "fishing": 0.5 },
+    "water":  { "gathering": 1,   "hunting": 1, "mining": 0.5, "logging": 1,   "fishing": 3 },
+    "earth":  { "gathering": 1.5, "hunting": 1, "mining": 3,   "logging": 2,   "fishing": 0.5 },
+    "air":    { "gathering": 3,   "hunting": 2, "mining": 0.5, "logging": 1,   "fishing": 1.5 },
+    "light":  { "gathering": 3,   "hunting": 1, "mining": 1.5, "logging": 1.5, "fishing": 1 },
+    "shadow": { "gathering": 1,   "hunting": 3, "mining": 1.5, "logging": 1,   "fishing": 1.5 }
+  },
+  "overrides": {}
+}

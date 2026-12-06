@@ -1,0 +1,57 @@
+{
+  "_readme": "Every tunable number in DracoHatchery. Times are in seconds unless the key says otherwise.",
+
+  "start": {
+    "gold": 100,
+    "dragons": [
+      { "element": "fire", "name": "Cinder" },
+      { "element": "water", "name": "Brook" },
+      { "element": "earth", "name": "Pebble" },
+      { "element": "air", "name": "Zephyr" },
+      { "element": "light", "name": "Lumen" },
+      { "element": "shadow", "name": "Umbra" }
+    ]
+  },
+
+  "stats": {
+    "names": ["gathering", "hunting", "mining", "logging", "fishing"],
+    "creationPoints": 20,
+    "minPerStat": 1,
+    "maxPerStat": 50
+  },
+
+  "breeding": {
+    "recipe": { "parentA": 0.4, "parentB": 0.4, "combined": 0.2 },
+    "noRecipe": { "parentA": 0.5, "parentB": 0.5 }
+  },
+
+  "map": {
+    "sizeTiles": 36,
+    "plotSizeTiles": 4,
+    "startPlotRadius": 1,
+    "treeDensity": 0.62,
+    "decorDensityClearing": 0.05,
+    "decorDensityForest": 0.12
+  },
+
+  "camera": {
+    "_readme": "Zoom is in screen pixels per art pixel, as a multiple of the device pixel ratio. 1 = a 64px dragon is 64 points wide.",
+    "minZoom": 0.67,
+    "maxZoom": 3,
+    "startZoom": 1,
+    "tapMaxMovePx": 10,
+    "tapMaxMs": 350
+  },
+
+  "wander": {
+    "speedPxPerSec": 18,
+    "idleSecMin": 1.5,
+    "idleSecMax": 5,
+    "stepTilesMax": 4,
+    "hopPeriodSec": 0.32
+  },
+
+  "save": {
+    "autosaveDebounceMs": 400
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "_readme": "Maps sprite sheet cells to element names (as written in the OUTPUT column of the spreadsheet). Cells are read left-to-right, top-to-bottom. Single sprites can also be dropped into assets-source/sprites/single/<element_id>.png (64x64) and override sheet cells. 'facing' is the direction each sprite's head points; the default applies unless an element is listed in facingOverrides.",
+  "cellSize": 64,
+  "sheets": [
+    {
+      "file": "sheet-1.png",
+      "columns": 4,
+      "rows": 4,
+      "elements": [
+        "Fire",
+        "Water",
+        "Earth",
+        "Air",
+        "Light",
+        "Shadow",
+        "Steam",
+        "Magma",
+        "Lightning",
+        "Sun",
+        "Abyssal",
+        "Mud",
+        "Mist",
+        "Life",
+        "Poison",
+        "Sand"
+      ]
+    },
+    {
+      "file": "sheet-2.png",
+      "columns": 4,
+      "rows": 4,
+      "elements": [
+        "Crystal",
+        "Death",
+        "Sky",
+        "Spirit",
+        "Dusk",
+        "Stone",
+        "Ice",
+        "Metal",
+        "Glass",
+        "Plant",
+        "Beast",
+        "Wood",
+        "Ash",
+        "Storm",
+        "Dawn",
+        "Star"
+      ]
+    },
+    {
+      "file": "sheet-3.png",
+      "columns": 4,
+      "rows": 4,
+      "elements": [
+        "Moon",
+        "Starlight",
+        "Space",
+        "Void",
+        "Gravity",
+        "Time",
+        "Aether",
+        "Soul",
+        "Mind",
+        "Dream",
+        "Illusion",
+        "Song",
+        "Holy",
+        "Unholy",
+        "Celestial",
+        "Divinity"
+      ]
+    },
+    {
+      "file": "sheet-4.png",
+      "columns": 4,
+      "rows": 4,
+      "elements": [
+        "Magic",
+        "Arcane",
+        "Alchemy",
+        "Rune",
+        "Necromancy",
+        "Curse",
+        "Fae",
+        "Blood",
+        "Bone",
+        "Wild",
+        "Order",
+        "Chaos",
+        "Fate",
+        "Eldritch",
+        "Frostfire",
+        "Spiritwood"
+      ]
+    }
+  ],
+  "defaultFacing": "left",
+  "facingOverrides": {}
+}

@@ -1,0 +1,74 @@
+// Versioned save format: migrations, validation, and text export/import.
+import { SAVE_VERSION, type GameState } from "./state";
+
+type AnySave = Record<string, unknown> & { version: number };
+
+/**
+ * migrations[n] upgrades a version-n save to version n+1.
+ * When the save format changes: bump SAVE_VERSION in state.ts and add a step here.
+ */
+export const migrations: Record<number, (save: AnySave) => AnySave> = {
+  // 1: (s) => ({ ...s, version: 2, newField: defaultValue }),
+};
+
+export class SaveError extends Error {}
+
+export function migrate(raw: unknown, target = SAVE_VERSION, steps = migrations): GameState {
+  if (!raw || typeof raw !== "object") throw new SaveError("Save data is not an object.");
+  let save = raw as AnySave;
+  if (typeof save.version !== "number") throw new SaveError("Save data has no version number.");
+  if (save.version > target) {
+    throw new SaveError(`This save is from a newer version of the game (v${save.version}). Update the app first.`);
+  }
+  while (save.version < target) {
+    const step = steps[save.version];
+    if (!step) throw new SaveError(`No migration from save version ${save.version}.`);
+    save = step(save);
+  }
+  validate(save);
+  return save as unknown as GameState;
+}
+
+function validate(s: AnySave): void {
+  const need: [string, string][] = [
+    ["gold", "number"],
+    ["mapSeed", "number"],
+    ["nextDragonId", "number"],
+    ["clockOffsetMs", "number"],
+  ];
+  for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
+  for (const k of ["dragons", "discovered", "clearedPlots"]) {
+    if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
+  }
+}
+
+const PREFIX = "DRACOHATCHERY:";
+
+export function exportText(state: GameState): string {
+  const json = JSON.stringify(state);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return PREFIX + btoa(bin);
+}
+
+export function importText(text: string): GameState {
+  const t = text.trim();
+  let json: string;
+  if (t.startsWith(PREFIX)) {
+    try {
+      const bin = atob(t.slice(PREFIX.length).replace(/\s+/g, ""));
+      json = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+    } catch {
+      throw new SaveError("That save text is damaged. Copy the whole thing and try again.");
+    }
+  } else if (t.startsWith("{")) json = t;
+  else throw new SaveError("That doesn't look like a DracoHatchery save.");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new SaveError("That save text is damaged. Copy the whole thing and try again.");
+  }
+  return migrate(raw);
+}

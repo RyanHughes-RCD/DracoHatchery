@@ -1,0 +1,231 @@
+// The HTML layer over the game: top bar, selected-dragon card, menu, save backup and debug panel.
+import { exportText, importText } from "../core/save";
+import type { Store } from "../game/store";
+import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
+
+declare const __BUILD_INFO__: string;
+
+export class Hud {
+  private goldEl = h("span", { class: "gold-amount" }, "0");
+  private card: HTMLElement | null = null;
+  private selectedId: number | null = null;
+
+  constructor(private store: Store, private deselect: () => void) {
+    const ui = document.getElementById("ui")!;
+    const goldBtn = h("button", { class: "pill", "aria-label": "Gold" }, h("span", { class: "coin" }), this.goldEl);
+    const longPressed = onLongPress(goldBtn, 900, () => this.openDebug());
+    goldBtn.addEventListener("click", () => {
+      if (!longPressed()) toast(`${this.store.state.gold} gold`);
+    });
+
+    const bar = h(
+      "header",
+      { class: "topbar" },
+      goldBtn,
+      h(
+        "div",
+        { class: "row" },
+        debugEnabled() ? h("button", { class: "pill debug-flag", onclick: () => this.openDebug() }, "Debug") : null,
+        h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
+      ),
+    );
+    ui.append(bar);
+    store.subscribe(() => this.render());
+    this.render();
+  }
+
+  private render(): void {
+    this.goldEl.textContent = String(Math.floor(this.store.state.gold));
+    if (this.selectedId !== null) this.showDragon(this.selectedId);
+  }
+
+  showDragon(id: number | null): void {
+    this.selectedId = id;
+    const d = id === null ? undefined : this.store.state.dragons.find((x) => x.id === id);
+    if (!d) {
+      this.card?.remove();
+      this.card = null;
+      return;
+    }
+    const el = this.store.elements.get(d.element);
+    const sprite = this.store.data.sprites[d.element];
+    const next = h(
+      "section",
+      { class: "card", "aria-label": `${d.name}, ${el.name} dragon` },
+      h("img", { class: "portrait", src: import.meta.env.BASE_URL + sprite.file, alt: "", width: 96, height: 96 }),
+      h(
+        "div",
+        { class: "info" },
+        h("h2", {}, d.name),
+        h("div", { class: "sub" }, h("span", { class: "chip" }, el.name), " ", h("span", { class: "nowrap" }, `Generation ${d.generation}`)),
+      ),
+      h("button", { class: "icon-btn", "aria-label": "Close", onclick: () => this.deselect() }, "×"),
+    );
+    if (this.card && this.card.getAttribute("aria-label") === next.getAttribute("aria-label")) return;
+    if (this.card) next.style.animation = "none";
+    this.card?.replaceWith(next);
+    if (!this.card) document.getElementById("ui")!.append(next);
+    this.card = next;
+  }
+
+  private openMenu(): void {
+    const s = this.store.state;
+    const sub = (open: () => void) => () => {
+      closeMenu();
+      open();
+    };
+    const closeMenu = openSheet("Menu", [
+      h(
+        "div",
+        {},
+        h("h3", {}, "Your hatchery"),
+        h("p", {}, `${s.dragons.length} dragons · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
+      ),
+      h(
+        "div",
+        {},
+        h("h3", {}, "Back up your save"),
+        h("p", {}, "Your game saves automatically on this phone. Copy a backup now and then and keep it somewhere safe, like Notes."),
+        h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn", onclick: sub(() => this.openExport()) }, "Copy backup"), h("button", { class: "btn secondary", onclick: sub(() => this.openImport()) }, "Restore backup")),
+      ),
+      h("p", { class: "mono" }, `Build ${__BUILD_INFO__}`),
+    ]);
+  }
+
+  private openExport(): void {
+    void this.store.saveNow();
+    const text = exportText(this.store.state);
+    const area = h("textarea", { readonly: true, "aria-label": "Save backup text" }) as HTMLTextAreaElement;
+    area.value = text;
+    openSheet("Backup", [
+      h("p", {}, "This text is your whole save. Paste it into Restore backup to load it again."),
+      area,
+      h(
+        "div",
+        { class: "row" },
+        h(
+          "button",
+          {
+            class: "btn",
+            onclick: async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                toast("Backup copied");
+              } catch {
+                area.focus();
+                area.select();
+                toast("Select all the text and copy it");
+              }
+            },
+          },
+          "Copy",
+        ),
+      ),
+    ]);
+  }
+
+  private openImport(): void {
+    const area = h("textarea", { placeholder: "Paste your backup here", "aria-label": "Backup text to restore" }) as HTMLTextAreaElement;
+    const close = openSheet("Restore backup", [
+      h("p", {}, "Paste a backup. It replaces the game on this phone."),
+      area,
+      h(
+        "div",
+        { class: "row" },
+        h(
+          "button",
+          {
+            class: "btn",
+            onclick: async () => {
+              let state;
+              try {
+                state = importText(area.value);
+              } catch (e) {
+                toast((e as Error).message, "error", 4000);
+                return;
+              }
+              if (!(await confirmSheet("Replace this game?", "Your current hatchery on this phone will be replaced by the backup.", "Replace", true))) return;
+              close();
+              this.deselect();
+              this.store.replace(state);
+              toast("Backup restored");
+            },
+          },
+          "Restore",
+        ),
+      ),
+    ]);
+  }
+
+  private openDebug(): void {
+    const info = h("p", { class: "mono" });
+    const refresh = () => {
+      const off = this.store.clock.offset;
+      info.textContent = `Clock offset: +${formatDuration(off)} · gold ${Math.floor(this.store.state.gold)}`;
+    };
+    refresh();
+    const skip = (ms: number) => () => {
+      this.store.skipTime(ms);
+      refresh();
+      toast(`Skipped ${formatDuration(ms)}`);
+    };
+    openSheet("Debug", [
+      info,
+      h("div", {}, h("h3", {}, "Skip time"), h("div", { class: "row" }, h("button", { class: "btn secondary", onclick: skip(5 * 60e3) }, "+5 min"), h("button", { class: "btn secondary", onclick: skip(60 * 60e3) }, "+1 hour"), h("button", { class: "btn secondary", onclick: skip(8 * 60 * 60e3) }, "+8 hours"))),
+      h(
+        "div",
+        {},
+        h("h3", {}, "Resources"),
+        h(
+          "div",
+          { class: "row" },
+          h(
+            "button",
+            {
+              class: "btn secondary",
+              onclick: () => {
+                this.store.update((s) => (s.gold += 1000));
+                refresh();
+              },
+            },
+            "+1000 gold",
+          ),
+        ),
+      ),
+      h(
+        "div",
+        {},
+        h("h3", {}, "Save"),
+        h(
+          "div",
+          { class: "row" },
+          h(
+            "button",
+            {
+              class: "btn danger",
+              onclick: async () => {
+                if (!(await confirmSheet("Reset save?", "This deletes your hatchery on this phone and starts a new game. Copy a backup first if you want to keep it.", "Delete and restart", true))) return;
+                this.deselect();
+                await this.store.reset();
+                document.querySelector(".backdrop")?.remove();
+                toast("New game started");
+              },
+            },
+            "Reset save",
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+export function debugEnabled(): boolean {
+  return new URLSearchParams(location.search).has("debug");
+}
+
+function formatDuration(ms: number): string {
+  const m = Math.round(ms / 60000);
+  if (m < 60) return `${m} min`;
+  const hrs = Math.floor(m / 60), rest = m % 60;
+  return rest ? `${hrs} h ${rest} min` : `${hrs} h`;
+}
