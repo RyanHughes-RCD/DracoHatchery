@@ -1,30 +1,75 @@
 {
   "_readme": "Every tunable number in DracoHatchery. Times are in seconds unless the key says otherwise.",
-
   "start": {
     "gold": 100,
     "dragons": [
-      { "element": "fire", "name": "Cinder" },
-      { "element": "water", "name": "Brook" },
-      { "element": "earth", "name": "Pebble" },
-      { "element": "air", "name": "Zephyr" },
-      { "element": "light", "name": "Lumen" },
-      { "element": "shadow", "name": "Umbra" }
-    ]
+      {
+        "element": "fire",
+        "name": "Cinder"
+      },
+      {
+        "element": "water",
+        "name": "Brook"
+      },
+      {
+        "element": "earth",
+        "name": "Pebble"
+      },
+      {
+        "element": "air",
+        "name": "Zephyr"
+      },
+      {
+        "element": "light",
+        "name": "Lumen"
+      },
+      {
+        "element": "shadow",
+        "name": "Umbra"
+      }
+    ],
+    "inventory": {
+      "river_fish": 12,
+      "wild_berries": 15,
+      "plump_quail": 6,
+      "honeycomb": 2
+    }
   },
-
   "stats": {
-    "names": ["gathering", "hunting", "mining", "logging", "fishing"],
+    "names": [
+      "gathering",
+      "hunting",
+      "mining",
+      "logging",
+      "fishing"
+    ],
     "creationPoints": 20,
     "minPerStat": 1,
-    "maxPerStat": 50
+    "maxPerStat": 50,
+    "nameMaxLength": 16
   },
-
+  "feeding": {
+    "_readme": "Feeding adds the food's nutrition as XP to one stat. Each +1 to a stat costs xpBase * xpGrowth^(stat - 1) XP, rounded. Food whose bonusStat matches the stat being fed gives bonusMultiplier times the nutrition.",
+    "xpBase": 4,
+    "xpGrowth": 1.1,
+    "bonusMultiplier": 1.5
+  },
+  "radar": {
+    "_readme": "The radar chart's outer ring is the dragon's highest stat rounded up to this step, but never below minScale.",
+    "minScale": 10,
+    "step": 10
+  },
   "breeding": {
-    "recipe": { "parentA": 0.4, "parentB": 0.4, "combined": 0.2 },
-    "noRecipe": { "parentA": 0.5, "parentB": 0.5 }
+    "recipe": {
+      "parentA": 0.4,
+      "parentB": 0.4,
+      "combined": 0.2
+    },
+    "noRecipe": {
+      "parentA": 0.5,
+      "parentB": 0.5
+    }
   },
-
   "map": {
     "sizeTiles": 36,
     "plotSizeTiles": 4,
@@ -33,7 +78,6 @@
     "decorDensityClearing": 0.05,
     "decorDensityForest": 0.12
   },
-
   "camera": {
     "_readme": "Zoom is in screen pixels per art pixel, as a multiple of the device pixel ratio. 1 = a 64px dragon is 64 points wide.",
     "minZoom": 0.67,
@@ -42,7 +86,6 @@
     "tapMaxMovePx": 10,
     "tapMaxMs": 350
   },
-
   "wander": {
     "speedPxPerSec": 18,
     "idleSecMin": 1.5,
@@ -50,7 +93,6 @@
     "stepTilesMax": 4,
     "hopPeriodSec": 0.32
   },
-
   "save": {
     "autosaveDebounceMs": 400
   }

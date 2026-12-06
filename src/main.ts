@@ -12,7 +12,11 @@ blockBrowserGestures();
 
 const { store, loadError } = await Store.load();
 let world: WorldScene;
-const hud = new Hud(store, () => world.select(null));
+const hud = new Hud(
+  store,
+  () => world.select(null),
+  (id) => world.focusDragon(id),
+);
 world = new WorldScene(store, { onSelect: (id) => hud.showDragon(id) });
 
 const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -75,7 +79,7 @@ function blockBrowserGestures(): void {
   document.addEventListener(
     "touchmove",
     (e) => {
-      const scroller = (e.target as Element | null)?.closest?.(".body, textarea");
+      const scroller = (e.target as Element | null)?.closest?.(".body, textarea, input");
       if (!scroller) e.preventDefault();
     },
     { passive: false },

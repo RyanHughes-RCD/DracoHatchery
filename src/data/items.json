@@ -1,0 +1,522 @@
+{
+  "_readme": "All items. category: food | material | ore | gem | wood | resin. Food has 'nutrition' (feeding power) and optionally 'bonusStat' (extra nutrition when feeding that stat). 'source' is the expedition type that finds it. 'placeholder' tells scripts/make-placeholders.mjs how to draw a stand-in icon; put real art at public/art/items/<id>.png.",
+  "rarities": {
+    "common": "#9aa3b5",
+    "uncommon": "#6fc495",
+    "rare": "#6f9ce6",
+    "epic": "#b57be0"
+  },
+  "items": [
+    {
+      "id": "river_fish",
+      "name": "River Fish",
+      "category": "food",
+      "rarity": "common",
+      "source": "fishing",
+      "description": "A wriggly little fish. Dragons gulp it down whole.",
+      "nutrition": 3,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "fish",
+        "colors": [
+          "#8cc6e8",
+          "#5f9cc6"
+        ]
+      }
+    },
+    {
+      "id": "silver_salmon",
+      "name": "Silver Salmon",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "description": "Shiny and plump, fresh from the rapids.",
+      "nutrition": 6,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "fish",
+        "colors": [
+          "#d7e0ea",
+          "#9fb0c4"
+        ]
+      }
+    },
+    {
+      "id": "golden_trout",
+      "name": "Golden Trout",
+      "category": "food",
+      "rarity": "rare",
+      "source": "fishing",
+      "description": "Said to glow at dusk. A true dragon feast.",
+      "nutrition": 14,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "fish",
+        "colors": [
+          "#f7d36b",
+          "#d9a83a"
+        ]
+      }
+    },
+    {
+      "id": "river_shell",
+      "name": "River Shell",
+      "category": "material",
+      "rarity": "common",
+      "source": "fishing",
+      "description": "A swirly shell with a pink lip.",
+      "placeholder": {
+        "shape": "shell",
+        "colors": [
+          "#f3d9e4",
+          "#d9a7bd"
+        ]
+      }
+    },
+    {
+      "id": "kelp_ribbon",
+      "name": "Kelp Ribbon",
+      "category": "material",
+      "rarity": "common",
+      "source": "fishing",
+      "description": "Slippery green ribbons of lake kelp.",
+      "placeholder": {
+        "shape": "kelp",
+        "colors": [
+          "#7fc49a",
+          "#4f9472"
+        ]
+      }
+    },
+    {
+      "id": "moon_pearl",
+      "name": "Moon Pearl",
+      "category": "gem",
+      "rarity": "rare",
+      "source": "fishing",
+      "description": "A pearl as pale as moonlight.",
+      "placeholder": {
+        "shape": "pearl",
+        "colors": [
+          "#f4f0ff",
+          "#c9bde8"
+        ]
+      }
+    },
+    {
+      "id": "plump_quail",
+      "name": "Plump Quail",
+      "category": "food",
+      "rarity": "common",
+      "source": "hunting",
+      "description": "A hearty snack for a growing dragon.",
+      "nutrition": 4,
+      "bonusStat": "hunting",
+      "placeholder": {
+        "shape": "drumstick",
+        "colors": [
+          "#f0c08c",
+          "#c98f5a"
+        ]
+      }
+    },
+    {
+      "id": "venison",
+      "name": "Venison",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "description": "Rich and filling.",
+      "nutrition": 7,
+      "bonusStat": "hunting",
+      "placeholder": {
+        "shape": "meat",
+        "colors": [
+          "#d98a8a",
+          "#a85a5a"
+        ]
+      }
+    },
+    {
+      "id": "boar_haunch",
+      "name": "Boar Haunch",
+      "category": "food",
+      "rarity": "rare",
+      "source": "hunting",
+      "description": "A huge haunch. Takes a while to finish.",
+      "nutrition": 12,
+      "bonusStat": "hunting",
+      "placeholder": {
+        "shape": "drumstick",
+        "colors": [
+          "#e39b7b",
+          "#b26a4c"
+        ]
+      }
+    },
+    {
+      "id": "soft_feather",
+      "name": "Soft Feather",
+      "category": "material",
+      "rarity": "common",
+      "source": "hunting",
+      "description": "Light as a breeze.",
+      "placeholder": {
+        "shape": "feather",
+        "colors": [
+          "#f6f1fb",
+          "#c8bde0"
+        ]
+      }
+    },
+    {
+      "id": "fox_tuft",
+      "name": "Fox Tuft",
+      "category": "material",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "description": "A fluffy tuft of russet fur.",
+      "placeholder": {
+        "shape": "tuft",
+        "colors": [
+          "#f2a66b",
+          "#c97843"
+        ]
+      }
+    },
+    {
+      "id": "antler_shed",
+      "name": "Antler Shed",
+      "category": "material",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "description": "Dropped by a forest stag in spring.",
+      "placeholder": {
+        "shape": "antler",
+        "colors": [
+          "#efe3cf",
+          "#c4ad8a"
+        ]
+      }
+    },
+    {
+      "id": "wild_berries",
+      "name": "Wild Berries",
+      "category": "food",
+      "rarity": "common",
+      "source": "gathering",
+      "description": "Sweet and a little tart.",
+      "nutrition": 2,
+      "bonusStat": "gathering",
+      "placeholder": {
+        "shape": "berries",
+        "colors": [
+          "#b388e0",
+          "#7f58b3"
+        ]
+      }
+    },
+    {
+      "id": "honeycomb",
+      "name": "Honeycomb",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "gathering",
+      "description": "Sticky, golden and very popular.",
+      "nutrition": 5,
+      "bonusStat": "gathering",
+      "placeholder": {
+        "shape": "honeycomb",
+        "colors": [
+          "#f7cf5f",
+          "#d9a43a"
+        ]
+      }
+    },
+    {
+      "id": "acorn",
+      "name": "Acorn",
+      "category": "material",
+      "rarity": "common",
+      "source": "gathering",
+      "description": "A sturdy little acorn.",
+      "placeholder": {
+        "shape": "acorn",
+        "colors": [
+          "#c99a68",
+          "#8f6a45"
+        ]
+      }
+    },
+    {
+      "id": "moonpetal",
+      "name": "Moonpetal",
+      "category": "material",
+      "rarity": "uncommon",
+      "source": "gathering",
+      "description": "A flower that only opens at night.",
+      "placeholder": {
+        "shape": "flower",
+        "colors": [
+          "#cfe3ff",
+          "#93b5e6"
+        ]
+      }
+    },
+    {
+      "id": "glow_moss",
+      "name": "Glow Moss",
+      "category": "material",
+      "rarity": "uncommon",
+      "source": "gathering",
+      "description": "Faintly luminous moss.",
+      "placeholder": {
+        "shape": "moss",
+        "colors": [
+          "#b5f0c8",
+          "#6fc495"
+        ]
+      }
+    },
+    {
+      "id": "spider_silk",
+      "name": "Spider Silk",
+      "category": "material",
+      "rarity": "rare",
+      "source": "gathering",
+      "description": "Strong, fine thread from the deep woods.",
+      "placeholder": {
+        "shape": "spool",
+        "colors": [
+          "#f4f4fa",
+          "#bdbdd6"
+        ]
+      }
+    },
+    {
+      "id": "copper_ore",
+      "name": "Copper Ore",
+      "category": "ore",
+      "rarity": "common",
+      "source": "mining",
+      "description": "Rock streaked with warm copper.",
+      "placeholder": {
+        "shape": "ore",
+        "colors": [
+          "#e39a6b",
+          "#a8a0b8"
+        ]
+      }
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "category": "ore",
+      "rarity": "common",
+      "source": "mining",
+      "description": "Heavy and dependable.",
+      "placeholder": {
+        "shape": "ore",
+        "colors": [
+          "#9aa3b5",
+          "#8a8296"
+        ]
+      }
+    },
+    {
+      "id": "silver_ore",
+      "name": "Silver Ore",
+      "category": "ore",
+      "rarity": "uncommon",
+      "source": "mining",
+      "description": "Bright flecks of silver.",
+      "placeholder": {
+        "shape": "ore",
+        "colors": [
+          "#e8eef7",
+          "#a8a0b8"
+        ]
+      }
+    },
+    {
+      "id": "gold_ore",
+      "name": "Gold Ore",
+      "category": "ore",
+      "rarity": "rare",
+      "source": "mining",
+      "description": "Glittering gold in the stone.",
+      "placeholder": {
+        "shape": "ore",
+        "colors": [
+          "#f7d36b",
+          "#a8a0b8"
+        ]
+      }
+    },
+    {
+      "id": "rough_quartz",
+      "name": "Rough Quartz",
+      "category": "gem",
+      "rarity": "common",
+      "source": "mining",
+      "description": "Cloudy, but pretty in the light.",
+      "placeholder": {
+        "shape": "gem",
+        "colors": [
+          "#f1eef8",
+          "#c9c2dc"
+        ]
+      }
+    },
+    {
+      "id": "amethyst",
+      "name": "Amethyst",
+      "category": "gem",
+      "rarity": "uncommon",
+      "source": "mining",
+      "description": "A violet crystal cluster.",
+      "placeholder": {
+        "shape": "gem",
+        "colors": [
+          "#c59ae8",
+          "#8e62bd"
+        ]
+      }
+    },
+    {
+      "id": "emerald",
+      "name": "Emerald",
+      "category": "gem",
+      "rarity": "rare",
+      "source": "mining",
+      "description": "Deep green and flawless.",
+      "placeholder": {
+        "shape": "gem",
+        "colors": [
+          "#7fe0a8",
+          "#3fa872"
+        ]
+      }
+    },
+    {
+      "id": "star_sapphire",
+      "name": "Star Sapphire",
+      "category": "gem",
+      "rarity": "epic",
+      "source": "mining",
+      "description": "A star shines inside it.",
+      "placeholder": {
+        "shape": "gem",
+        "colors": [
+          "#8fb2f7",
+          "#4f6fc4"
+        ]
+      }
+    },
+    {
+      "id": "pine_log",
+      "name": "Pine Log",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "description": "Smells like the whole forest.",
+      "placeholder": {
+        "shape": "log",
+        "colors": [
+          "#c9a27a",
+          "#8f6a45"
+        ]
+      }
+    },
+    {
+      "id": "birch_log",
+      "name": "Birch Log",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "description": "Pale bark with dark stripes.",
+      "placeholder": {
+        "shape": "log",
+        "colors": [
+          "#efe8dc",
+          "#a89c8a"
+        ]
+      }
+    },
+    {
+      "id": "oak_log",
+      "name": "Oak Log",
+      "category": "wood",
+      "rarity": "uncommon",
+      "source": "logging",
+      "description": "Strong, slow-grown oak.",
+      "placeholder": {
+        "shape": "log",
+        "colors": [
+          "#b88a5c",
+          "#7d5a38"
+        ]
+      }
+    },
+    {
+      "id": "blossom_log",
+      "name": "Blossom Log",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "description": "Pink-hearted wood from a blossom tree.",
+      "placeholder": {
+        "shape": "log",
+        "colors": [
+          "#f2b8c8",
+          "#b97a8e"
+        ]
+      }
+    },
+    {
+      "id": "pine_resin",
+      "name": "Pine Resin",
+      "category": "resin",
+      "rarity": "common",
+      "source": "logging",
+      "description": "Sticky golden sap.",
+      "placeholder": {
+        "shape": "drop",
+        "colors": [
+          "#f2d27a",
+          "#c99a3a"
+        ]
+      }
+    },
+    {
+      "id": "amber",
+      "name": "Amber",
+      "category": "resin",
+      "rarity": "rare",
+      "source": "logging",
+      "description": "Ancient resin, warm as a sunset.",
+      "placeholder": {
+        "shape": "drop",
+        "colors": [
+          "#f4a64a",
+          "#c46f1f"
+        ]
+      }
+    },
+    {
+      "id": "heartwood",
+      "name": "Heartwood",
+      "category": "wood",
+      "rarity": "epic",
+      "source": "logging",
+      "description": "The glowing core of a very old tree.",
+      "placeholder": {
+        "shape": "log",
+        "colors": [
+          "#d4785a",
+          "#8f3f2a"
+        ]
+      }
+    }
+  ]
+}

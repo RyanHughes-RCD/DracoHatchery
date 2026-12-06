@@ -170,3 +170,149 @@ tree("tree_mint", 44, 64, 14, [[22, 28, 15], [13, 36, 9], [31, 36, 9]], [hex("#9
   icon(512, 6, "icon-512.png", bg);
   icon(512, 5, "icon-maskable-512.png", bg);
 }
+
+// ---------------------------------------------------------------- 16x16 icons: items and stats
+const OUT = hex("#4b3f5e");
+const W = hex("#ffffff");
+const icons = {
+  fish(c, [a, b]) {
+    c.ellipse(7, 8, 5.5, 3.5, hex(a));
+    for (let y = 0; y < 7; y++) c.rect(12, 5 + y, 1 + Math.abs(3 - y) / 1.5, 1, hex(b));
+    c.rect(4, 10, 6, 1, hex(b));
+    c.set(4, 7, OUT);
+  },
+  shell(c, [a, b]) {
+    c.ellipse(8, 9, 6, 5, hex(a));
+    for (let x = 3; x <= 13; x += 2) c.rect(x, 6, 1, 7, hex(b));
+    c.rect(6, 13, 4, 2, hex(b));
+  },
+  kelp(c, [a, b]) {
+    for (let y = 2; y < 15; y++) {
+      const off = Math.round(Math.sin(y / 2) * 2);
+      c.rect(5 + off, y, 2, 1, hex(a));
+      c.rect(9 - off, y, 2, 1, hex(b));
+    }
+  },
+  pearl(c, [a, b]) {
+    c.ball(8, 8, 5.5, hex(a), W, hex(b));
+  },
+  drumstick(c, [a, b]) {
+    c.ball(9, 7, 5, hex(a), hex("#fbe2c4"), hex(b));
+    c.rect(3, 11, 4, 2, hex("#f7f1e6"));
+    c.rect(2, 10, 2, 2, hex("#f7f1e6")); c.rect(2, 13, 2, 2, hex("#f7f1e6"));
+  },
+  meat(c, [a, b]) {
+    c.ellipse(8, 8, 6.5, 5, hex(a));
+    c.ellipse(8, 8, 4, 2.5, hex(b));
+    c.ellipse(9, 8, 1.5, 1.2, hex("#f7f1e6"));
+  },
+  feather(c, [a, b]) {
+    for (let i = 0; i < 11; i++) c.rect(3 + i, 13 - i, 3, 2, hex(a));
+    for (let i = 0; i < 11; i++) c.set(3 + i, 14 - i, hex(b));
+  },
+  tuft(c, [a, b]) {
+    c.ball(8, 10, 5, hex(a), hex("#fff1e0"), hex(b));
+    c.ball(6, 6, 3, hex(a), hex("#fff1e0"), hex(b));
+    c.ball(11, 5, 2.5, hex(a), hex("#fff1e0"), hex(b));
+  },
+  antler(c, [a, b]) {
+    c.rect(4, 4, 2, 11, hex(a));
+    c.rect(6, 6, 5, 2, hex(a)); c.rect(10, 3, 2, 4, hex(a));
+    c.rect(6, 10, 6, 2, hex(b)); c.rect(11, 8, 2, 3, hex(b));
+  },
+  berries(c, [a, b]) {
+    c.rect(7, 2, 2, 3, hex("#6eb383")); c.rect(9, 2, 3, 2, hex("#8fd0a0"));
+    for (const [x, y] of [[5, 8], [10, 8], [7.5, 12]]) c.ball(x, y, 3.2, hex(a), hex("#e8d6fb"), hex(b));
+  },
+  honeycomb(c, [a, b]) {
+    c.rect(2, 4, 12, 9, hex(a));
+    for (const [x, y] of [[3, 5], [8, 5], [5, 9], [10, 9]]) { c.rect(x, y, 3, 2, hex(b)); }
+    c.rect(4, 13, 2, 2, hex(a));
+  },
+  acorn(c, [a, b]) {
+    c.ellipse(8, 10, 4.5, 4.5, hex(a));
+    c.rect(3, 5, 10, 3, hex(b)); c.rect(7, 3, 2, 2, hex(b));
+  },
+  flower(c, [a, b]) {
+    c.rect(7, 9, 2, 6, hex("#6eb383"));
+    for (const [x, y] of [[8, 4], [5, 7], [11, 7], [6, 10], [10, 10]]) c.ball(x, y, 2.4, hex(a), W, hex(b));
+    c.rect(7, 6, 3, 3, hex("#fff1a8"));
+  },
+  moss(c, [a, b]) {
+    c.ellipse(8, 11, 7, 4, hex(b));
+    c.ball(5, 9, 3, hex(a), W, hex(b)); c.ball(10, 8, 3.5, hex(a), W, hex(b));
+  },
+  spool(c, [a, b]) {
+    c.rect(4, 3, 8, 2, hex("#c9a27a")); c.rect(4, 12, 8, 2, hex("#c9a27a"));
+    c.rect(5, 5, 6, 7, hex(a));
+    for (let y = 5; y < 12; y += 2) c.rect(5, y, 6, 1, hex(b));
+  },
+  ore(c, [a, b]) {
+    c.ball(8, 9, 6, hex(b), hex("#d6d0e2"), hex("#7f788f"));
+    for (const [x, y] of [[5, 7], [9, 6], [10, 10], [6, 11]]) c.rect(x, y, 2, 2, hex(a));
+  },
+  gem(c, [a, b]) {
+    for (let y = 0; y < 4; y++) c.rect(5 - y, 4 + y, 6 + 2 * y, 1, hex(a));
+    for (let y = 0; y < 6; y++) c.rect(2 + y, 8 + y, 12 - 2 * y, 1, hex(b));
+    c.rect(5, 5, 2, 2, W);
+  },
+  log(c, [a, b]) {
+    c.rect(2, 6, 10, 6, hex(a));
+    for (let x = 3; x < 12; x += 3) c.rect(x, 7, 1, 4, hex(b));
+    c.ellipse(12.5, 9, 2.5, 3.5, hex("#f3dcb8"));
+    c.set(12, 9, hex(b));
+  },
+  drop(c, [a, b]) {
+    for (let y = 0; y < 5; y++) c.rect(8 - Math.floor(y / 1.5), 2 + y, 1 + Math.floor(y / 1.5) * 2, 1, hex(a));
+    c.ball(8, 10, 4.5, hex(a), W, hex(b));
+  },
+  // Stat icons
+  basket(c) {
+    c.rect(3, 8, 10, 6, hex("#d9a874"));
+    for (let x = 4; x < 13; x += 2) c.rect(x, 8, 1, 6, hex("#b5845a"));
+    c.rect(4, 3, 1, 5, hex("#b5845a")); c.rect(11, 3, 1, 5, hex("#b5845a")); c.rect(5, 2, 6, 1, hex("#b5845a"));
+    c.ball(7, 7, 2, hex("#f49ab0"), W, hex("#d06b85"));
+  },
+  paw(c) {
+    const p = hex("#e8a0b4"), d = hex("#c46f88");
+    c.ellipse(8, 11, 4, 3, p);
+    for (const [x, y] of [[4, 6], [7, 4], [10, 4], [13, 6]]) c.ellipse(x, y, 1.6, 2, d);
+  },
+  pickaxe(c) {
+    for (let i = 0; i < 10; i++) c.rect(4 + i, 13 - i, 2, 1, hex("#b5845a"));
+    for (let x = 0; x < 11; x++) c.set(3 + x, 3 + Math.abs(5 - x) / 2.5 | 0, hex("#a8b2c8"));
+    for (let x = 0; x < 11; x++) c.set(3 + x, 4 + Math.abs(5 - x) / 2.5 | 0, hex("#8890a8"));
+  },
+  axe(c) {
+    for (let i = 0; i < 12; i++) c.rect(4 + i * 0.5, 2 + i, 2, 1, hex("#b5845a"));
+    c.ellipse(10, 5, 3.5, 3, hex("#a8b2c8"));
+    c.rect(10, 3, 3, 5, hex("#c9d1e0"));
+  },
+  hook(c) {
+    icons.fish(c, ["#8cc6e8", "#5f9cc6"]);
+  },
+};
+
+function icon(rel, shape, colors) {
+  const c = new Canvas(16, 16);
+  icons[shape](c, colors);
+  c.outline(OUT);
+  save(rel, c);
+}
+
+const itemsDoc = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "items.json"), "utf8"));
+for (const it of itemsDoc.items) {
+  if (!icons[it.placeholder?.shape]) throw new Error(`No placeholder shape "${it.placeholder?.shape}" for item ${it.id}`);
+  icon(`items/${it.id}.png`, it.placeholder.shape, it.placeholder.colors);
+}
+for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw", mining: "pickaxe", logging: "axe", fishing: "hook" })) {
+  icon(`stats/${stat}.png`, shape, []);
+}
+{
+  const c = new Canvas(9, 8);
+  const r = hex("#f47a9a");
+  c.rect(1, 1, 3, 3, r); c.rect(5, 1, 3, 3, r); c.rect(1, 3, 7, 2, r); c.rect(2, 5, 5, 1, r); c.rect(3, 6, 3, 1, r); c.set(4, 7, r);
+  c.set(2, 2, W);
+  c.outline(hex("#84324a"));
+  save("fx/heart.png", c);
+}

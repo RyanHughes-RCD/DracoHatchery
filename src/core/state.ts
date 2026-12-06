@@ -4,7 +4,7 @@ import { createStarterDragon, type Dragon } from "./dragons";
 import { Elements } from "./elements";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface GameState {
   version: number;
@@ -46,7 +46,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     mapSeed: rng.int(2 ** 31),
     clearedPlots: startPlots(data),
     gold: data.balance.start.gold,
-    inventory: {},
+    inventory: { ...data.balance.start.inventory },
     dragons,
     nextDragonId: dragons.length + 1,
     discovered: [...new Set(dragons.map((d) => d.element))],

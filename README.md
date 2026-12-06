@@ -14,7 +14,7 @@ npm test           # unit tests
 npm run build      # production build into dist/
 ```
 
-Add `?debug=1` to the URL (or long-press the gold counter) for the debug panel: skip time, add gold, reset the save.
+Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for the debug panel: skip time, add gold and food, reset the save.
 
 ## Adding elements and dragon art
 
@@ -32,7 +32,8 @@ Add `?debug=1` to the URL (or long-press the gold counter) for the debug panel: 
 | --- | --- |
 | `src/data/balance.json` | Every tunable number (stats, odds, map, camera, timings) |
 | `src/data/element-affinities.json` | How each element biases dragon stats |
-| `public/art/` | Placeholder art (tiles, trees, decor). Replace any PNG with real art of the same size |
+| `src/data/items.json` | Every item: food (nutrition, favourite stat), materials, ores, gems, wood, resin |
+| `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |
 | `src/game/` | Live store and IndexedDB persistence |

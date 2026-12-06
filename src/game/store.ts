@@ -8,11 +8,16 @@ import { backupUnreadable, readSave, writeSave, deleteSave } from "./storage";
 
 type Listener = (state: GameState) => void;
 
+/** One-off happenings the world or UI may want to animate. */
+export type GameEvent = { type: "fed"; dragonId: number };
+type EventListener = (e: GameEvent) => void;
+
 export class Store {
   readonly data = DATA;
   readonly elements = new Elements(DATA);
   readonly clock: GameClock;
   private listeners = new Set<Listener>();
+  private eventListeners = new Set<EventListener>();
   private saveTimer: number | undefined;
   private saving: Promise<void> = Promise.resolve();
 
@@ -44,6 +49,15 @@ export class Store {
   subscribe(fn: Listener): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
+  }
+
+  onEvent(fn: EventListener): () => void {
+    this.eventListeners.add(fn);
+    return () => this.eventListeners.delete(fn);
+  }
+
+  emitEvent(e: GameEvent): void {
+    for (const fn of this.eventListeners) fn(e);
   }
 
   /** Apply a change to the state, notify the UI and schedule an autosave. */

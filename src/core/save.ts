@@ -1,4 +1,6 @@
 // Versioned save format: migrations, validation, and text export/import.
+import { DATA } from "./data";
+import { zeroStats } from "./dragons";
 import { SAVE_VERSION, type GameState } from "./state";
 
 type AnySave = Record<string, unknown> & { version: number };
@@ -8,7 +10,14 @@ type AnySave = Record<string, unknown> & { version: number };
  * When the save format changes: bump SAVE_VERSION in state.ts and add a step here.
  */
 export const migrations: Record<number, (save: AnySave) => AnySave> = {
-  // 1: (s) => ({ ...s, version: 2, newField: defaultValue }),
+  // v2 (M2): feeding progress per stat, and starter food for saves made before feeding existed.
+  1: (s) => {
+    if (!Array.isArray(s.dragons)) return { ...s, version: 2 }; // validation reports it
+    const dragons = (s.dragons as Record<string, unknown>[]).map((d) => ({ ...d, statXp: d.statXp ?? zeroStats(DATA.balance) }));
+    const inventory = s.inventory as Record<string, number>;
+    const empty = !inventory || Object.keys(inventory).length === 0;
+    return { ...s, version: 2, dragons, inventory: empty ? { ...DATA.balance.start.inventory } : inventory };
+  },
 };
 
 export class SaveError extends Error {}

@@ -1,7 +1,11 @@
 // The HTML layer over the game: top bar, selected-dragon card, menu, save backup and debug panel.
 import { exportText, importText } from "../core/save";
 import type { Store } from "../game/store";
+import { openBag } from "./bag";
+import { openBook } from "./book";
 import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
+import { openDragonSheet } from "./dragonSheet";
+import { FOODS } from "../core/items";
 
 declare const __BUILD_INFO__: string;
 
@@ -10,7 +14,11 @@ export class Hud {
   private card: HTMLElement | null = null;
   private selectedId: number | null = null;
 
-  constructor(private store: Store, private deselect: () => void) {
+  constructor(
+    private store: Store,
+    private deselect: () => void,
+    private focusDragon: (id: number) => void,
+  ) {
     const ui = document.getElementById("ui")!;
     const goldBtn = h("button", { class: "pill", "aria-label": "Gold" }, h("span", { class: "coin" }), this.goldEl);
     const longPressed = onLongPress(goldBtn, 900, () => this.openDebug());
@@ -24,8 +32,9 @@ export class Hud {
       goldBtn,
       h(
         "div",
-        { class: "row" },
-        debugEnabled() ? h("button", { class: "pill debug-flag", onclick: () => this.openDebug() }, "Debug") : null,
+        { class: "row tight" },
+        h("button", { class: "pill", onclick: () => openBook(this.store) }, "Book"),
+        h("button", { class: "pill", onclick: () => openBag(this.store) }, "Bag"),
         h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
       ),
     );
@@ -51,21 +60,27 @@ export class Hud {
     const sprite = this.store.data.sprites[d.element];
     const next = h(
       "section",
-      { class: "card", "aria-label": `${d.name}, ${el.name} dragon` },
+      { class: "card", "aria-label": `${d.name}, ${el.name} dragon`, "data-key": `${d.id}|${d.name}` },
       h("img", { class: "portrait", src: import.meta.env.BASE_URL + sprite.file, alt: "", width: 96, height: 96 }),
       h(
         "div",
         { class: "info" },
         h("h2", {}, d.name),
         h("div", { class: "sub" }, h("span", { class: "chip" }, el.name), " ", h("span", { class: "nowrap" }, `Generation ${d.generation}`)),
+        h("button", { class: "btn small card-action", onclick: () => this.openDragon(d.id) }, "Stats & feeding"),
       ),
       h("button", { class: "icon-btn", "aria-label": "Close", onclick: () => this.deselect() }, "×"),
     );
-    if (this.card && this.card.getAttribute("aria-label") === next.getAttribute("aria-label")) return;
+    if (this.card && this.card.dataset.key === next.dataset.key) return;
     if (this.card) next.style.animation = "none";
     this.card?.replaceWith(next);
     if (!this.card) document.getElementById("ui")!.append(next);
     this.card = next;
+  }
+
+  private openDragon(id: number): void {
+    this.focusDragon(id);
+    openDragonSheet(this.store, id);
   }
 
   private openMenu(): void {
@@ -74,7 +89,7 @@ export class Hud {
       closeMenu();
       open();
     };
-    const closeMenu = openSheet("Menu", [
+    const menuItems: (HTMLElement | null)[] = [
       h(
         "div",
         {},
@@ -88,8 +103,13 @@ export class Hud {
         h("p", {}, "Your game saves automatically on this phone. Copy a backup now and then and keep it somewhere safe, like Notes."),
         h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn", onclick: sub(() => this.openExport()) }, "Copy backup"), h("button", { class: "btn secondary", onclick: sub(() => this.openImport()) }, "Restore backup")),
       ),
+      debugEnabled() ? h("button", { class: "btn danger", onclick: sub(() => this.openDebug()) }, "Debug tools") : null,
       h("p", { class: "mono" }, `Build ${__BUILD_INFO__}`),
-    ]);
+    ];
+    const closeMenu = openSheet(
+      "Menu",
+      menuItems.filter((x): x is HTMLElement => x !== null),
+    );
   }
 
   private openExport(): void {
@@ -189,6 +209,19 @@ export class Hud {
               },
             },
             "+1000 gold",
+          ),
+          h(
+            "button",
+            {
+              class: "btn secondary",
+              onclick: () => {
+                this.store.update((s) => {
+                  for (const f of FOODS) s.inventory[f.id] = (s.inventory[f.id] ?? 0) + 20;
+                });
+                toast("Added 20 of every food");
+              },
+            },
+            "+20 each food",
           ),
         ),
       ),

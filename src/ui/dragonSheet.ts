@@ -1,0 +1,130 @@
+// Dragon details: radar chart, stats with feeding progress, feeding, renaming.
+import type { StatName } from "../core/data";
+import { feed, FeedError, nutritionFor, renameDragon, xpToNext } from "../core/feeding";
+import { FOODS, item, itemIcon } from "../core/items";
+import type { Store } from "../game/store";
+import { h, openSheet, toast } from "./dom";
+import { radarChart, radarScale } from "./radar";
+
+const BASE = import.meta.env.BASE_URL;
+export const statLabel = (s: StatName) => s[0].toUpperCase() + s.slice(1);
+export const statIcon = (s: StatName) => `${BASE}art/stats/${s}.png`;
+
+export function openDragonSheet(store: Store, dragonId: number): void {
+  const names = store.data.balance.stats.names as StatName[];
+  let selected: StatName = names[0];
+  const content = h("div", { class: "stack" });
+  let unsubscribe = () => {};
+  const close = openSheet("Dragon", [content], () => unsubscribe());
+
+  const render = () => {
+    const d = store.state.dragons.find((x) => x.id === dragonId);
+    if (!d) return close();
+    const b = store.data.balance;
+    const el = store.elements.get(d.element);
+    const scroller = content.closest(".body");
+    const keepScroll = scroller?.scrollTop ?? 0;
+
+    const header = h(
+      "div",
+      { class: "dragon-head" },
+      h("img", { class: "portrait", src: BASE + store.data.sprites[d.element].file, alt: "", width: 96, height: 96 }),
+      h(
+        "div",
+        { class: "info" },
+        h("h2", { class: "dragon-name" }, d.name),
+        h("div", { class: "sub" }, h("span", { class: "chip" }, el.name), h("span", { class: "nowrap" }, `Generation ${d.generation}`)),
+        h("button", { class: "link-btn", onclick: () => rename() }, "Rename"),
+      ),
+    );
+
+    const chart = radarChart(d.stats, names, radarScale(d.stats, b.radar.minScale, b.radar.step), statIcon);
+
+    const rows = names.map((s) => {
+      const value = d.stats[s];
+      const maxed = value >= b.stats.maxPerStat;
+      const need = xpToNext(value, b);
+      const pct = maxed ? 100 : Math.min(100, (d.statXp[s] / need) * 100);
+      return h(
+        "button",
+        { class: `stat-row ${s === selected ? "selected" : ""}`, "aria-pressed": s === selected ? "true" : "false", onclick: () => ((selected = s), render()) },
+        h("img", { class: "pixel stat-icon", src: statIcon(s), alt: "", width: 24, height: 24 }),
+        h("span", { class: "stat-name" }, statLabel(s)),
+        h("span", { class: "bar", "aria-hidden": "true" }, h("span", { class: "fill", style: `width:${pct.toFixed(0)}%` })),
+        h("span", { class: "stat-value" }, maxed ? "MAX" : String(value)),
+      );
+    });
+
+    const foods = FOODS.filter((f) => (store.state.inventory[f.id] ?? 0) > 0);
+    const selMaxed = d.stats[selected] >= b.stats.maxPerStat;
+    const feedList = selMaxed
+      ? h("p", {}, `${statLabel(selected)} is at its maximum.`)
+      : foods.length === 0
+        ? h("p", {}, "You have no food. Fishing and hunting expeditions bring food back.")
+        : h(
+            "div",
+            { class: "food-list" },
+            ...foods.map((f) => {
+              const xp = nutritionFor(f.id, selected, b);
+              const bonus = f.bonusStat === selected;
+              const count = store.state.inventory[f.id];
+              const doFeed = (n: number) => () => feedOne(f.id, n);
+              return h(
+                "div",
+                { class: "food-row" },
+                h("img", { class: "pixel item-icon", src: BASE + itemIcon(f.id), alt: "", width: 32, height: 32 }),
+                h("div", { class: "food-info" }, h("div", { class: "food-name" }, f.name, h("span", { class: "count" }, ` ×${count}`)), h("div", { class: `food-xp ${bonus ? "bonus" : ""}` }, `+${xp} XP${bonus ? " · favourite" : ""}`)),
+                h("button", { class: "btn small", onclick: doFeed(1) }, "Feed"),
+                count >= 5 ? h("button", { class: "btn small secondary", onclick: doFeed(5) }, "×5") : null,
+              );
+            }),
+          );
+
+    content.replaceChildren(
+      header,
+      h("div", { class: "radar-wrap" }, chart),
+      h("div", { class: "stat-list" }, ...rows),
+      h("h3", { class: "feed-title" }, `Feed ${statLabel(selected)}`),
+      h("p", { class: "hint" }, `${d.statXp[selected]} / ${xpToNext(d.stats[selected], b)} XP to the next point. Tap a stat above to choose what to train.`),
+      feedList,
+    );
+    if (scroller) scroller.scrollTop = keepScroll;
+  };
+
+  const feedOne = (itemId: string, count: number) => {
+    let result;
+    try {
+      store.update((s) => {
+        result = feed(s, dragonId, selected, itemId, count, store.data.balance);
+      });
+    } catch (e) {
+      if (e instanceof FeedError) return toast(e.message, "error");
+      throw e;
+    }
+    const r = result!;
+    store.emitEvent({ type: "fed", dragonId });
+    if (r.gained > 0) toast(`${statLabel(r.stat)} +${r.gained}, now ${r.value}!${r.maxed ? " That's the maximum." : ""}`);
+    else toast(`${item(itemId).name}: yum!`, "info", 1200);
+  };
+
+  const rename = () => {
+    const d = store.state.dragons.find((x) => x.id === dragonId);
+    if (!d) return;
+    const input = h("input", { type: "text", value: d.name, maxlength: store.data.balance.stats.nameMaxLength, "aria-label": "Dragon name", autocomplete: "off", enterkeyhint: "done" }) as HTMLInputElement;
+    const save = () => {
+      try {
+        store.update((s) => renameDragon(s, dragonId, input.value, store.data.balance));
+        closeRename();
+      } catch (e) {
+        toast((e as Error).message, "error");
+      }
+    };
+    input.addEventListener("keydown", (e) => e.key === "Enter" && save());
+    const closeRename = openSheet("Rename", [input, h("div", { class: "row" }, h("button", { class: "btn", onclick: save }, "Save"))]);
+    input.focus();
+    input.select();
+  };
+
+  unsubscribe = store.subscribe(render);
+  render();
+}

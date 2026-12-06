@@ -32,6 +32,7 @@ export class WorldScene extends Phaser.Scene {
     for (const d of DECOR) this.load.image(`decor:${d}`, `art/decor/${d}.png`);
     this.load.image("fx:shadow", "art/fx/shadow.png");
     this.load.image("fx:select", "art/fx/select.png");
+    this.load.image("fx:heart", "art/fx/heart.png");
     for (const [id, s] of Object.entries(this.store.data.sprites)) this.load.image(dragonTextureKey(id), s.file);
   }
 
@@ -60,6 +61,9 @@ export class WorldScene extends Phaser.Scene {
     this.marker = this.add.image(0, 0, "fx:select").setOrigin(0.5, 1).setVisible(false).setDepth(1e6);
     this.syncDragons();
     this.store.subscribe(() => this.onStateChange());
+    this.store.onEvent((e) => {
+      if (e.type === "fed") this.hearts(e.dragonId);
+    });
   }
 
   /** Rebuild ground and objects (after a reset or import changes the map). */
@@ -126,6 +130,40 @@ export class WorldScene extends Phaser.Scene {
       this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot));
     }
     if (this.selectedId !== null && !this.actors.has(this.selectedId)) this.select(null);
+  }
+
+  /** Little hearts float up from a dragon that just ate. */
+  private hearts(id: number): void {
+    const a = this.actors.get(id);
+    if (!a) return;
+    for (let i = 0; i < 3; i++) {
+      const heart = this.add.image(Math.round(a.position.x + (i - 1) * 9), a.headY + 4, "fx:heart").setDepth(1e6).setAlpha(0);
+      this.tweens.add({
+        targets: heart,
+        y: heart.y - 22,
+        alpha: { from: 1, to: 0 },
+        delay: i * 110,
+        duration: 900,
+        ease: "Quad.easeOut",
+        onComplete: () => heart.destroy(),
+      });
+    }
+  }
+
+  /** Pan so the dragon sits in the top part of the screen, above an open sheet. */
+  focusDragon(id: number): void {
+    const a = this.actors.get(id);
+    if (!a) return;
+    const cam = this.cameras.main;
+    // Put the dragon's feet about 21% of the way down, between the top bar and an open sheet.
+    const target = { x: a.position.x, y: a.position.y + (cam.height / cam.zoom) * 0.29 };
+    this.tweens.add({
+      targets: cam,
+      scrollX: target.x - cam.width / 2,
+      scrollY: target.y - cam.height / 2,
+      duration: 260,
+      ease: "Quad.easeOut",
+    });
   }
 
   /** Screen position (CSS px) of a dragon's middle, for tests and tutorials. */

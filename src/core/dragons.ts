@@ -8,6 +8,8 @@ export interface Dragon {
   name: string;
   element: string;
   stats: Stats;
+  /** Feeding progress towards the next point in each stat. */
+  statXp: Stats;
   parentIds: number[];
   generation: number;
   bornAt: number; // game-clock ms
@@ -45,8 +47,13 @@ export function createStarterDragon(
     name,
     element,
     stats: rollStats(rng, elements.affinity(element), balance),
+    statXp: zeroStats(balance),
     parentIds: [],
     generation: 0,
     bornAt: now,
   };
+}
+
+export function zeroStats(balance: Balance): Stats {
+  return Object.fromEntries((balance.stats.names as StatName[]).map((s) => [s, 0])) as Stats;
 }
