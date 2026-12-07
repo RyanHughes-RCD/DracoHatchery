@@ -1,0 +1,433 @@
+{
+  "_readme": "Expedition types. Each encounter shows 'text' (with {dragon} replaced by a party member's name) plus one outcome line: great, good or poor. The log never names loot. Loot entries: an item id, a relative weight, and how many to give per roll. Rarer items get more likely as the party's power grows (see balance.json -> expeditions).",
+  "types": {
+    "gathering": {
+      "name": "Gathering",
+      "stat": "gathering",
+      "place": "the Bramble Meadows",
+      "description": "Forage the meadows and woodland edges for anything useful.",
+      "encounters": [
+        {
+          "text": "{dragon} wandered into a meadow humming with bees.",
+          "great": "They came back sticky, proud and very pleased with themselves.",
+          "good": "They poked around the flowers for a while.",
+          "poor": "A bee booped them on the nose. They left in a hurry."
+        },
+        {
+          "text": "{dragon} found a hollow log full of who-knows-what.",
+          "great": "They rummaged through the whole thing, tail wagging.",
+          "good": "They had a careful little dig.",
+          "poor": "It was mostly spiders. Lots of spiders."
+        },
+        {
+          "text": "{dragon} followed a trail of glowing mushrooms into the shade.",
+          "great": "The trail led somewhere wonderful.",
+          "good": "They picked their way along the trail.",
+          "poor": "The glow faded and they lost the trail."
+        },
+        {
+          "text": "{dragon} spotted a squirrel's secret stash under a root.",
+          "great": "They traded the squirrel a shiny pebble for a peek. Good deal!",
+          "good": "They had a quick look while the squirrel wasn't watching.",
+          "poor": "The squirrel chased them off, chattering angrily."
+        },
+        {
+          "text": "{dragon} climbed a mossy hill as the mist rolled in.",
+          "great": "At the top, the mist parted on something special.",
+          "good": "They searched the slopes patiently.",
+          "poor": "They couldn't see a thing and sat down to wait it out."
+        },
+        {
+          "text": "{dragon} sniffed out a hidden glade full of night flowers.",
+          "great": "The whole glade seemed to welcome them in.",
+          "good": "They gathered quietly so as not to wake anything.",
+          "poor": "They sneezed. Every petal closed at once."
+        }
+      ],
+      "loot": [
+        {
+          "item": "wild_berries",
+          "weight": 30,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "acorn",
+          "weight": 25,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "honeycomb",
+          "weight": 12,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "moonpetal",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "glow_moss",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "spider_silk",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "hunting": {
+      "name": "Hunting",
+      "stat": "hunting",
+      "place": "the Thornwood",
+      "description": "Track game through the deep woods. Brings back food and trophies.",
+      "encounters": [
+        {
+          "text": "{dragon} picked up a fresh trail by the old oak.",
+          "great": "They followed it like a pro, nose to the ground.",
+          "good": "They stalked along it, step by careful step.",
+          "poor": "The trail went cold. Hmph."
+        },
+        {
+          "text": "{dragon} crouched in the tall ferns and waited very, very still.",
+          "great": "Pounce! Perfect timing.",
+          "good": "Their patience paid off a little.",
+          "poor": "Their tail wiggled. Everything ran away."
+        },
+        {
+          "text": "{dragon} heard rustling in a bramble thicket.",
+          "great": "They charged in fearlessly.",
+          "good": "They nosed in carefully, ears up.",
+          "poor": "It was a hedgehog. Ouch."
+        },
+        {
+          "text": "{dragon} found a clearing where deer come to drink.",
+          "great": "They found everything they'd hoped for by the water.",
+          "good": "They waited by the water's edge for a while.",
+          "poor": "The deer spotted them from miles away."
+        },
+        {
+          "text": "{dragon} chased a flock of quail across a sunny hillside.",
+          "great": "Wings out, full speed, total success!",
+          "good": "They kept up for a good long while.",
+          "poor": "They tripped over their own tail."
+        },
+        {
+          "text": "{dragon} followed fox prints through fresh snow under the pines.",
+          "great": "The fox's den was full of interesting things.",
+          "good": "The prints led them somewhere new.",
+          "poor": "The fox doubled back and they ended up going in circles."
+        }
+      ],
+      "loot": [
+        {
+          "item": "plump_quail",
+          "weight": 30,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "venison",
+          "weight": 16,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "boar_haunch",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "soft_feather",
+          "weight": 24,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "fox_tuft",
+          "weight": 12,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "antler_shed",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "mining": {
+      "name": "Mining",
+      "stat": "mining",
+      "place": "the Glimmer Caves",
+      "description": "Dig through caves and cliffs for ores and gemstones.",
+      "encounters": [
+        {
+          "text": "{dragon} found a crystal seam in a collapsed tunnel.",
+          "great": "They dug in with gusto and the seam kept going.",
+          "good": "They chipped away carefully.",
+          "poor": "Rocks tumbled down and they backed out, dusty."
+        },
+        {
+          "text": "{dragon} squeezed into a cave that sparkled when they breathed on it.",
+          "great": "Every corner glittered back at them.",
+          "good": "They found a few glints worth digging for.",
+          "poor": "It was just wet rock catching the light."
+        },
+        {
+          "text": "{dragon} cracked open a boulder by the waterfall.",
+          "great": "It split cleanly. Ooh!",
+          "good": "It took a lot of headbutts, but it opened.",
+          "poor": "The boulder won. Their head hurts."
+        },
+        {
+          "text": "{dragon} followed an old miners' cart track into the dark.",
+          "great": "The miners left the best bits behind!",
+          "good": "There were still a few scraps along the track.",
+          "poor": "The track ended at a wall. A very solid wall."
+        },
+        {
+          "text": "{dragon} found a warm vent where the rocks glowed orange.",
+          "great": "The heat had pushed treasures right to the surface.",
+          "good": "They dug around the edges, carefully.",
+          "poor": "Too hot! They fanned their toes for ages."
+        },
+        {
+          "text": "{dragon} heard tapping deep inside the cliff and dug towards it.",
+          "great": "Whatever was tapping had found something good.",
+          "good": "They tunnelled in a fair way.",
+          "poor": "The tapping stopped. Spooky. They left."
+        }
+      ],
+      "loot": [
+        {
+          "item": "copper_ore",
+          "weight": 28,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "iron_ore",
+          "weight": 24,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "rough_quartz",
+          "weight": 18,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "silver_ore",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "amethyst",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "gold_ore",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "emerald",
+          "weight": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "star_sapphire",
+          "weight": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "logging": {
+      "name": "Logging",
+      "stat": "logging",
+      "place": "the Old Grove",
+      "description": "Collect fallen timber and sap from the ancient grove.",
+      "encounters": [
+        {
+          "text": "{dragon} found a tree the last storm knocked over.",
+          "great": "Plenty of good wood, and nobody had found it yet.",
+          "good": "They hauled away what they could carry.",
+          "poor": "It was rotten all the way through."
+        },
+        {
+          "text": "{dragon} discovered a pine weeping golden sap.",
+          "great": "They collected every last drop.",
+          "good": "They waited patiently for the sap to drip.",
+          "poor": "They got it all over their paws instead."
+        },
+        {
+          "text": "{dragon} wandered into a grove of blossom trees in full bloom.",
+          "great": "Petals everywhere, and some lovely branches on the ground.",
+          "good": "They gathered a few fallen branches.",
+          "poor": "They spent the whole time chasing petals."
+        },
+        {
+          "text": "{dragon} met a grumpy old beaver by the river.",
+          "great": "The beaver shared its spare logs. Friends!",
+          "good": "They worked out a polite arrangement.",
+          "poor": "The beaver slapped its tail. Message received."
+        },
+        {
+          "text": "{dragon} found an ancient stump as wide as a house.",
+          "great": "Something inside it glowed warmly.",
+          "good": "They pulled some good wood from the roots.",
+          "poor": "It was far too tough to budge."
+        },
+        {
+          "text": "{dragon} heard a creak and found a branch about to fall.",
+          "great": "They caught it right before it hit the ground!",
+          "good": "They dragged it home in pieces.",
+          "poor": "It fell on their tail. Ouch."
+        }
+      ],
+      "loot": [
+        {
+          "item": "pine_log",
+          "weight": 28,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "birch_log",
+          "weight": 22,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "pine_resin",
+          "weight": 18,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "oak_log",
+          "weight": 14,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "blossom_log",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "amber",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heartwood",
+          "weight": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "fishing": {
+      "name": "Fishing",
+      "stat": "fishing",
+      "place": "Moonmirror Lake",
+      "description": "Fish the lake and rivers. Brings back food and lake treasures.",
+      "encounters": [
+        {
+          "text": "{dragon} waded into the shallows and watched the ripples.",
+          "great": "Splash! A beautiful catch.",
+          "good": "They caught a little something.",
+          "poor": "Their reflection kept scaring the fish."
+        },
+        {
+          "text": "{dragon} sat on a mossy rock above a deep pool.",
+          "great": "The pool was teeming. Snap, snap, snap!",
+          "good": "They waited, and waited, and finally...",
+          "poor": "They fell asleep in the sun."
+        },
+        {
+          "text": "{dragon} found a river full of leaping, splashing fish.",
+          "great": "They caught them right out of the air!",
+          "good": "They grabbed a few between the rapids.",
+          "poor": "The current was too strong today."
+        },
+        {
+          "text": "{dragon} dived under a lily pad to explore the lake bed.",
+          "great": "The lake bed was full of shiny surprises.",
+          "good": "They found a few things in the mud.",
+          "poor": "They came up with nothing but a lily pad hat."
+        },
+        {
+          "text": "{dragon} followed a glowing fish into the reeds at dusk.",
+          "great": "The glowing fish led them straight to something wonderful.",
+          "good": "They kept up with it for a while.",
+          "poor": "It vanished with a flick of its tail."
+        },
+        {
+          "text": "{dragon} helped an old heron untangle its net.",
+          "great": "The grateful heron shared its whole catch.",
+          "good": "The heron gave them a little thank-you.",
+          "poor": "They got tangled too. Took ages to get out."
+        }
+      ],
+      "loot": [
+        {
+          "item": "river_fish",
+          "weight": 32,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "silver_salmon",
+          "weight": 14,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "golden_trout",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "river_shell",
+          "weight": 22,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "kelp_ribbon",
+          "weight": 18,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "moon_pearl",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  }
+}

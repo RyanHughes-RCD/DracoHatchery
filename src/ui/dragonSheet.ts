@@ -95,7 +95,7 @@ export function openDragonSheet(store: Store, dragonId: number): void {
     let result;
     try {
       store.update((s) => {
-        result = feed(s, dragonId, selected, itemId, count, store.data.balance);
+        result = feed(s, dragonId, selected, itemId, count, store.data.balance, store.now());
       });
     } catch (e) {
       if (e instanceof FeedError) return toast(e.message, "error");

@@ -1,5 +1,6 @@
 // The isometric forest base: ground, trees, decorations and wandering dragons.
 import Phaser from "phaser";
+import { dragonsAway } from "../core/expeditions";
 import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld } from "../core/map";
 import type { Store } from "../game/store";
 import { DragonActor, dragonTextureKey } from "./DragonActor";
@@ -61,6 +62,9 @@ export class WorldScene extends Phaser.Scene {
     this.marker = this.add.image(0, 0, "fx:select").setOrigin(0.5, 1).setVisible(false).setDepth(1e6);
     this.syncDragons();
     this.store.subscribe(() => this.onStateChange());
+    this.store.onTick(() => {
+      if (this.awayKey() !== this.lastAwayKey) this.syncDragons();
+    });
     this.store.onEvent((e) => {
       if (e.type === "fed") this.hearts(e.dragonId);
     });
@@ -114,8 +118,16 @@ export class WorldScene extends Phaser.Scene {
     this.syncDragons();
   }
 
+  private lastAwayKey = "";
+  private awayKey(): string {
+    return [...dragonsAway(this.store.state, this.store.now())].sort().join(",");
+  }
+
+  /** Show every dragon that's home; dragons out on expeditions leave the clearing. */
   private syncDragons(): void {
-    const dragons = this.store.state.dragons;
+    this.lastAwayKey = this.awayKey();
+    const away = dragonsAway(this.store.state, this.store.now());
+    const dragons = this.store.state.dragons.filter((d) => !away.has(d.id));
     const ids = new Set(dragons.map((d) => d.id));
     for (const [id, a] of this.actors) if (!ids.has(id)) (a.destroy(), this.actors.delete(id));
     const spots = this.map.roamableTiles();

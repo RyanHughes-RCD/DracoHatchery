@@ -18,6 +18,8 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
     const empty = !inventory || Object.keys(inventory).length === 0;
     return { ...s, version: 2, dragons, inventory: empty ? { ...DATA.balance.start.inventory } : inventory };
   },
+  // v3 (M3): expeditions.
+  2: (s) => ({ ...s, version: 3, expeditions: s.expeditions ?? [], nextExpeditionId: s.nextExpeditionId ?? 1 }),
 };
 
 export class SaveError extends Error {}
@@ -46,7 +48,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
-  for (const k of ["dragons", "discovered", "clearedPlots"]) {
+  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

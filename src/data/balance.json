@@ -59,6 +59,51 @@
     "minScale": 10,
     "step": 10
   },
+  "expeditions": {
+    "_readme": "Each encounter happens encounterMinutes after the previous one. Party power = best dragon's stat + partyHelpShare x the others' stats. Chance of a good-or-better result = power / (power + difficulty). Difficulty starts at baseDifficulty, rises by difficultyGrowthPerEncounter (fraction) each encounter, and varies by +/- difficultyVariance. lootRolls is how many loot rolls each outcome gets. Rarer items' weights are multiplied by (1 + power / rarityPowerScale x rarityBoost).",
+    "encounterMinutes": 5,
+    "lengths": [
+      {
+        "id": "short",
+        "name": "Short",
+        "encounters": 3
+      },
+      {
+        "id": "medium",
+        "name": "Medium",
+        "encounters": 6
+      },
+      {
+        "id": "long",
+        "name": "Long",
+        "encounters": 12
+      },
+      {
+        "id": "epic",
+        "name": "Epic",
+        "encounters": 24
+      }
+    ],
+    "maxParty": 3,
+    "maxActive": 2,
+    "partyHelpShare": 0.5,
+    "baseDifficulty": 8,
+    "difficultyGrowthPerEncounter": 0.04,
+    "difficultyVariance": 0.3,
+    "greatShare": 0.4,
+    "lootRolls": {
+      "great": 4,
+      "good": 2,
+      "poor": 1
+    },
+    "rarityPowerScale": 20,
+    "rarityBoost": {
+      "common": 0,
+      "uncommon": 0.5,
+      "rare": 1,
+      "epic": 1.5
+    }
+  },
   "breeding": {
     "recipe": {
       "parentA": 0.4,

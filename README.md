@@ -33,6 +33,7 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 | `src/data/balance.json` | Every tunable number (stats, odds, map, camera, timings) |
 | `src/data/element-affinities.json` | How each element biases dragon stats |
 | `src/data/items.json` | Every item: food (nutrition, favourite stat), materials, ores, gems, wood, resin |
+| `src/data/expeditions.json` | The five expedition types: encounter text templates and loot tables |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |

@@ -44,7 +44,11 @@ window.addEventListener("resize", () => {
 // Save whenever the app goes to the background (iOS may kill it without warning after that).
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") void store.saveNow();
+  else store.tick(); // catch up timers straight away when the app comes back
 });
+
+// Timers are all wall-clock based; this only refreshes what's on screen.
+window.setInterval(() => store.tick(), 1000);
 window.addEventListener("pagehide", () => void store.saveNow());
 
 // With ?debug=1, expose the game for testing from the browser console.
@@ -79,7 +83,7 @@ function blockBrowserGestures(): void {
   document.addEventListener(
     "touchmove",
     (e) => {
-      const scroller = (e.target as Element | null)?.closest?.(".body, textarea, input");
+      const scroller = (e.target as Element | null)?.closest?.(".body, textarea, input, .reveal-inner");
       if (!scroller) e.preventDefault();
     },
     { passive: false },

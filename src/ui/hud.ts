@@ -5,6 +5,8 @@ import { openBag } from "./bag";
 import { openBook } from "./book";
 import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
 import { openDragonSheet } from "./dragonSheet";
+import { openExpeditions } from "./expeditions";
+import { expeditionType, isComplete } from "../core/expeditions";
 import { FOODS } from "../core/items";
 
 declare const __BUILD_INFO__: string;
@@ -12,6 +14,9 @@ declare const __BUILD_INFO__: string;
 export class Hud {
   private goldEl = h("span", { class: "gold-amount" }, "0");
   private card: HTMLElement | null = null;
+  private exploreBadge = h("span", { class: "badge-dot", hidden: true });
+  private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, "Explore", this.exploreBadge);
+  private knownDone = new Set<number>();
   private selectedId: number | null = null;
 
   constructor(
@@ -38,14 +43,34 @@ export class Hud {
         h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
       ),
     );
-    ui.append(bar);
+    ui.append(bar, this.exploreBtn);
     store.subscribe(() => this.render());
+    store.onTick(() => this.renderExpeditions());
+    // Expeditions that finished while the app was closed don't get a "they're back" toast twice.
+    const now = store.now();
+    for (const e of store.state.expeditions) if (isComplete(e, now)) this.knownDone.add(e.id);
     this.render();
+  }
+
+  private renderExpeditions(): void {
+    const now = this.store.now();
+    const exps = this.store.state.expeditions;
+    const done = exps.filter((e) => isComplete(e, now));
+    for (const e of done) {
+      if (this.knownDone.has(e.id)) continue;
+      this.knownDone.add(e.id);
+      toast(`Your ${expeditionType(e.type).name.toLowerCase()} party is back! Tap Explore to unpack.`, "info", 4000);
+    }
+    this.exploreBadge.hidden = exps.length === 0;
+    this.exploreBadge.textContent = done.length ? "!" : String(exps.length);
+    this.exploreBadge.classList.toggle("ready", done.length > 0);
+    this.exploreBtn.hidden = this.card !== null;
   }
 
   private render(): void {
     this.goldEl.textContent = String(Math.floor(this.store.state.gold));
     if (this.selectedId !== null) this.showDragon(this.selectedId);
+    this.renderExpeditions();
   }
 
   showDragon(id: number | null): void {
@@ -54,6 +79,7 @@ export class Hud {
     if (!d) {
       this.card?.remove();
       this.card = null;
+      this.renderExpeditions();
       return;
     }
     const el = this.store.elements.get(d.element);
@@ -76,6 +102,7 @@ export class Hud {
     this.card?.replaceWith(next);
     if (!this.card) document.getElementById("ui")!.append(next);
     this.card = next;
+    this.renderExpeditions();
   }
 
   private openDragon(id: number): void {

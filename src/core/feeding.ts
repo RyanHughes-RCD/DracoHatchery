@@ -2,6 +2,7 @@
 import type { Balance, StatName } from "./data";
 import type { Dragon } from "./dragons";
 import { item } from "./items";
+import { dragonsAway } from "./expeditions";
 import type { GameState } from "./state";
 
 export class FeedError extends Error {}
@@ -28,9 +29,10 @@ export interface FeedResult {
 }
 
 /** Feed up to `count` of a food to one stat. Stops early if the stat hits its cap. */
-export function feed(state: GameState, dragonId: number, stat: StatName, itemId: string, count: number, balance: Balance): FeedResult {
+export function feed(state: GameState, dragonId: number, stat: StatName, itemId: string, count: number, balance: Balance, now = 0): FeedResult {
   const dragon = state.dragons.find((d) => d.id === dragonId);
   if (!dragon) throw new FeedError("That dragon isn't here.");
+  if (dragonsAway(state, now).has(dragonId)) throw new FeedError(`${dragon.name} is out on an expedition.`);
   const xpEach = nutritionFor(itemId, stat, balance);
   if (xpEach <= 0) throw new FeedError("Dragons can't eat that.");
   const have = state.inventory[itemId] ?? 0;

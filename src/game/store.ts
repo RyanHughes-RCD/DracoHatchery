@@ -18,6 +18,7 @@ export class Store {
   readonly clock: GameClock;
   private listeners = new Set<Listener>();
   private eventListeners = new Set<EventListener>();
+  private tickListeners = new Set<() => void>();
   private saveTimer: number | undefined;
   private saving: Promise<void> = Promise.resolve();
 
@@ -51,6 +52,16 @@ export class Store {
     return () => this.listeners.delete(fn);
   }
 
+  /** Called every second (and on demand) so timers and countdowns can refresh. */
+  onTick(fn: () => void): () => void {
+    this.tickListeners.add(fn);
+    return () => this.tickListeners.delete(fn);
+  }
+
+  tick(): void {
+    for (const fn of [...this.tickListeners]) fn();
+  }
+
   onEvent(fn: EventListener): () => void {
     this.eventListeners.add(fn);
     return () => this.eventListeners.delete(fn);
@@ -78,6 +89,7 @@ export class Store {
   skipTime(ms: number): void {
     this.clock.skip(ms);
     this.update((s) => (s.clockOffsetMs = this.clock.offset));
+    this.tick();
   }
 
   async reset(): Promise<void> {
