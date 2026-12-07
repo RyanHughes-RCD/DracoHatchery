@@ -40,6 +40,23 @@ function openEntry(store: Store, id: string): void {
     );
   } else {
     body.push(h("p", {}, `Not discovered yet. This is a tier ${e.tier} element: it takes ${e.tier} combination step${e.tier === 1 ? "" : "s"} from the base elements.`));
+    if (e.parents) {
+      const [a, b] = e.parents;
+      const knownParents = e.parents.every((p) => store.state.discovered.includes(p));
+      body.push(
+        h(
+          "p",
+          { class: "hint" },
+          knownParents
+            ? `Hint: try pairing ${withArticle(store.elements.get(a).name)} dragon with ${withArticle(store.elements.get(b).name)} dragon in the Gene Pool.`
+            : "Hint: discover more elements first. Its parents are still a mystery.",
+        ),
+      );
+    }
   }
   openSheet(known ? e.name : "???", body);
+}
+
+function withArticle(word: string): string {
+  return `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 }

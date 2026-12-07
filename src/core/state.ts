@@ -2,10 +2,11 @@
 import type { GameData } from "./data";
 import { createStarterDragon, type Dragon } from "./dragons";
 import { Elements } from "./elements";
+import type { Egg } from "./breeding";
 import type { Expedition } from "./expeditions";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface GameState {
   version: number;
@@ -23,6 +24,8 @@ export interface GameState {
   discovered: string[];
   expeditions: Expedition[];
   nextExpeditionId: number;
+  eggs: Egg[];
+  nextEggId: number;
 }
 
 export function startPlots(data: GameData): string[] {
@@ -55,5 +58,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     discovered: [...new Set(dragons.map((d) => d.element))],
     expeditions: [],
     nextExpeditionId: 1,
+    eggs: [],
+    nextEggId: 1,
   };
 }

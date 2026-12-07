@@ -6,6 +6,8 @@ import { openBook } from "./book";
 import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
 import { openDragonSheet } from "./dragonSheet";
 import { openExpeditions } from "./expeditions";
+import { openGenePool } from "./genePool";
+import { isEggReady } from "../core/breeding";
 import { expeditionType, isComplete } from "../core/expeditions";
 import { FOODS } from "../core/items";
 
@@ -17,6 +19,9 @@ export class Hud {
   private exploreBadge = h("span", { class: "badge-dot", hidden: true });
   private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, "Explore", this.exploreBadge);
   private knownDone = new Set<number>();
+  private poolBadge = h("span", { class: "badge-dot", hidden: true });
+  private poolBtn = h("button", { class: "fab left", onclick: () => openGenePool(this.store) }, "Gene Pool", this.poolBadge);
+  private knownReadyEggs = new Set<number>();
   private selectedId: number | null = null;
 
   constructor(
@@ -43,12 +48,13 @@ export class Hud {
         h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
       ),
     );
-    ui.append(bar, this.exploreBtn);
+    ui.append(bar, this.poolBtn, this.exploreBtn);
     store.subscribe(() => this.render());
     store.onTick(() => this.renderExpeditions());
     // Expeditions that finished while the app was closed don't get a "they're back" toast twice.
     const now = store.now();
     for (const e of store.state.expeditions) if (isComplete(e, now)) this.knownDone.add(e.id);
+    for (const e of store.state.eggs) if (isEggReady(e, now)) this.knownReadyEggs.add(e.id);
     this.render();
   }
 
@@ -65,6 +71,27 @@ export class Hud {
     this.exploreBadge.textContent = done.length ? "!" : String(exps.length);
     this.exploreBadge.classList.toggle("ready", done.length > 0);
     this.exploreBtn.hidden = this.card !== null;
+    this.renderEggs();
+  }
+
+  private renderEggs(): void {
+    const now = this.store.now();
+    const eggs = this.store.state.eggs;
+    const ready = eggs.filter((e) => isEggReady(e, now));
+    for (const e of ready) {
+      if (this.knownReadyEggs.has(e.id)) continue;
+      this.knownReadyEggs.add(e.id);
+      toast("An egg is wobbling! Open the Gene Pool to hatch it.", "info", 4000);
+    }
+    this.poolBadge.hidden = eggs.length === 0;
+    this.poolBadge.textContent = ready.length ? "!" : String(eggs.length);
+    this.poolBadge.classList.toggle("ready", ready.length > 0);
+    this.poolBtn.hidden = this.card !== null;
+  }
+
+  /** Open the Gene Pool (from the nest in the world). */
+  openGenePool(): void {
+    openGenePool(this.store);
   }
 
   private render(): void {
@@ -121,7 +148,7 @@ export class Hud {
         "div",
         {},
         h("h3", {}, "Your hatchery"),
-        h("p", {}, `${s.dragons.length} dragons · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
+        h("p", {}, `${s.dragons.length} dragons${s.eggs.length ? ` and ${s.eggs.length} egg${s.eggs.length > 1 ? "s" : ""}` : ""} · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
       ),
       h(
         "div",

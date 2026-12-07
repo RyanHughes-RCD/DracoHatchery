@@ -17,7 +17,7 @@ const hud = new Hud(
   () => world.select(null),
   (id) => world.focusDragon(id),
 );
-world = new WorldScene(store, { onSelect: (id) => hud.showDragon(id) });
+world = new WorldScene(store, { onSelect: (id) => hud.showDragon(id), onNest: () => hud.openGenePool() });
 
 const dpr = Math.min(window.devicePixelRatio || 1, 3);
 const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });

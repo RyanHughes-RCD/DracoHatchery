@@ -20,6 +20,14 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
   },
   // v3 (M3): expeditions.
   2: (s) => ({ ...s, version: 3, expeditions: s.expeditions ?? [], nextExpeditionId: s.nextExpeditionId ?? 1 }),
+  // v4 (M4): eggs, and a rest timer on every dragon for breeding.
+  3: (s) => ({
+    ...s,
+    version: 4,
+    dragons: Array.isArray(s.dragons) ? (s.dragons as Record<string, unknown>[]).map((d) => ({ ...d, restUntil: d.restUntil ?? 0 })) : s.dragons,
+    eggs: s.eggs ?? [],
+    nextEggId: s.nextEggId ?? 1,
+  }),
 };
 
 export class SaveError extends Error {}
@@ -48,7 +56,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
-  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions"]) {
+  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

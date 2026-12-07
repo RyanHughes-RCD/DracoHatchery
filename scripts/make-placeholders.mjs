@@ -316,3 +316,30 @@ for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw"
   c.outline(hex("#84324a"));
   save("fx/heart.png", c);
 }
+
+// ---------------------------------------------------------------- hatchery: nest and egg
+{
+  // Woven nest, seen from the isometric angle (anchor: bottom centre).
+  const c = new Canvas(56, 26);
+  c.ellipse(28, 15, 27, 10, hex("#b88d6a"));
+  c.ellipse(28, 13, 21, 6, hex("#8a6650"));
+  seed = 4242;
+  for (let i = 0; i < 70; i++) {
+    const a = rand() * Math.PI * 2, r = 0.78 + rand() * 0.2;
+    const x = Math.round(28 + Math.cos(a) * 26 * r), y = Math.round(15 + Math.sin(a) * 9 * r);
+    c.set(x, y, rand() < 0.5 ? hex("#d4ad86") : hex("#9c7458"));
+    c.set(x + 1, y, hex("#d4ad86"));
+  }
+  c.outline(hex("#5a4234"));
+  save("fx/nest.png", c);
+}
+{
+  // Speckled egg. It gives nothing away about what's inside.
+  const c = new Canvas(16, 20);
+  c.ellipse(8, 11.5, 6.5, 8, hex("#fbf3e4"));
+  for (let y = 4; y < 19; y++) for (let x = 2; x < 15; x++) if (c.get(x, y) && x + y > 21) c.set(x, y, hex("#eadcc6"));
+  c.rect(4, 6, 2, 3, hex("#ffffff"));
+  for (const [x, y] of [[9, 6], [6, 11], [11, 12], [8, 16], [4, 14], [11, 8]]) c.set(x, y, hex("#c9a3d9"));
+  c.outline(hex("#6b5b70"));
+  save("fx/egg.png", c);
+}

@@ -9,7 +9,7 @@ import { backupUnreadable, readSave, writeSave, deleteSave } from "./storage";
 type Listener = (state: GameState) => void;
 
 /** One-off happenings the world or UI may want to animate. */
-export type GameEvent = { type: "fed"; dragonId: number };
+export type GameEvent = { type: "fed" | "hatched"; dragonId: number };
 type EventListener = (e: GameEvent) => void;
 
 export class Store {

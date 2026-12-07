@@ -1,0 +1,11 @@
+{
+  "_readme": "Names a newly hatched dragon is offered. The player can change it before it hatches or later.",
+  "names": [
+    "Ash", "Bramble", "Briar", "Button", "Cobble", "Clover", "Comet", "Dewdrop", "Drizzle", "Ember",
+    "Fable", "Fennel", "Fern", "Flicker", "Frost", "Gale", "Ginger", "Glimmer", "Hazel", "Honey",
+    "Ivy", "Juniper", "Kindle", "Lark", "Lumi", "Maple", "Marble", "Meadow", "Mochi", "Moss",
+    "Nimbus", "Nutmeg", "Olive", "Onyx", "Pip", "Pumpkin", "Quill", "Rain", "Ripple", "Rune",
+    "Saffron", "Sage", "Sorrel", "Sparrow", "Sprout", "Starling", "Tansy", "Thistle", "Tinder", "Toffee",
+    "Twig", "Wren", "Willow", "Yarrow", "Zest", "Biscuit", "Cocoa", "Pebblin", "Puddle", "Sootie"
+  ]
+}

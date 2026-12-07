@@ -13,6 +13,8 @@ export interface Dragon {
   parentIds: number[];
   generation: number;
   bornAt: number; // game-clock ms
+  /** The dragon can breed again from this time (game-clock ms). */
+  restUntil: number;
 }
 
 /**
@@ -51,6 +53,7 @@ export function createStarterDragon(
     parentIds: [],
     generation: 0,
     bornAt: now,
+    restUntil: 0,
   };
 }
 

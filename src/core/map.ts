@@ -26,6 +26,8 @@ export class BaseMap {
   readonly plotSize: number;
   readonly tiles: Tile[];
   private cleared: Set<string>;
+  /** Tiles taken by buildings, where dragons don't walk. */
+  private reserved = new Set<string>();
 
   constructor(data: GameData, seed: number, clearedPlots: string[]) {
     const m = data.balance.map;
@@ -65,7 +67,23 @@ export class BaseMap {
   /** Tiles dragons may stand on. */
   walkable(x: number, y: number): boolean {
     const t = this.tile(x, y);
-    return !!t && t.cleared && !(t.object && (t.object.kind === "tree" || t.object.blocks));
+    return !!t && t.cleared && !this.reserved.has(`${x},${y}`) && !(t.object && (t.object.kind === "tree" || t.object.blocks));
+  }
+
+  reserve(x: number, y: number): void {
+    this.reserved.add(`${x},${y}`);
+  }
+
+  /** The free cleared tile (no decor, not reserved, away from the forest edge) closest to (x, y). */
+  nearestFree(x: number, y: number): Tile {
+    let best: Tile | null = null, bestD = Infinity;
+    for (const t of this.tiles) {
+      if (t.object || !this.roamable(t.x, t.y)) continue;
+      const d = (t.x - x) ** 2 + (t.y - y) ** 2;
+      if (d < bestD) (best = t), (bestD = d);
+    }
+    if (!best) throw new Error("No free tile in the clearing");
+    return best;
   }
 
   /** Walkable tiles not touching the forest edge, where idle dragons like to roam. */

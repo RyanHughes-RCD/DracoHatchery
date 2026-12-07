@@ -1,5 +1,6 @@
 // The isometric forest base: ground, trees, decorations and wandering dragons.
 import Phaser from "phaser";
+import { isEggReady } from "../core/breeding";
 import { dragonsAway } from "../core/expeditions";
 import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld } from "../core/map";
 import type { Store } from "../game/store";
@@ -11,6 +12,8 @@ const DECOR = ["bush", "flowers", "rock", "mushroom"];
 
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
+  /** The nest was tapped. */
+  onNest: () => void;
 }
 
 export class WorldScene extends Phaser.Scene {
@@ -21,6 +24,10 @@ export class WorldScene extends Phaser.Scene {
   private dpr = 1;
   private worldObjects: Phaser.GameObjects.GameObject[] = [];
   private builtKey = "";
+  private nest!: Phaser.GameObjects.Image;
+  private nestTile = { x: 0, y: 0 };
+  private eggs: Phaser.GameObjects.Image[] = [];
+  private eggsKey = "";
 
   constructor(private store: Store, private events_: WorldEvents) {
     super("world");
@@ -34,6 +41,8 @@ export class WorldScene extends Phaser.Scene {
     this.load.image("fx:shadow", "art/fx/shadow.png");
     this.load.image("fx:select", "art/fx/select.png");
     this.load.image("fx:heart", "art/fx/heart.png");
+    this.load.image("fx:nest", "art/fx/nest.png");
+    this.load.image("fx:egg", "art/fx/egg.png");
     for (const [id, s] of Object.entries(this.store.data.sprites)) this.load.image(dragonTextureKey(id), s.file);
   }
 
@@ -64,9 +73,10 @@ export class WorldScene extends Phaser.Scene {
     this.store.subscribe(() => this.onStateChange());
     this.store.onTick(() => {
       if (this.awayKey() !== this.lastAwayKey) this.syncDragons();
+      this.syncEggs();
     });
     this.store.onEvent((e) => {
-      if (e.type === "fed") this.hearts(e.dragonId);
+      if (e.type === "fed" || e.type === "hatched") this.hearts(e.dragonId);
     });
   }
 
@@ -101,12 +111,43 @@ export class WorldScene extends Phaser.Scene {
       this.worldObjects.push(img);
     }
 
+    // The nest, a few steps from the middle of the clearing. Dragons walk around it.
+    const c = this.map.centre();
+    const spot = this.map.nearestFree(Math.floor(c.x) - 3, Math.floor(c.y));
+    this.nestTile = { x: spot.x, y: spot.y };
+    // Keep dragons off the nest and the tiles just in front of it, so it stays visible and tappable.
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) this.map.reserve(spot.x + dx, spot.y + dy);
+    const np = tileToWorld(spot.x + 0.5, spot.y + 0.5);
+    this.nest = this.add.image(np.x, np.y + 8, "fx:nest").setOrigin(0.5, 1);
+    this.nest.setDepth(this.nest.y - 6);
+    this.worldObjects.push(this.nest);
+    this.eggsKey = "";
+    this.syncEggs();
+
     const pad = 96;
     this.cameras.main.setBounds(left - pad, -pad, n * TILE_W + pad * 2, n * TILE_H + pad * 2);
   }
 
   private mapKey(): string {
     return `${this.store.state.mapSeed}|${this.store.state.clearedPlots.join(";")}`;
+  }
+
+  /** Eggs sit in the nest; ready ones wobble. */
+  private syncEggs(): void {
+    const now = this.store.now();
+    const key = this.store.state.eggs.map((e) => `${e.id}:${isEggReady(e, now)}`).join(",");
+    if (key === this.eggsKey) return;
+    this.eggsKey = key;
+    for (const e of this.eggs) (this.tweens.killTweensOf(e), e.destroy());
+    this.eggs = [];
+    const list = this.store.state.eggs;
+    list.forEach((egg, i) => {
+      const x = Math.round(this.nest.x + (i - (list.length - 1) / 2) * 13);
+      const img = this.add.image(x, this.nest.y - 7, "fx:egg").setOrigin(0.5, 1).setDepth(this.nest.y - 5);
+      if (isEggReady(egg, now))
+        this.tweens.add({ targets: img, angle: { from: -8, to: 8 }, duration: 160, yoyo: true, repeat: -1, repeatDelay: 700, delay: i * 250, ease: "Sine.easeInOut" });
+      this.eggs.push(img);
+    });
   }
 
   private onStateChange(): void {
@@ -116,6 +157,7 @@ export class WorldScene extends Phaser.Scene {
       this.actors.clear();
     }
     this.syncDragons();
+    this.syncEggs();
   }
 
   private lastAwayKey = "";
@@ -137,7 +179,9 @@ export class WorldScene extends Phaser.Scene {
         existing.dragon = d;
         continue;
       }
-      const spot = Phaser.Utils.Array.GetRandom(spots);
+      // A dragon that just hatched starts beside the nest.
+      const newborn = d.parentIds.length > 0 && this.store.now() - d.bornAt < 5000;
+      const spot = newborn ? this.map.nearestFree(this.nestTile.x + 2, this.nestTile.y + 1) : Phaser.Utils.Array.GetRandom(spots);
       const sprite = this.store.data.sprites[d.element];
       this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot));
     }
@@ -194,7 +238,25 @@ export class WorldScene extends Phaser.Scene {
       const d = a.hitDistance(wx, wy);
       if (d !== null && (!best || d < best.d)) best = { id: a.dragon.id, d };
     }
+    if (this.nestHit(wx, wy, 0) || (!best && this.nestHit(wx, wy, 6))) {
+      this.select(null);
+      this.events_.onNest();
+      return;
+    }
     this.select(best?.id ?? null);
+  }
+
+  private nestHit(wx: number, wy: number, margin: number): boolean {
+    const b = this.nest.getBounds();
+    // The eggs poke up above the nest, so the hit area reaches a little higher.
+    return wx >= b.left - margin && wx <= b.right + margin && wy >= b.top - 16 - margin && wy <= b.bottom + margin;
+  }
+
+  /** Screen position (CSS px) of the nest, for tests and tutorials. */
+  nestScreenPoint(): { x: number; y: number } {
+    const cam = this.cameras.main;
+    const b = this.nest.getBounds();
+    return { x: ((b.centerX - cam.worldView.x) * cam.zoom) / this.dpr, y: ((b.centerY - cam.worldView.y) * cam.zoom) / this.dpr };
   }
 
   select(id: number | null): void {

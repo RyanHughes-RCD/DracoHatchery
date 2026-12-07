@@ -76,10 +76,15 @@ describe("save migration from v1", () => {
   it("adds feeding progress and starter food to M1 saves", () => {
     const v2 = newGame(DATA, 0, 4);
     const v1 = JSON.parse(JSON.stringify({ ...v2, version: 1, inventory: {} }));
-    for (const d of v1.dragons) delete d.statXp;
+    for (const d of v1.dragons) (delete d.statXp, delete d.restUntil);
+    delete v1.eggs;
+    delete v1.expeditions;
     const out = migrate(v1);
-    expect(out.version).toBe(3);
+    expect(out.version).toBe(4);
     expect(out.expeditions).toEqual([]);
+    expect(out.eggs).toEqual([]);
+    expect(out.nextEggId).toBe(1);
+    expect(out.dragons.every((d) => d.restUntil === 0)).toBe(true);
     expect(out.dragons[0].statXp).toEqual({ gathering: 0, hunting: 0, mining: 0, logging: 0, fishing: 0 });
     expect(out.inventory).toEqual(B.start.inventory);
     expect(out.dragons[0].stats).toEqual(v2.dragons[0].stats);
