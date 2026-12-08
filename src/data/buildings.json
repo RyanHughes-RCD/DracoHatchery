@@ -1,5 +1,5 @@
 {
-  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. Buildings with action \"refine\" are refining stations (see refining.json). An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game.",
+  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. Buildings with action \"refine\" are refining stations (see refining.json). An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game. Decorations have a group (decor, tree, magic) for the Build menu; tree art comes from assets-source/trees/.",
   "builders": 1,
   "effectLabels": {
     "restMinutes": {
@@ -617,7 +617,8 @@
           "glow_moss": 2
         }
       },
-      "goldPerHour": 2
+      "goldPerHour": 2,
+      "group": "decor"
     },
     "flower_bed": {
       "name": "Flower bed",
@@ -627,7 +628,8 @@
           "moonpetal": 3
         }
       },
-      "goldPerHour": 1
+      "goldPerHour": 1,
+      "group": "decor"
     },
     "stone_path": {
       "name": "Stepping stones",
@@ -637,7 +639,8 @@
           "cut_quartz": 1
         }
       },
-      "goldPerHour": 1
+      "goldPerHour": 1,
+      "group": "decor"
     },
     "pond": {
       "name": "Lily pond",
@@ -648,7 +651,8 @@
           "agedwood_plank": 2
         }
       },
-      "goldPerHour": 4
+      "goldPerHour": 4,
+      "group": "decor"
     },
     "bench": {
       "name": "Bench",
@@ -659,7 +663,8 @@
           "spider_silk": 1
         }
       },
-      "goldPerHour": 2
+      "goldPerHour": 2,
+      "group": "decor"
     },
     "statue": {
       "name": "Dragon statue",
@@ -670,7 +675,8 @@
           "cut_ruby": 2
         }
       },
-      "goldPerHour": 8
+      "goldPerHour": 8,
+      "group": "decor"
     },
     "crystal_fountain": {
       "name": "Crystal fountain",
@@ -682,7 +688,515 @@
           "cut_diamond": 1
         }
       },
-      "goldPerHour": 16
+      "goldPerHour": 16,
+      "group": "decor"
+    },
+    "cherry_blossom": {
+      "name": "Cherry blossom tree",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "weeping_cherry": {
+      "name": "Weeping cherry",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "autumn_maple": {
+      "name": "Autumn maple",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "flame_maple": {
+      "name": "Flame maple",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "coconut_palm": {
+      "name": "Coconut palm",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "baobab": {
+      "name": "Baobab",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "desert_yucca": {
+      "name": "Desert yucca",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "snowy_pine": {
+      "name": "Snowy pine",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "apple_tree": {
+      "name": "Apple tree",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "bonsai": {
+      "name": "Bonsai",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "winter_tree": {
+      "name": "Bare winter tree",
+      "group": "tree",
+      "cost": {
+        "gold": 180,
+        "items": {
+          "wyrmwood_plank": 2
+        }
+      },
+      "goldPerHour": 3
+    },
+    "spooky_tree": {
+      "name": "Spooky old tree",
+      "group": "tree",
+      "cost": {
+        "gold": 400,
+        "items": {
+          "ironwood_plank": 2,
+          "cut_emerald": 1
+        }
+      },
+      "goldPerHour": 6
+    },
+    "ancient_tree": {
+      "name": "Ancient mossy tree",
+      "group": "tree",
+      "cost": {
+        "gold": 400,
+        "items": {
+          "ironwood_plank": 2,
+          "cut_emerald": 1
+        }
+      },
+      "goldPerHour": 6
+    },
+    "fairy_tree": {
+      "name": "Fairy tree",
+      "group": "tree",
+      "cost": {
+        "gold": 400,
+        "items": {
+          "ironwood_plank": 2,
+          "cut_emerald": 1
+        }
+      },
+      "goldPerHour": 6
+    },
+    "starlight_tree": {
+      "name": "Starlight tree",
+      "group": "magic",
+      "cost": {
+        "gold": 900,
+        "items": {
+          "prismwood_plank": 2,
+          "cut_diamond": 1
+        }
+      },
+      "goldPerHour": 12
+    },
+    "glowbloom_tree": {
+      "name": "Glowbloom tree",
+      "group": "magic",
+      "cost": {
+        "gold": 900,
+        "items": {
+          "prismwood_plank": 2,
+          "cut_diamond": 1
+        }
+      },
+      "goldPerHour": 12
+    },
+    "red_maple": {
+      "name": "Red maple sapling",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "golden_birch": {
+      "name": "Golden birch",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "copper_cone": {
+      "name": "Copper cone tree",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "frosted_fir": {
+      "name": "Frosted fir",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "bare_sapling": {
+      "name": "Bare sapling",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "twin_palm": {
+      "name": "Twin palm",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "acacia": {
+      "name": "Acacia",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "mangrove": {
+      "name": "Mangrove",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "banana_tree": {
+      "name": "Banana tree",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "island_palm": {
+      "name": "Island palm",
+      "group": "tree",
+      "cost": {
+        "gold": 60,
+        "items": {
+          "greenwood_plank": 1
+        }
+      },
+      "goldPerHour": 1
+    },
+    "pink_blossom": {
+      "name": "Pink blossom tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "berry_tree": {
+      "name": "Berry tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "little_apple": {
+      "name": "Little apple tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "orange_tree": {
+      "name": "Orange tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "lilac_tree": {
+      "name": "Lilac tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "wisteria": {
+      "name": "Wisteria",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "plum_blossom": {
+      "name": "Plum blossom",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "rose_bush_tree": {
+      "name": "Rose tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "spiral_topiary": {
+      "name": "Spiral topiary",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "potted_bonsai": {
+      "name": "Potted bonsai",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "potted_tree": {
+      "name": "Potted tree",
+      "group": "tree",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "greenwood_plank": 1,
+          "agedwood_plank": 1
+        }
+      },
+      "goldPerHour": 2
+    },
+    "amethyst_tree": {
+      "name": "Amethyst tree",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "frost_tree": {
+      "name": "Frost tree",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "giant_mushroom": {
+      "name": "Giant mushroom",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "crystal_tree": {
+      "name": "Crystal tree",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "shadow_tree": {
+      "name": "Shadow tree",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "golden_tree": {
+      "name": "Golden tree",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
+    },
+    "rainbow_grove": {
+      "name": "Rainbow grove",
+      "group": "magic",
+      "cost": {
+        "gold": 350,
+        "items": {
+          "runewood_plank": 1,
+          "cut_sapphire": 1
+        }
+      },
+      "goldPerHour": 5
     }
   }
 }

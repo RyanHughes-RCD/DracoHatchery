@@ -27,6 +27,8 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 - **Item icons** come from one sheet per expedition type in `assets-source/items/` (8×8 grids of 24 or 32 px cells).
   `manifest.json` there maps each item id to `[sheet, cell]` (cells count row by row from 0). Items not mapped use
   their placeholder in `public/art/items/`.
+- **Trees** come from the sheets in `assets-source/trees/`. `manifest.json` there lists the forest trees (with how common
+  each is) and the trees sold as decorations. Each tree is cropped automatically and stands on the base of its trunk.
 - The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
 
 ## Refining

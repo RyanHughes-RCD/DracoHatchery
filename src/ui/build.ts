@@ -10,6 +10,7 @@ import {
   canAfford,
   DECORATIONS,
   decoration,
+  decorationArt,
   EFFECT_LABELS,
   effects,
   levelOf,
@@ -159,6 +160,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
     });
     return JSON.stringify([s.buildings, s.builds.map((b) => b.id), afford, DECORATIONS.map((d) => canAfford(s, d.cost)), s.decorations]);
   };
+  const openGroups = new Set<string>(); // which decoration folds are open, kept across redraws
   liveSheet(store, "Build", sig, (content, close) => {
     const s = live(store);
     const b = store.data.balance;
@@ -184,12 +186,12 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
       );
     });
 
-    const decoRows = DECORATIONS.map((d) => {
+    const decoRow = (d: (typeof DECORATIONS)[number]) => {
       const stored = s.decorations.filter((x) => x.type === d.id && !x.tile);
       return h(
         "div",
         { class: "trip-row deco-row" },
-        h("img", { class: "pixel deco-thumb", src: `${BASE}art/decorations/${d.id}.png`, alt: "", width: 48, height: 48 }),
+        h("img", { class: "pixel deco-thumb", src: BASE + decorationArt(d.id), alt: "", width: 48, height: 48 }),
         h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, d.name), h("div", { class: "trip-status" }, `+${d.goldPerHour} gold/h when placed`), costList(store, d.cost)),
         h(
           "div",
@@ -218,7 +220,15 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
           ),
         ),
       );
-    });
+    };
+    const group = (g: string) => DECORATIONS.filter((d) => d.group === g).map(decoRow);
+    const fold = (g: "tree" | "magic", title: string) =>
+      h(
+        "details",
+        { class: "more-recipes", open: openGroups.has(g), ontoggle: (e: Event) => ((e.target as HTMLDetailsElement).open ? openGroups.add(g) : openGroups.delete(g)) },
+        h("summary", {}, `${title} (${DECORATIONS.filter((d) => d.group === g).length})`),
+        h("div", { class: "stack tight" }, ...group(g)),
+      );
 
     content.replaceChildren(
       h(
@@ -235,7 +245,9 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
       h("p", { class: "hint" }, `Tap a signpost at the edge of the forest to clear more land. Next plot: ${plotJob(s, store.data).cost.gold} gold, ${durationText(plotJob(s, store.data).minutes)}. Clearing gives you wood.`),
       h("h3", { class: "section-title" }, "Decorations"),
       h("p", { class: "hint" }, "Happy dragons earn more gold. Tap a placed decoration to move it or put it away."),
-      h("div", { class: "stack tight" }, ...decoRows),
+      h("div", { class: "stack tight" }, ...group("decor")),
+      fold("tree", "Trees"),
+      fold("magic", "Magic trees"),
     );
   });
 }
@@ -367,7 +379,7 @@ export function openDecoration(store: Store, world: WorldScene, id: number): voi
   const def = decoration(d.type);
   const close = liveSheet(store, def.name, () => "", (content) => {
     content.replaceChildren(
-      h("div", { class: "book-entry" }, h("img", { class: "pixel", src: `${BASE}art/decorations/${d.type}.png`, alt: "", width: 128, height: 128 })),
+      h("div", { class: "book-entry" }, h("img", { class: "pixel", src: BASE + decorationArt(d.type), alt: "", width: 128, height: 128, style: "object-fit: contain" })),
       h("p", {}, `Adds ${def.goldPerHour} gold an hour while it's out.`),
       h(
         "div",
@@ -403,7 +415,7 @@ export function beginPlacement(store: Store, world: WorldScene, id: number): voi
   const banner = h(
     "div",
     { class: "place-banner", role: "status" },
-    h("img", { class: "pixel", src: `${BASE}art/decorations/${d.type}.png`, alt: "", width: 40, height: 40 }),
+    h("img", { class: "pixel", src: BASE + decorationArt(d.type), alt: "", width: 40, height: 40, style: "object-fit: contain" }),
     h("span", {}, `Tap an empty patch of grass for your ${def.name.toLowerCase()}.`),
     h(
       "button",

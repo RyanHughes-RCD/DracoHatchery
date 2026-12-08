@@ -1,5 +1,6 @@
 // The base map: which tiles are cleared, what grows on each tile. Pure and deterministic
 // from the map seed, so it never needs saving beyond the seed and the cleared plots.
+import treesJson from "../data/generated/trees.json";
 import type { GameData } from "./data";
 import { hashSeed, Rng } from "./rng";
 
@@ -16,8 +17,9 @@ export interface Tile {
   object: TileObject;
 }
 
-export const TREE_VARIANTS = ["tree_round", "tree_pine", "tree_blossom", "tree_mint"];
-const TREE_WEIGHTS = [4, 3, 1, 2];
+/** Forest trees and how common each is, from assets-source/trees/manifest.json. */
+export const TREE_VARIANTS = treesJson.forest.map((t) => t.id);
+const TREE_WEIGHTS = treesJson.forest.map((t) => t.weight);
 const CLEARING_DECOR = ["flowers", "mushroom"];
 const FOREST_DECOR = ["bush", "rock", "flowers", "mushroom"];
 

@@ -1,6 +1,7 @@
 // Base buildings, their upgrades, clearing forest plots and decorations.
 // Everything here is plain data in the save plus timers on the game clock.
 import buildingsJson from "../data/buildings.json";
+import treesJson from "../data/generated/trees.json";
 import { DATA, type GameData } from "./data";
 import { item } from "./items";
 import type { BaseMap } from "./map";
@@ -45,6 +46,8 @@ export interface BuildingDef {
 export interface DecorationDef {
   id: string;
   name: string;
+  /** Build menu section: decor, tree or magic. */
+  group: "decor" | "tree" | "magic";
   cost: Cost;
   goldPerHour: number;
 }
@@ -80,6 +83,13 @@ export function building(id: string): BuildingDef {
   const b = BUILDINGS.find((x) => x.id === id);
   if (!b) throw new Error(`Unknown building "${id}"`);
   return b;
+}
+
+const SHEET_DECORATIONS = new Set(treesJson.decorations);
+
+/** Image for a decoration: tree decorations are cut from the tree sheets, the rest are drawn art. */
+export function decorationArt(id: string): string {
+  return SHEET_DECORATIONS.has(id) ? `generated/decorations/${id}.png` : `art/decorations/${id}.png`;
 }
 
 export function decoration(id: string): DecorationDef {

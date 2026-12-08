@@ -382,7 +382,7 @@ input[type="text"] {
 .level-tag { margin-left: 8px; padding: 0 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-soft); font-size: 13px; font-weight: 600; vertical-align: middle; }
 .building-thumb { width: 64px; height: 64px; flex: none; object-fit: contain; }
 .building-portrait { width: 96px; height: 96px; object-fit: contain; background: #e3f2dc; border-radius: 14px; flex: none; }
-.deco-thumb { width: 48px; height: 48px; flex: none; }
+.deco-thumb { width: 48px; height: 48px; flex: none; object-fit: contain; }
 .deco-row { align-items: flex-start; }
 .deco-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .cost-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }

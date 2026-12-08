@@ -1,0 +1,308 @@
+{
+  "_readme": "Tree sheets. Each sheet is a grid of square cells counted row by row from 0. `forest` maps a forest tree id to [sheet, cell, weight] (weight = how common it is in the forest). `decorations` maps a decoration id from src/data/buildings.json to [sheet, cell]. scripts/build-trees.mjs crops each tree to its pixels and lines the base of its trunk up with the bottom centre of the image.",
+  "sheets": {
+    "small": {
+      "file": "small.png",
+      "cellSize": 32,
+      "columns": 8,
+      "rows": 8
+    },
+    "grove_a": {
+      "file": "grove_a.png",
+      "cellSize": 64,
+      "columns": 4,
+      "rows": 4
+    },
+    "grove_b": {
+      "file": "grove_b.png",
+      "cellSize": 64,
+      "columns": 4,
+      "rows": 4
+    }
+  },
+  "forest": {
+    "oak_a": [
+      "grove_a",
+      0,
+      6
+    ],
+    "pine_a": [
+      "grove_a",
+      1,
+      6
+    ],
+    "birch_a": [
+      "grove_a",
+      3,
+      3
+    ],
+    "willow_a": [
+      "grove_a",
+      5,
+      2
+    ],
+    "redwood_a": [
+      "grove_a",
+      12,
+      2
+    ],
+    "oak_b": [
+      "grove_b",
+      0,
+      6
+    ],
+    "pine_b": [
+      "grove_b",
+      1,
+      6
+    ],
+    "birch_b": [
+      "grove_b",
+      2,
+      3
+    ],
+    "willow_b": [
+      "grove_b",
+      5,
+      2
+    ],
+    "redwood_b": [
+      "grove_b",
+      7,
+      3
+    ],
+    "cypress": [
+      "grove_b",
+      14,
+      3
+    ],
+    "young_oak": [
+      "small",
+      0,
+      2
+    ],
+    "young_bush": [
+      "small",
+      1,
+      2
+    ],
+    "young_birch": [
+      "small",
+      5,
+      1
+    ],
+    "young_lime": [
+      "small",
+      6,
+      2
+    ],
+    "young_elm": [
+      "small",
+      7,
+      2
+    ],
+    "young_pine": [
+      "small",
+      8,
+      2
+    ],
+    "young_fir": [
+      "small",
+      9,
+      2
+    ],
+    "young_spruce": [
+      "small",
+      11,
+      2
+    ],
+    "young_cypress": [
+      "small",
+      12,
+      1
+    ],
+    "young_poplar": [
+      "small",
+      13,
+      1
+    ]
+  },
+  "decorations": {
+    "cherry_blossom": [
+      "grove_a",
+      2
+    ],
+    "weeping_cherry": [
+      "grove_b",
+      3
+    ],
+    "autumn_maple": [
+      "grove_a",
+      4
+    ],
+    "flame_maple": [
+      "grove_b",
+      6
+    ],
+    "coconut_palm": [
+      "grove_b",
+      4
+    ],
+    "baobab": [
+      "grove_a",
+      7
+    ],
+    "desert_yucca": [
+      "grove_a",
+      10
+    ],
+    "snowy_pine": [
+      "grove_a",
+      11
+    ],
+    "apple_tree": [
+      "grove_a",
+      14
+    ],
+    "bonsai": [
+      "grove_a",
+      15
+    ],
+    "winter_tree": [
+      "grove_b",
+      8
+    ],
+    "spooky_tree": [
+      "grove_a",
+      9
+    ],
+    "ancient_tree": [
+      "grove_a",
+      13
+    ],
+    "fairy_tree": [
+      "grove_b",
+      13
+    ],
+    "starlight_tree": [
+      "grove_a",
+      8
+    ],
+    "glowbloom_tree": [
+      "grove_b",
+      9
+    ],
+    "red_maple": [
+      "small",
+      16
+    ],
+    "golden_birch": [
+      "small",
+      17
+    ],
+    "copper_cone": [
+      "small",
+      26
+    ],
+    "frosted_fir": [
+      "small",
+      21
+    ],
+    "bare_sapling": [
+      "small",
+      22
+    ],
+    "twin_palm": [
+      "small",
+      32
+    ],
+    "acacia": [
+      "small",
+      34
+    ],
+    "mangrove": [
+      "small",
+      36
+    ],
+    "banana_tree": [
+      "small",
+      37
+    ],
+    "island_palm": [
+      "small",
+      39
+    ],
+    "pink_blossom": [
+      "small",
+      40
+    ],
+    "berry_tree": [
+      "small",
+      41
+    ],
+    "little_apple": [
+      "small",
+      42
+    ],
+    "orange_tree": [
+      "small",
+      43
+    ],
+    "lilac_tree": [
+      "small",
+      44
+    ],
+    "wisteria": [
+      "small",
+      45
+    ],
+    "plum_blossom": [
+      "small",
+      46
+    ],
+    "rose_bush_tree": [
+      "small",
+      47
+    ],
+    "spiral_topiary": [
+      "small",
+      51
+    ],
+    "potted_bonsai": [
+      "small",
+      56
+    ],
+    "potted_tree": [
+      "small",
+      57
+    ],
+    "amethyst_tree": [
+      "small",
+      48
+    ],
+    "frost_tree": [
+      "small",
+      49
+    ],
+    "giant_mushroom": [
+      "small",
+      52
+    ],
+    "crystal_tree": [
+      "small",
+      53
+    ],
+    "shadow_tree": [
+      "small",
+      54
+    ],
+    "golden_tree": [
+      "small",
+      55
+    ],
+    "rainbow_grove": [
+      "small",
+      63
+    ]
+  }
+}

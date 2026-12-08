@@ -82,22 +82,7 @@ tile("clearing_b", hex("#bae1a0"), [hex("#acd892"), hex("#c9eab2"), hex("#f6e7a8
 tile("forest_a", hex("#93c79c"), [hex("#86bb90"), hex("#9fd1a6")], 0.1);
 tile("forest_b", hex("#8ec397"), [hex("#80b68a"), hex("#a3cfa0")], 0.12);
 
-// ---------------------------------------------------------------- trees (anchor: bottom centre)
-function tree(name, w, h, trunkH, blobs, colors) {
-  const c = new Canvas(w, h);
-  const tx = Math.floor(w / 2) - 3;
-  const top = Math.floor(Math.max(...blobs.map(([, y, r]) => y + r))) - 6;
-  c.rect(tx, top, 6, h - 1 - top, hex("#a7826a"));
-  c.rect(tx + 4, top, 2, h - 1 - top, hex("#8a6a56"));
-  c.rect(tx - 1, h - 3, 8, 2, hex("#8a6a56"));
-  for (const [x, y, r] of blobs) c.ball(x, y, r, colors[0], colors[1], colors[2]);
-  c.outline(hex("#3f6457"));
-  save(`trees/${name}.png`, c);
-}
-tree("tree_round", 48, 72, 18, [[24, 26, 17], [14, 36, 11], [34, 36, 11], [24, 14, 11]], [hex("#7cc796"), hex("#a4e0b5"), hex("#5ea97d")]);
-tree("tree_pine", 40, 76, 12, [[20, 56, 15], [20, 42, 12], [20, 29, 9], [20, 18, 6]], [hex("#68b39b"), hex("#8fd3bb"), hex("#4f9483")]);
-tree("tree_blossom", 48, 70, 18, [[24, 26, 16], [13, 35, 11], [35, 35, 11], [24, 15, 10]], [hex("#f5bcd0"), hex("#fde0ea"), hex("#e19ab4")]);
-tree("tree_mint", 44, 64, 14, [[22, 28, 15], [13, 36, 9], [31, 36, 9]], [hex("#9ad6b4"), hex("#c3ecd3"), hex("#76b996")]);
+// Trees come from the tree sheets in assets-source/trees/ (scripts/build-trees.mjs).
 
 // ---------------------------------------------------------------- small decor
 {
