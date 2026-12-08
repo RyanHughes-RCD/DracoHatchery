@@ -1,5 +1,5 @@
 // The bag: everything in the player's inventory, grouped by kind.
-import { ITEMS, RARITY_COLORS, type ItemCategory } from "../core/items";
+import { ITEMS, itemIcon, RARITY_COLORS, type ItemCategory } from "../core/items";
 import type { Store } from "../game/store";
 import { h, openSheet, toast } from "./dom";
 
@@ -29,7 +29,7 @@ export function openBag(store: Store): void {
           h(
             "button",
             { class: "bag-cell", style: `--rarity:${RARITY_COLORS[i.rarity]}`, "aria-label": `${i.name}, ${inv[i.id]}`, onclick: () => toast(`${i.name}: ${i.description}${i.nutrition ? ` (+${i.nutrition} XP food)` : ""}`, "info", 3500) },
-            h("img", { class: "pixel", src: `${BASE}art/items/${i.id}.png`, alt: "", width: 32, height: 32 }),
+            h("img", { class: "pixel", src: BASE + itemIcon(i.id), alt: "", width: 32, height: 32 }),
             h("span", { class: "count" }, String(inv[i.id])),
           ),
         ),

@@ -1,0 +1,39 @@
+{
+  "_readme": "Item icon sheets, one per expedition type. Each sheet is a grid of square cells (cellSize px), counted row by row from 0 at the top left. `icons` maps an item id from src/data/items.json to [sheet, cell]. Icons keep the sheet's cell size. Items not listed here use their placeholder from public/art/items/. To use the gathering sheet, add it under sheets and map its items under icons.",
+  "sheets": {
+    "logging": { "file": "logging.png", "cellSize": 24, "columns": 8, "rows": 8 },
+    "mining": { "file": "mining.png", "cellSize": 24, "columns": 8, "rows": 8 },
+    "fishing": { "file": "fishing.png", "cellSize": 32, "columns": 8, "rows": 8 },
+    "hunting": { "file": "hunting.png", "cellSize": 32, "columns": 8, "rows": 8 }
+  },
+  "icons": {
+    "river_fish": ["fishing", 8],
+    "silver_salmon": ["fishing", 15],
+    "golden_trout": ["fishing", 19],
+    "moon_pearl": ["mining", 39],
+
+    "plump_quail": ["hunting", 3],
+    "venison": ["hunting", 0],
+    "boar_haunch": ["hunting", 4],
+    "soft_feather": ["hunting", 49],
+    "fox_tuft": ["hunting", 47],
+    "antler_shed": ["hunting", 32],
+
+    "copper_ore": ["mining", 3],
+    "iron_ore": ["mining", 0],
+    "silver_ore": ["mining", 6],
+    "gold_ore": ["mining", 2],
+    "rough_quartz": ["mining", 38],
+    "amethyst": ["mining", 12],
+    "emerald": ["mining", 15],
+    "star_sapphire": ["mining", 14],
+
+    "pine_log": ["logging", 32],
+    "birch_log": ["logging", 8],
+    "oak_log": ["logging", 12],
+    "blossom_log": ["logging", 40],
+    "heartwood": ["logging", 31],
+    "pine_resin": ["logging", 58],
+    "amber": ["logging", 56]
+  }
+}

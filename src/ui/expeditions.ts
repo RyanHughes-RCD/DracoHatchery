@@ -259,7 +259,7 @@ export function openReveal(store: Store, expId: number): void {
     return h(
       "div",
       { class: `loot-cell ${it.rarity}`, style: `--rarity:${RARITY_COLORS[it.rarity]}; animation-delay:${300 + i * 140}ms` },
-      h("img", { class: "pixel", src: BASE + itemIcon(id), alt: "", width: 48, height: 48 }),
+      h("img", { class: "pixel loot-icon", src: BASE + itemIcon(id), alt: "", width: 64, height: 64 }),
       h("div", { class: "loot-name" }, it.name),
       h("div", { class: "loot-qty" }, `×${n}`),
       it.rarity === "rare" || it.rarity === "epic" ? h("div", { class: "loot-rarity" }, it.rarity) : null,

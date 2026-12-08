@@ -24,7 +24,10 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   - Sheets: list each sheet and its cells' element names in `manifest.json`.
   - Single sprites: drop `assets-source/sprites/single/<element>.png` (e.g. `frostfire.png`).
   - If a sprite faces right, add it to `facingOverrides` in `manifest.json`.
-- The build stops with a clear message if an element has no sprite, or a sprite or recipe names an unknown element.
+- **Item icons** come from one sheet per expedition type in `assets-source/items/` (8×8 grids of 24 or 32 px cells).
+  `manifest.json` there maps each item id to `[sheet, cell]` (cells count row by row from 0). Items not mapped use
+  their placeholder in `public/art/items/`.
+- The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
 
 ## Where things are
 

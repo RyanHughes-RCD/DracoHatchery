@@ -75,7 +75,7 @@ function chip(icon: string, amount: string, label: string, ok: boolean): HTMLEle
   return h(
     "span",
     { class: `cost-chip ${ok ? "" : "short"}`, title: label },
-    h("img", { class: "pixel", src: icon, alt: "", width: 20, height: 20 }),
+    h("img", { class: "pixel", src: icon, alt: "", width: 32, height: 32 }),
     h("span", { class: "cost-amount" }, amount),
     h("span", { class: "cost-label" }, label.replace(/ \(you have .*\)$/, "")),
   );

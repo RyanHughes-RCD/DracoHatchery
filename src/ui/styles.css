@@ -387,7 +387,7 @@ input[type="text"] {
 .deco-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .cost-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .cost-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 10px; background: var(--paper-2); font-size: 14px; }
-.cost-chip img { width: 20px; height: 20px; }
+.cost-chip img { width: 32px; height: 32px; }
 .cost-amount { font-weight: 600; }
 .cost-label { color: var(--ink-soft); }
 .cost-chip.short { background: #fde3ea; color: var(--rose-ink); box-shadow: inset 0 0 0 2px var(--rose); }
@@ -410,3 +410,5 @@ input[type="text"] {
 .place-banner span { flex: 1; }
 .action-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .building-portrait + .info .sub { margin-top: 0; }
+/* Item icons come in 16, 24 and 32 px art; 32 and 64 point boxes keep all of them crisp. */
+.loot-icon { width: 64px; height: 64px; }

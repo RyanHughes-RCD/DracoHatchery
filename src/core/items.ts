@@ -31,7 +31,7 @@ export function isItem(id: string): boolean {
 }
 
 export function itemIcon(id: string): string {
-  return `art/items/${id}.png`;
+  return `generated/items/${id}.png`;
 }
 
 export const FOODS = ITEMS.filter((i) => i.category === "food");

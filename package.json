@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "data": "node scripts/build-data.mjs && node scripts/build-sprites.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-sprites.mjs && node scripts/build-items.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
     "dev": "npm run data && vite",
     "build": "npm run data && tsc --noEmit && vite build",
