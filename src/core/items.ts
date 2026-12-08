@@ -2,7 +2,22 @@
 import itemsJson from "../data/items.json";
 import type { StatName } from "./data";
 
-export type ItemCategory = "food" | "material" | "ore" | "gem" | "wood" | "resin";
+export type ItemCategory =
+  | "food"
+  | "plank"
+  | "ingot"
+  | "cut_gem"
+  | "leather"
+  | "craft"
+  | "material"
+  | "wood"
+  | "ore"
+  | "gem"
+  | "fish"
+  | "meat"
+  | "hide"
+  | "bone"
+  | "forage";
 export type Rarity = "common" | "uncommon" | "rare" | "epic";
 
 export interface ItemDef {
@@ -10,7 +25,10 @@ export interface ItemDef {
   name: string;
   category: ItemCategory;
   rarity: Rarity;
+  /** Expedition type that finds it, or "refined". */
   source: string;
+  /** Refining station that uses it (raw loot) or makes it (refined goods). */
+  station?: string;
   description: string;
   nutrition?: number;
   bonusStat?: StatName;

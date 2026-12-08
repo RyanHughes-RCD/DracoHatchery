@@ -5,9 +5,10 @@ import { Elements } from "./elements";
 import type { Egg } from "./breeding";
 import { startBuildingLevels, type Build, type Decoration } from "./buildings";
 import type { Expedition } from "./expeditions";
+import type { RefineJob } from "./refining";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface GameState {
   version: number;
@@ -35,6 +36,9 @@ export interface GameState {
   nextDecorationId: number;
   /** Passive gold has been added up to this time. */
   goldAccruedAt: number;
+  /** Refining jobs running at the stations. */
+  refining: RefineJob[];
+  nextRefineId: number;
 }
 
 export function startPlots(data: GameData): string[] {
@@ -75,5 +79,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     decorations: [],
     nextDecorationId: 1,
     goldAccruedAt: now,
+    refining: [],
+    nextRefineId: 1,
   };
 }

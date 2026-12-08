@@ -10,8 +10,9 @@ const B = DATA.balance;
 describe("items", () => {
   it("every food has nutrition, every item has a known category", () => {
     for (const it of ITEMS) {
-      expect(["food", "material", "ore", "gem", "wood", "resin"]).toContain(it.category);
+      expect(["food", "plank", "ingot", "cut_gem", "leather", "craft", "material", "wood", "ore", "gem", "fish", "meat", "hide", "bone", "forage"]).toContain(it.category);
       if (it.category === "food") expect(it.nutrition).toBeGreaterThan(0);
+      else expect(it.nutrition).toBeUndefined();
     }
   });
 });
@@ -23,8 +24,10 @@ describe("feeding", () => {
   });
 
   it("gives bonus nutrition for the matching stat", () => {
-    expect(nutritionFor("river_fish", "fishing", B)).toBeGreaterThan(nutritionFor("river_fish", "mining", B));
+    expect(nutritionFor("grilled_fish", "fishing", B)).toBeGreaterThan(nutritionFor("grilled_fish", "mining", B));
     expect(nutritionFor("copper_ore", "mining", B)).toBe(0);
+    // Raw catches have to be cooked first.
+    expect(nutritionFor("bluegill", "fishing", B)).toBe(0);
   });
 
   it("raises a stat, consumes food and carries leftover XP", () => {
@@ -32,13 +35,16 @@ describe("feeding", () => {
     const d = s.dragons[0];
     d.stats.mining = 1;
     d.statXp.mining = 0;
-    s.inventory.river_fish = 5;
-    const r = feed(s, d.id, "mining", "river_fish", 3, B); // 3 x 3 xp = 9; costs 4 then 4
+    s.inventory.grilled_fish = 5;
+    const xp = 3 * nutritionFor("grilled_fish", "mining", B);
+    let left = xp, level = 1;
+    while (left >= xpToNext(level, B)) left -= xpToNext(level++, B);
+    const r = feed(s, d.id, "mining", "grilled_fish", 3, B);
     expect(r.eaten).toBe(3);
-    expect(r.gained).toBe(2);
-    expect(d.stats.mining).toBe(3);
-    expect(d.statXp.mining).toBe(9 - xpToNext(1, B) - xpToNext(2, B));
-    expect(s.inventory.river_fish).toBe(2);
+    expect(r.gained).toBe(level - 1);
+    expect(d.stats.mining).toBe(level);
+    expect(d.statXp.mining).toBe(left);
+    expect(s.inventory.grilled_fish).toBe(2);
   });
 
   it("removes used-up items and stops at the stat cap", () => {
@@ -46,16 +52,16 @@ describe("feeding", () => {
     const d = s.dragons[0];
     d.stats.fishing = B.stats.maxPerStat - 1;
     d.statXp.fishing = 0;
-    s.inventory.golden_trout = 50;
-    const r = feed(s, d.id, "fishing", "golden_trout", 50, B);
+    s.inventory.fish_feast = 50;
+    const r = feed(s, d.id, "fishing", "fish_feast", 50, B);
     expect(r.maxed).toBe(true);
     expect(d.stats.fishing).toBe(B.stats.maxPerStat);
     expect(r.eaten).toBeLessThan(50);
-    expect(() => feed(s, d.id, "fishing", "golden_trout", 1, B)).toThrow(FeedError);
-    s.inventory = { river_fish: 1 };
-    feed(s, d.id, "mining", "river_fish", 5, B);
-    expect(s.inventory.river_fish).toBeUndefined();
-    expect(() => feed(s, d.id, "mining", "river_fish", 1, B)).toThrow(/no River Fish/);
+    expect(() => feed(s, d.id, "fishing", "fish_feast", 1, B)).toThrow(FeedError);
+    s.inventory = { grilled_fish: 1 };
+    feed(s, d.id, "mining", "grilled_fish", 5, B);
+    expect(s.inventory.grilled_fish).toBeUndefined();
+    expect(() => feed(s, d.id, "mining", "grilled_fish", 1, B)).toThrow(/no Grilled Fish/);
   });
 
   it("refuses non-food", () => {
@@ -80,7 +86,8 @@ describe("save migration from v1", () => {
     delete v1.eggs;
     delete v1.expeditions;
     const out = migrate(v1);
-    expect(out.version).toBe(5);
+    expect(out.version).toBe(6);
+    expect(out.refining).toEqual([]);
     expect(out.expeditions).toEqual([]);
     expect(out.eggs).toEqual([]);
     expect(out.nextEggId).toBe(1);

@@ -1,5 +1,6 @@
 // Holds the live game state, the clock and lookups, and autosaves after every change.
 import { completeBuilds, type Build } from "../core/buildings";
+import { completeRefining, type RefineJob } from "../core/refining";
 import { GameClock } from "../core/clock";
 import { goldAt, settleGold, settleOffline } from "../core/economy";
 import { DATA } from "../core/data";
@@ -11,7 +12,7 @@ import { backupUnreadable, readSave, writeSave, deleteSave } from "./storage";
 type Listener = (state: GameState) => void;
 
 /** One-off happenings the world or UI may want to animate. */
-export type GameEvent = { type: "fed" | "hatched"; dragonId: number } | { type: "built"; build: Build };
+export type GameEvent = { type: "fed" | "hatched"; dragonId: number } | { type: "built"; build: Build } | { type: "refined"; job: RefineJob };
 type EventListener = (e: GameEvent) => void;
 
 export class Store {
@@ -31,6 +32,7 @@ export class Store {
     this.clock = new GameClock(state.clockOffsetMs);
     this.offlineGold = settleOffline(state, this.now(), DATA.balance);
     completeBuilds(state, this.now());
+    completeRefining(state, this.now());
   }
 
   static async load(): Promise<{ store: Store; loadError?: string }> {
@@ -70,13 +72,18 @@ export class Store {
     for (const fn of [...this.tickListeners]) fn();
   }
 
-  /** Finish builds whose time is up. */
+  /** Finish builds and refining jobs whose time is up. */
   private processTimers(): void {
     const now = this.now();
-    if (!this.state.builds.some((b) => b.doneAt <= now)) return;
+    if (!this.state.builds.some((b) => b.doneAt <= now) && !this.state.refining.some((j) => j.doneAt <= now)) return;
     let done: Build[] = [];
-    this.update((s) => (done = completeBuilds(s, now)));
+    let refined: RefineJob[] = [];
+    this.update((s) => {
+      done = completeBuilds(s, now);
+      refined = completeRefining(s, now);
+    });
     for (const build of done) this.emitEvent({ type: "built", build });
+    for (const job of refined) this.emitEvent({ type: "refined", job });
   }
 
   /** Gold right now, including what's been earned since it was last banked. */

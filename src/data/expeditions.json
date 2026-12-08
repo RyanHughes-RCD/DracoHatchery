@@ -128,40 +128,124 @@
       ],
       "loot": [
         {
-          "item": "plump_quail",
+          "item": "venison",
           "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "pork_belly",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "raw_fowl",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ham_hock",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "boar_haunch",
+          "weight": 14,
           "min": 1,
           "max": 3
         },
         {
-          "item": "venison",
-          "weight": 16,
+          "item": "t_bone",
+          "weight": 14,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "ribs",
+          "weight": 6,
           "min": 1,
           "max": 2
         },
         {
-          "item": "boar_haunch",
-          "weight": 6,
-          "min": 1,
-          "max": 1
-        },
-        {
-          "item": "soft_feather",
-          "weight": 24,
-          "min": 1,
+          "item": "wolf_pelt",
+          "weight": 18,
+          "min": 2,
           "max": 4
         },
         {
-          "item": "fox_tuft",
-          "weight": 12,
+          "item": "spotted_pelt",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "striped_pelt",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "bear_pelt",
+          "weight": 4,
           "min": 1,
           "max": 2
         },
         {
-          "item": "antler_shed",
-          "weight": 8,
+          "item": "scaled_hide",
+          "weight": 1,
           "min": 1,
           "max": 1
+        },
+        {
+          "item": "bones",
+          "weight": 18,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "skull",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "fang",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "talon",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "ram_horn",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "antlers",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "feather",
+          "weight": 18,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "feather_bunch",
+          "weight": 8,
+          "min": 1,
+          "max": 3
         }
       ]
     },
@@ -211,48 +295,90 @@
       "loot": [
         {
           "item": "copper_ore",
-          "weight": 28,
-          "min": 1,
+          "weight": 30,
+          "min": 2,
           "max": 4
         },
         {
           "item": "iron_ore",
-          "weight": 24,
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "silver_ore",
+          "weight": 14,
           "min": 1,
           "max": 3
         },
         {
+          "item": "gold_ore",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "mithril_ore",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "starmetal_ore",
+          "weight": 2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
           "item": "rough_quartz",
           "weight": 18,
-          "min": 1,
-          "max": 2
+          "min": 2,
+          "max": 4
         },
         {
-          "item": "silver_ore",
-          "weight": 10,
-          "min": 1,
-          "max": 2
+          "item": "rough_amethyst",
+          "weight": 18,
+          "min": 2,
+          "max": 4
         },
         {
-          "item": "amethyst",
+          "item": "rough_topaz",
           "weight": 8,
           "min": 1,
-          "max": 1
+          "max": 3
         },
         {
-          "item": "gold_ore",
-          "weight": 5,
+          "item": "rough_ruby",
+          "weight": 8,
           "min": 1,
-          "max": 1
+          "max": 3
         },
         {
-          "item": "emerald",
-          "weight": 3,
+          "item": "rough_sapphire",
+          "weight": 4,
           "min": 1,
-          "max": 1
+          "max": 2
         },
         {
-          "item": "star_sapphire",
+          "item": "rough_emerald",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "rough_opal",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "rough_diamond",
           "weight": 1,
           "min": 1,
           "max": 1
@@ -304,43 +430,109 @@
       ],
       "loot": [
         {
-          "item": "pine_log",
-          "weight": 28,
-          "min": 1,
+          "item": "greenwood_log",
+          "weight": 30,
+          "min": 2,
           "max": 4
         },
         {
-          "item": "birch_log",
-          "weight": 22,
-          "min": 1,
-          "max": 3
+          "item": "greenwood_sticks",
+          "weight": 27,
+          "min": 3,
+          "max": 6
         },
         {
-          "item": "pine_resin",
-          "weight": 18,
-          "min": 1,
-          "max": 3
+          "item": "greenwood_bark",
+          "weight": 21,
+          "min": 2,
+          "max": 4
         },
         {
-          "item": "oak_log",
+          "item": "agedwood_log",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "agedwood_sticks",
+          "weight": 27,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "agedwood_bark",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "wyrmwood_log",
           "weight": 14,
           "min": 1,
-          "max": 2
+          "max": 3
         },
         {
-          "item": "blossom_log",
+          "item": "wyrmwood_sticks",
+          "weight": 13,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "wyrmwood_bark",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "ironwood_log",
           "weight": 6,
           "min": 1,
           "max": 2
         },
         {
-          "item": "amber",
+          "item": "ironwood_sticks",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ironwood_bark",
           "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "runewood_log",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "runewood_sticks",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "runewood_bark",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "prismwood_log",
+          "weight": 2,
           "min": 1,
           "max": 1
         },
         {
-          "item": "heartwood",
+          "item": "prismwood_sticks",
+          "weight": 2,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "prismwood_bark",
           "weight": 1,
           "min": 1,
           "max": 1
@@ -392,38 +584,110 @@
       ],
       "loot": [
         {
-          "item": "river_fish",
-          "weight": 32,
+          "item": "goldfish",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "bluegill",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "herring",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "perch",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "carp",
+          "weight": 21,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "trout",
+          "weight": 10,
           "min": 1,
           "max": 3
         },
         {
-          "item": "silver_salmon",
-          "weight": 14,
+          "item": "salmon",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "snapper",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "shrimp",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "crab",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "pufferfish",
+          "weight": 4,
           "min": 1,
           "max": 2
         },
         {
-          "item": "golden_trout",
+          "item": "lobster",
           "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "squid",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "eel",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "swordfish",
+          "weight": 4,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "anglerfish",
+          "weight": 1,
           "min": 1,
           "max": 1
         },
         {
-          "item": "river_shell",
-          "weight": 22,
+          "item": "shark",
+          "weight": 1,
           "min": 1,
-          "max": 3
+          "max": 1
         },
         {
-          "item": "kelp_ribbon",
-          "weight": 18,
-          "min": 1,
-          "max": 3
-        },
-        {
-          "item": "moon_pearl",
-          "weight": 4,
+          "item": "octopus",
+          "weight": 1,
           "min": 1,
           "max": 1
         }

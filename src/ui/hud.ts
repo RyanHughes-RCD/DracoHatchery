@@ -8,6 +8,7 @@ import { openDragonSheet } from "./dragonSheet";
 import { openExpeditions } from "./expeditions";
 import { openGenePool } from "./genePool";
 import { openBuildMenu } from "./build";
+import { openRefining, refinedText } from "./refine";
 import { building } from "../core/buildings";
 import { goldCap, goldPerHour } from "../core/economy";
 import type { WorldScene } from "../world/WorldScene";
@@ -27,7 +28,9 @@ export class Hud {
   private poolBtn = h("button", { class: "fab pool", onclick: () => openGenePool(this.store) }, "Gene Pool", this.poolBadge);
   private buildBadge = h("span", { class: "badge-dot", hidden: true });
   private buildBtn = h("button", { class: "fab build", onclick: () => openBuildMenu(this.store, this.world()) }, "Build", this.buildBadge);
-  private bottomBar = h("nav", { class: "bottom-bar" }, this.poolBtn, this.buildBtn, this.exploreBtn);
+  private refineBadge = h("span", { class: "badge-dot", hidden: true });
+  private refineBtn = h("button", { class: "fab refine", onclick: () => openRefining(this.store, this.world()) }, "Refine", this.refineBadge);
+  private bottomBar = h("nav", { class: "bottom-bar" }, this.poolBtn, this.buildBtn, this.refineBtn, this.exploreBtn);
   private goldBtn!: HTMLButtonElement;
   private knownReadyEggs = new Set<number>();
   private selectedId: number | null = null;
@@ -65,6 +68,7 @@ export class Hud {
     store.subscribe(() => this.render());
     store.onTick(() => (this.renderExpeditions(), this.renderGold()));
     store.onEvent((e) => {
+      if (e.type === "refined") return toast(refinedText(e.job), "info", 3000);
       if (e.type !== "built") return;
       const b = e.build;
       if (b.kind === "building") toast(b.toLevel === 1 ? `${building(b.building).name} is built!` : `${building(b.building).name} reached level ${b.toLevel}!`, "info", 3500);
@@ -94,6 +98,9 @@ export class Hud {
     const builds = this.store.state.builds;
     this.buildBadge.hidden = builds.length === 0;
     this.buildBadge.textContent = "…";
+    const jobs = this.store.state.refining.length;
+    this.refineBadge.hidden = jobs === 0;
+    this.refineBadge.textContent = String(jobs);
   }
 
   private renderGold(): void {

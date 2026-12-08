@@ -1,39 +1,367 @@
 {
   "_readme": "Item icon sheets, one per expedition type. Each sheet is a grid of square cells (cellSize px), counted row by row from 0 at the top left. `icons` maps an item id from src/data/items.json to [sheet, cell]. Icons keep the sheet's cell size. Items not listed here use their placeholder from public/art/items/. To use the gathering sheet, add it under sheets and map its items under icons.",
   "sheets": {
-    "logging": { "file": "logging.png", "cellSize": 24, "columns": 8, "rows": 8 },
-    "mining": { "file": "mining.png", "cellSize": 24, "columns": 8, "rows": 8 },
-    "fishing": { "file": "fishing.png", "cellSize": 32, "columns": 8, "rows": 8 },
-    "hunting": { "file": "hunting.png", "cellSize": 32, "columns": 8, "rows": 8 }
+    "logging": {
+      "file": "logging.png",
+      "cellSize": 24,
+      "columns": 8,
+      "rows": 8
+    },
+    "mining": {
+      "file": "mining.png",
+      "cellSize": 24,
+      "columns": 8,
+      "rows": 8
+    },
+    "fishing": {
+      "file": "fishing.png",
+      "cellSize": 32,
+      "columns": 8,
+      "rows": 8
+    },
+    "hunting": {
+      "file": "hunting.png",
+      "cellSize": 32,
+      "columns": 8,
+      "rows": 8
+    }
   },
   "icons": {
-    "river_fish": ["fishing", 8],
-    "silver_salmon": ["fishing", 15],
-    "golden_trout": ["fishing", 19],
-    "moon_pearl": ["mining", 39],
-
-    "plump_quail": ["hunting", 3],
-    "venison": ["hunting", 0],
-    "boar_haunch": ["hunting", 4],
-    "soft_feather": ["hunting", 49],
-    "fox_tuft": ["hunting", 47],
-    "antler_shed": ["hunting", 32],
-
-    "copper_ore": ["mining", 3],
-    "iron_ore": ["mining", 0],
-    "silver_ore": ["mining", 6],
-    "gold_ore": ["mining", 2],
-    "rough_quartz": ["mining", 38],
-    "amethyst": ["mining", 12],
-    "emerald": ["mining", 15],
-    "star_sapphire": ["mining", 14],
-
-    "pine_log": ["logging", 32],
-    "birch_log": ["logging", 8],
-    "oak_log": ["logging", 12],
-    "blossom_log": ["logging", 40],
-    "heartwood": ["logging", 31],
-    "pine_resin": ["logging", 58],
-    "amber": ["logging", 56]
+    "greenwood_log": [
+      "logging",
+      1
+    ],
+    "greenwood_sticks": [
+      "logging",
+      3
+    ],
+    "greenwood_bark": [
+      "logging",
+      6
+    ],
+    "greenwood_plank": [
+      "logging",
+      2
+    ],
+    "agedwood_log": [
+      "logging",
+      8
+    ],
+    "agedwood_sticks": [
+      "logging",
+      11
+    ],
+    "agedwood_bark": [
+      "logging",
+      13
+    ],
+    "agedwood_plank": [
+      "logging",
+      9
+    ],
+    "wyrmwood_log": [
+      "logging",
+      16
+    ],
+    "wyrmwood_sticks": [
+      "logging",
+      19
+    ],
+    "wyrmwood_bark": [
+      "logging",
+      22
+    ],
+    "wyrmwood_plank": [
+      "logging",
+      17
+    ],
+    "ironwood_log": [
+      "logging",
+      24
+    ],
+    "ironwood_sticks": [
+      "logging",
+      28
+    ],
+    "ironwood_bark": [
+      "logging",
+      29
+    ],
+    "ironwood_plank": [
+      "logging",
+      25
+    ],
+    "runewood_log": [
+      "logging",
+      32
+    ],
+    "runewood_sticks": [
+      "logging",
+      37
+    ],
+    "runewood_bark": [
+      "logging",
+      38
+    ],
+    "runewood_plank": [
+      "logging",
+      33
+    ],
+    "prismwood_log": [
+      "logging",
+      40
+    ],
+    "prismwood_sticks": [
+      "logging",
+      46
+    ],
+    "prismwood_bark": [
+      "logging",
+      47
+    ],
+    "prismwood_plank": [
+      "logging",
+      41
+    ],
+    "copper_ore": [
+      "mining",
+      3
+    ],
+    "iron_ore": [
+      "mining",
+      0
+    ],
+    "silver_ore": [
+      "mining",
+      6
+    ],
+    "gold_ore": [
+      "mining",
+      2
+    ],
+    "mithril_ore": [
+      "mining",
+      5
+    ],
+    "starmetal_ore": [
+      "mining",
+      4
+    ],
+    "coal": [
+      "mining",
+      29
+    ],
+    "rough_quartz": [
+      "mining",
+      38
+    ],
+    "rough_amethyst": [
+      "mining",
+      12
+    ],
+    "rough_topaz": [
+      "mining",
+      37
+    ],
+    "rough_ruby": [
+      "mining",
+      13
+    ],
+    "rough_sapphire": [
+      "mining",
+      14
+    ],
+    "rough_emerald": [
+      "mining",
+      15
+    ],
+    "rough_opal": [
+      "mining",
+      39
+    ],
+    "rough_diamond": [
+      "mining",
+      47
+    ],
+    "cut_diamond": [
+      "mining",
+      46
+    ],
+    "goldfish": [
+      "fishing",
+      0
+    ],
+    "bluegill": [
+      "fishing",
+      8
+    ],
+    "herring": [
+      "fishing",
+      7
+    ],
+    "perch": [
+      "fishing",
+      12
+    ],
+    "carp": [
+      "fishing",
+      23
+    ],
+    "trout": [
+      "fishing",
+      14
+    ],
+    "salmon": [
+      "fishing",
+      15
+    ],
+    "snapper": [
+      "fishing",
+      22
+    ],
+    "shrimp": [
+      "fishing",
+      54
+    ],
+    "crab": [
+      "fishing",
+      45
+    ],
+    "pufferfish": [
+      "fishing",
+      6
+    ],
+    "lobster": [
+      "fishing",
+      46
+    ],
+    "squid": [
+      "fishing",
+      33
+    ],
+    "eel": [
+      "fishing",
+      41
+    ],
+    "swordfish": [
+      "fishing",
+      51
+    ],
+    "anglerfish": [
+      "fishing",
+      59
+    ],
+    "shark": [
+      "fishing",
+      24
+    ],
+    "octopus": [
+      "fishing",
+      32
+    ],
+    "venison": [
+      "hunting",
+      0
+    ],
+    "pork_belly": [
+      "hunting",
+      6
+    ],
+    "ham_hock": [
+      "hunting",
+      7
+    ],
+    "boar_haunch": [
+      "hunting",
+      4
+    ],
+    "t_bone": [
+      "hunting",
+      1
+    ],
+    "ribs": [
+      "hunting",
+      2
+    ],
+    "jerky": [
+      "hunting",
+      61
+    ],
+    "roast_drumstick": [
+      "hunting",
+      3
+    ],
+    "roast_ham": [
+      "hunting",
+      5
+    ],
+    "wolf_pelt": [
+      "hunting",
+      41
+    ],
+    "spotted_pelt": [
+      "hunting",
+      42
+    ],
+    "striped_pelt": [
+      "hunting",
+      45
+    ],
+    "bear_pelt": [
+      "hunting",
+      43
+    ],
+    "scaled_hide": [
+      "hunting",
+      44
+    ],
+    "leather": [
+      "hunting",
+      40
+    ],
+    "bones": [
+      "hunting",
+      16
+    ],
+    "skull": [
+      "hunting",
+      14
+    ],
+    "fang": [
+      "hunting",
+      25
+    ],
+    "talon": [
+      "hunting",
+      27
+    ],
+    "ram_horn": [
+      "hunting",
+      33
+    ],
+    "antlers": [
+      "hunting",
+      32
+    ],
+    "feather": [
+      "hunting",
+      49
+    ],
+    "feather_bunch": [
+      "hunting",
+      48
+    ],
+    "plume": [
+      "hunting",
+      55
+    ],
+    "fang_necklace": [
+      "hunting",
+      59
+    ],
+    "horn_trophy": [
+      "hunting",
+      58
+    ]
   }
 }

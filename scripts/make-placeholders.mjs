@@ -266,6 +266,38 @@ const icons = {
     for (let y = 0; y < 5; y++) c.rect(8 - Math.floor(y / 1.5), 2 + y, 1 + Math.floor(y / 1.5) * 2, 1, hex(a));
     c.ball(8, 10, 4.5, hex(a), W, hex(b));
   },
+  // Refined goods
+  ingot(c, [a, b]) {
+    for (let y = 0; y < 3; y++) c.rect(4 - y, 6 + y, 9 + 2 * y, 1, hex(a));
+    c.rect(1, 9, 14, 4, hex(b));
+    c.rect(4, 7, 4, 1, W);
+  },
+  cutgem(c, [a, b]) {
+    c.rect(4, 3, 8, 3, hex(a));
+    for (let y = 0; y < 7; y++) c.rect(1 + y, 6 + y, 14 - 2 * y, 1, hex(b));
+    c.rect(5, 4, 2, 1, W); c.rect(7, 6, 2, 4, hex(a));
+  },
+  dish(c, [a, b]) {
+    c.ellipse(8, 11, 7, 3.5, hex("#f7f1e6"));
+    c.ellipse(8, 11, 5, 2, hex("#e3dbcd"));
+    c.ellipse(8, 8, 4.5, 3.5, hex(a));
+    c.rect(5, 7, 6, 1, hex(b)); c.rect(6, 9, 4, 1, hex(b));
+    c.set(7, 6, W);
+  },
+  fowl(c, [a, b]) {
+    c.ellipse(8, 9, 6, 4.5, hex(a));
+    c.ellipse(9, 10, 4, 2.5, hex(b));
+    c.rect(2, 11, 3, 1, hex("#f7f1e6")); c.rect(11, 12, 3, 1, hex("#f7f1e6"));
+  },
+  leather(c, [a, b]) {
+    c.rect(3, 4, 10, 9, hex(a));
+    c.ellipse(13, 8.5, 2, 4.5, hex(b));
+    for (let x = 4; x < 12; x += 3) c.rect(x, 4, 1, 9, hex(b));
+  },
+  bone(c, [a, b]) {
+    for (let i = 0; i < 8; i++) c.rect(4 + i, 11 - i, 2, 2, hex(a));
+    for (const [x, y] of [[3, 12], [5, 14], [12, 3], [14, 5]]) c.ball(x, y, 1.8, hex(a), W, hex(b));
+  },
   // Stat icons
   basket(c) {
     c.rect(3, 8, 10, 6, hex("#d9a874"));
@@ -300,11 +332,17 @@ function icon(rel, shape, colors) {
   save(rel, c);
 }
 
+// Only items without a sprite-sheet icon (assets-source/items/manifest.json) need a placeholder.
 const itemsDoc = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "items.json"), "utf8"));
+const sheetIcons = JSON.parse(fs.readFileSync(path.join(SOURCE, "items", "manifest.json"), "utf8")).icons;
+const wanted = new Set();
 for (const it of itemsDoc.items) {
+  if (sheetIcons[it.id]) continue;
   if (!icons[it.placeholder?.shape]) throw new Error(`No placeholder shape "${it.placeholder?.shape}" for item ${it.id}`);
   icon(`items/${it.id}.png`, it.placeholder.shape, it.placeholder.colors);
+  wanted.add(`${it.id}.png`);
 }
+for (const f of fs.readdirSync(path.join(ART, "items"))) if (!wanted.has(f)) fs.rmSync(path.join(ART, "items", f));
 for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw", mining: "pickaxe", logging: "axe", fishing: "hook" })) {
   icon(`stats/${stat}.png`, shape, []);
 }
@@ -419,6 +457,56 @@ for (let lvl = 1; lvl <= 3; lvl++) {
     if (lvl >= 3) { c.rect(BX - 12, BY - 18 - h, 24, 22, hex("#8fd8b8")); poly(c, [[BX - 12, BY + 4 - h], [BX, BY - 4 - h], [BX + 12, BY + 4 - h]], hex("#8fd8b8")); c.ball(BX, BY - 6 - h, 4, hex("#f4c95d"), hex("#fff1b8"), hex("#d9a93a")); }
   });
 }
+// Refining stations
+for (let lvl = 1; lvl <= 3; lvl++) {
+  const wood = { left: hex("#d9b48f"), right: hex("#c39a74"), top: hex("#ead1ae") };
+  const stone = { left: hex("#c9c3d8"), right: hex("#b0a9c2"), top: hex("#ddd8e8") };
+  // Woodcutting Station: an open shed, a log pile and a saw.
+  building(`woodcutting_${lvl}`, (c) => {
+    isoBox(c, BX - 14, BY - 14, 34, 14 + lvl * 8, { ...wood, roofSide: hex("#8fc49a"), top: hex("#a8d8b2"), roofBack: hex("#a8d8b2") }, "pyramid", 14 + lvl * 2);
+    for (let i = 0; i < 2 + lvl; i++) for (let j = 0; j <= i % 2; j++) { c.rect(BX + 14 + j * 10, BY - 20 - i * 7, 22, 7, hex("#b88d6a")); c.ellipse(BX + 36 + j * 10, BY - 17 - i * 7, 3, 3.5, hex("#f3dcb8")); }
+    poly(c, [[BX - 46, BY - 30], [BX - 26, BY - 40], [BX - 26, BY - 34], [BX - 46, BY - 24]], hex("#d6dbe6"));
+    if (lvl >= 3) c.rect(BX - 30, BY - 70 - lvl * 6, 4, 12, hex("#8a6650"));
+  });
+  // Cookery: a cosy hut with a chimney and a pot outside.
+  building(`cookery_${lvl}`, (c) => {
+    isoBox(c, BX - 6, BY - 8, 42 + lvl * 2, 20 + lvl * 6, { left: hex("#f6d2c4"), right: hex("#e7b6a5"), top: hex("#e3826e"), roofSide: hex("#c9604f"), roofBack: hex("#e3826e") }, "pyramid", 16 + lvl * 3);
+    c.rect(BX + 10, BY - 76 - lvl * 9, 8, 22, hex("#b0a9c2"));
+    for (let i = 0; i < lvl; i++) c.ball(BX + 16 + i * 5, BY - 84 - lvl * 9 - i * 6, 3 + i, hex("#f3eff8"), W, hex("#d9d4e6"));
+    c.ellipse(BX + 38, BY - 18, 10, 7, hex("#6b6680")); c.ellipse(BX + 38, BY - 22, 8, 3, hex("#f7d36b"));
+    door(c, BX - 6, BY - 8, 44, 8, 14, hex("#8a6650"));
+  });
+  // Smelting Station: a stone furnace with a glowing mouth.
+  building(`smelter_${lvl}`, (c) => {
+    isoBox(c, BX, BY - 8, 40, 26 + lvl * 6, stone);
+    c.rect(BX - 6, BY - 70 - lvl * 6, 12, 26, hex("#9f98b3"));
+    c.ellipse(BX - 18, BY - 26, 9, 8, hex("#f49a5d")); c.ellipse(BX - 18, BY - 24, 5, 4, hex("#fff1a8"));
+    for (let i = 0; i < lvl; i++) c.rect(BX + 22 + i * 6, BY - 30 - i * 3, 5, 3, hex("#f7d36b"));
+  });
+  // Gem Refinery: a lilac workshop with a big crystal on top.
+  building(`gem_refinery_${lvl}`, (c) => {
+    isoBox(c, BX, BY - 8, 42, 22 + lvl * 5, { left: hex("#e3d8f3"), right: hex("#cfc0ea"), top: hex("#b48be8"), roofSide: hex("#9a6fd6"), roofBack: hex("#b48be8") }, "pyramid", 14);
+    const h = 18 + lvl * 6, top = BY - 70 - lvl * 5;
+    poly(c, [[BX, top - h], [BX - 8, top], [BX, top + 8], [BX + 8, top]], hex("#d9f3ff"));
+    poly(c, [[BX, top - h], [BX + 8, top], [BX, top + 8]], hex("#9fd6ea"));
+    door(c, BX, BY - 8, 42, 8, 14, hex("#6b5a8a"));
+  });
+  // Leatherworking Station: a tent and a drying rack with a hide.
+  building(`leatherworks_${lvl}`, (c) => {
+    poly(c, [[BX - 44, BY - 16], [BX - 8, BY - 74 - lvl * 6], [BX + 8, BY - 10]], hex("#e7d3a8"));
+    poly(c, [[BX + 8, BY - 10], [BX - 8, BY - 74 - lvl * 6], [BX + 22, BY - 22]], hex("#d4bf91"));
+    for (const x of [BX + 26, BX + 54]) c.rect(x, BY - 58, 3, 40, hex("#8a6650"));
+    c.rect(BX + 24, BY - 60, 34, 3, hex("#8a6650"));
+    c.rect(BX + 30, BY - 56, 22, 18 + lvl * 3, lvl >= 3 ? hex("#9ac48a") : hex("#c69a74"));
+  });
+  // Bonecarver: a hut with antlers over the door.
+  building(`bonecarver_${lvl}`, (c) => {
+    isoBox(c, BX, BY - 8, 44, 20 + lvl * 6, { left: hex("#efe7d6"), right: hex("#dcd0b8"), top: hex("#a7826a"), roofSide: hex("#8a6650"), roofBack: hex("#a7826a") }, "pyramid", 16 + lvl * 2);
+    const y = BY - 62 - lvl * 6;
+    for (const s2 of [-1, 1]) { c.rect(BX + s2 * 4 - 1, y - 10, 3, 12, hex("#f7f1e6")); c.rect(BX + s2 * 10 - 1, y - 16, 3, 8, hex("#f7f1e6")); c.rect(BX + Math.min(s2 * 4, s2 * 10), y - 10, 7, 2, hex("#f7f1e6")); }
+    door(c, BX, BY - 8, 44, 8, 14, hex("#6b5a50"));
+  });
+}
 building("lot", (c) => {
   // An empty, roped-off plot with a little sign.
   for (let i = 0; i < 64; i += 4) for (const [ax, ay, bx2, by2] of [[BX - 56, BY - 34, BX, BY - 6], [BX, BY - 6, BX + 56, BY - 34], [BX + 56, BY - 34, BX, BY - 62], [BX, BY - 62, BX - 56, BY - 34]]) {
@@ -470,6 +558,14 @@ decoArt("statue", (c) => {
   c.ball(32, 30, 10, hex("#d9d4e6"), hex("#f0edf7"), hex("#b5afc6"));
   c.ball(24, 18, 6, hex("#d9d4e6"), hex("#f0edf7"), hex("#b5afc6"));
   poly(c, [[34, 26], [52, 10], [44, 30]], hex("#c9c3d8"));
+});
+
+decoArt("crystal_fountain", (c) => {
+  c.ellipse(32, 52, 24, 10, hex("#c9c3d8"));
+  c.ellipse(32, 51, 20, 7, hex("#9fe0ea"));
+  poly(c, [[32, 8], [24, 36], [32, 46], [40, 36]], hex("#f0d9ff"));
+  poly(c, [[32, 8], [40, 36], [32, 46]], hex("#c9a0f0"));
+  for (const [x, y] of [[20, 26], [44, 22], [26, 14]]) c.set(x, y, hex("#ffffff"));
 });
 
 // ---------------------------------------------------------------- M5: signpost and UI icons

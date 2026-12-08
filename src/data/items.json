@@ -1,5 +1,5 @@
 {
-  "_readme": "All items. category: food | material | ore | gem | wood | resin. Food has 'nutrition' (feeding power) and optionally 'bonusStat' (extra nutrition when feeding that stat). 'source' is the expedition type that finds it. 'placeholder' tells scripts/make-placeholders.mjs how to draw a stand-in icon; put real art at public/art/items/<id>.png.",
+  "_readme": "All items. category groups them in the bag. Raw loot (wood, ore, gem, fish, meat, hide, bone, forage) is only for refining at its `station` (see refining.json); refined goods (plank, ingot, cut_gem, leather, craft) are spent on buildings and decorations; food is what dragons eat. Food has 'nutrition' (feeding XP) and 'bonusStat'. 'source' is the expedition type that finds it, or 'refined'. Icons come from the sheets in assets-source/items/ (manifest.json); items with a 'placeholder' have no sheet icon yet and get a drawn stand-in.",
   "rarities": {
     "common": "#9aa3b5",
     "uncommon": "#6fc495",
@@ -8,50 +8,315 @@
   },
   "items": [
     {
-      "id": "river_fish",
-      "name": "River Fish",
-      "category": "food",
+      "id": "greenwood_log",
+      "name": "Green Wood Log",
+      "category": "wood",
       "rarity": "common",
-      "source": "fishing",
-      "description": "A wriggly little fish. Dragons gulp it down whole.",
-      "nutrition": 3,
-      "bonusStat": "fishing",
-      "placeholder": {
-        "shape": "fish",
-        "colors": [
-          "#8cc6e8",
-          "#5f9cc6"
-        ]
-      }
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Fresh, bendy and smells of spring. Refine 3 into a plank."
     },
     {
-      "id": "silver_salmon",
-      "name": "Silver Salmon",
-      "category": "food",
+      "id": "greenwood_sticks",
+      "name": "Green Wood Sticks",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of green wood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "greenwood_bark",
+      "name": "Green Wood Bark",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of green wood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "greenwood_plank",
+      "name": "Green Wood Plank",
+      "category": "plank",
+      "rarity": "common",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Fresh, bendy and smells of spring. Ready to build with."
+    },
+    {
+      "id": "agedwood_log",
+      "name": "Aged Wood Log",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Silvery and seasoned by a hundred winters. Refine 3 into a plank."
+    },
+    {
+      "id": "agedwood_sticks",
+      "name": "Aged Wood Sticks",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of aged wood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "agedwood_bark",
+      "name": "Aged Wood Bark",
+      "category": "wood",
+      "rarity": "common",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of aged wood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "agedwood_plank",
+      "name": "Aged Wood Plank",
+      "category": "plank",
+      "rarity": "common",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Silvery and seasoned by a hundred winters. Ready to build with."
+    },
+    {
+      "id": "wyrmwood_log",
+      "name": "Wyrmwood Log",
+      "category": "wood",
       "rarity": "uncommon",
-      "source": "fishing",
-      "description": "Shiny and plump, fresh from the rapids.",
-      "nutrition": 6,
-      "bonusStat": "fishing",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Blue-grained wood from trees dragons like to nap in. Refine 3 into a plank."
+    },
+    {
+      "id": "wyrmwood_sticks",
+      "name": "Wyrmwood Sticks",
+      "category": "wood",
+      "rarity": "uncommon",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of wyrmwood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "wyrmwood_bark",
+      "name": "Wyrmwood Bark",
+      "category": "wood",
+      "rarity": "uncommon",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of wyrmwood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "wyrmwood_plank",
+      "name": "Wyrmwood Plank",
+      "category": "plank",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Blue-grained wood from trees dragons like to nap in. Ready to build with."
+    },
+    {
+      "id": "ironwood_log",
+      "name": "Ironwood Log",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Dark, dense and nearly as hard as metal. Refine 3 into a plank."
+    },
+    {
+      "id": "ironwood_sticks",
+      "name": "Ironwood Sticks",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of ironwood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "ironwood_bark",
+      "name": "Ironwood Bark",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of ironwood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "ironwood_plank",
+      "name": "Ironwood Plank",
+      "category": "plank",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Dark, dense and nearly as hard as metal. Ready to build with."
+    },
+    {
+      "id": "runewood_log",
+      "name": "Runewood Log",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Old runes glow faintly in the grain. Refine 3 into a plank."
+    },
+    {
+      "id": "runewood_sticks",
+      "name": "Runewood Sticks",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of runewood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "runewood_bark",
+      "name": "Runewood Bark",
+      "category": "wood",
+      "rarity": "rare",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of runewood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "runewood_plank",
+      "name": "Runewood Plank",
+      "category": "plank",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Old runes glow faintly in the grain. Ready to build with."
+    },
+    {
+      "id": "prismwood_log",
+      "name": "Prismwood Log",
+      "category": "wood",
+      "rarity": "epic",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Shimmers every colour of the rainbow. Refine 3 into a plank."
+    },
+    {
+      "id": "prismwood_sticks",
+      "name": "Prismwood Sticks",
+      "category": "wood",
+      "rarity": "epic",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "A bundle of prismwood sticks. Refine 5 into a plank."
+    },
+    {
+      "id": "prismwood_bark",
+      "name": "Prismwood Bark",
+      "category": "wood",
+      "rarity": "epic",
+      "source": "logging",
+      "station": "woodcutting",
+      "description": "Curls of prismwood bark. Refine 4 into a plank."
+    },
+    {
+      "id": "prismwood_plank",
+      "name": "Prismwood Plank",
+      "category": "plank",
+      "rarity": "epic",
+      "source": "refined",
+      "station": "woodcutting",
+      "description": "Shimmers every colour of the rainbow. Ready to build with."
+    },
+    {
+      "id": "copper_ore",
+      "name": "Copper Ore",
+      "category": "ore",
+      "rarity": "common",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy copper ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "copper_ingot",
+      "name": "Copper Ingot",
+      "category": "ingot",
+      "rarity": "common",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of copper.",
       "placeholder": {
-        "shape": "fish",
+        "shape": "ingot",
         "colors": [
-          "#d7e0ea",
-          "#9fb0c4"
+          "#e59a6a",
+          "#b86a45"
         ]
       }
     },
     {
-      "id": "golden_trout",
-      "name": "Golden Trout",
-      "category": "food",
-      "rarity": "rare",
-      "source": "fishing",
-      "description": "Said to glow at dusk. A true dragon feast.",
-      "nutrition": 14,
-      "bonusStat": "fishing",
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "category": "ore",
+      "rarity": "common",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy iron ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "iron_ingot",
+      "name": "Iron Ingot",
+      "category": "ingot",
+      "rarity": "common",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of iron.",
       "placeholder": {
-        "shape": "fish",
+        "shape": "ingot",
+        "colors": [
+          "#b9b3c4",
+          "#857f93"
+        ]
+      }
+    },
+    {
+      "id": "silver_ore",
+      "name": "Silver Ore",
+      "category": "ore",
+      "rarity": "uncommon",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy silver ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "silver_ingot",
+      "name": "Silver Ingot",
+      "category": "ingot",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of silver.",
+      "placeholder": {
+        "shape": "ingot",
+        "colors": [
+          "#e8edf5",
+          "#aab4c6"
+        ]
+      }
+    },
+    {
+      "id": "gold_ore",
+      "name": "Gold Ore",
+      "category": "ore",
+      "rarity": "rare",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy gold ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "gold_ingot",
+      "name": "Gold Ingot",
+      "category": "ingot",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of gold.",
+      "placeholder": {
+        "shape": "ingot",
         "colors": [
           "#f7d36b",
           "#d9a83a"
@@ -59,155 +324,857 @@
       }
     },
     {
-      "id": "river_shell",
-      "name": "River Shell",
-      "category": "material",
-      "rarity": "common",
-      "source": "fishing",
-      "description": "A swirly shell with a pink lip.",
+      "id": "mithril_ore",
+      "name": "Mithril Ore",
+      "category": "ore",
+      "rarity": "rare",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy mithril ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "mithril_ingot",
+      "name": "Mithril Ingot",
+      "category": "ingot",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of mithril.",
       "placeholder": {
-        "shape": "shell",
+        "shape": "ingot",
         "colors": [
-          "#f3d9e4",
-          "#d9a7bd"
+          "#8ce4e8",
+          "#4fb3c0"
         ]
       }
     },
     {
-      "id": "kelp_ribbon",
-      "name": "Kelp Ribbon",
-      "category": "material",
-      "rarity": "common",
-      "source": "fishing",
-      "description": "Slippery green ribbons of lake kelp.",
+      "id": "starmetal_ore",
+      "name": "Starmetal Ore",
+      "category": "ore",
+      "rarity": "epic",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Lumpy starmetal ore. Smelt 3 into an ingot."
+    },
+    {
+      "id": "starmetal_ingot",
+      "name": "Starmetal Ingot",
+      "category": "ingot",
+      "rarity": "epic",
+      "source": "refined",
+      "station": "smelter",
+      "description": "A neat bar of starmetal.",
       "placeholder": {
-        "shape": "kelp",
+        "shape": "ingot",
         "colors": [
-          "#7fc49a",
-          "#4f9472"
+          "#6c6fc4",
+          "#3d3f86"
         ]
       }
     },
     {
-      "id": "moon_pearl",
-      "name": "Moon Pearl",
+      "id": "coal",
+      "name": "Coal",
+      "category": "ore",
+      "rarity": "common",
+      "source": "mining",
+      "station": "smelter",
+      "description": "Burns hot. Smelt with iron ore to make steel."
+    },
+    {
+      "id": "steel_ingot",
+      "name": "Steel Ingot",
+      "category": "ingot",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "smelter",
+      "description": "Iron and coal, forged into something tougher than both.",
+      "placeholder": {
+        "shape": "ingot",
+        "colors": [
+          "#9fb3d9",
+          "#6a7fa8"
+        ]
+      }
+    },
+    {
+      "id": "rough_quartz",
+      "name": "Rough Quartz",
+      "category": "gem",
+      "rarity": "common",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut quartz, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_quartz",
+      "name": "Cut Quartz",
+      "category": "cut_gem",
+      "rarity": "common",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished quartz, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#f2eefa",
+          "#c9c3d8"
+        ]
+      }
+    },
+    {
+      "id": "rough_amethyst",
+      "name": "Rough Amethyst",
+      "category": "gem",
+      "rarity": "common",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut amethyst, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_amethyst",
+      "name": "Cut Amethyst",
+      "category": "cut_gem",
+      "rarity": "common",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished amethyst, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#c9a0f0",
+          "#8f62c4"
+        ]
+      }
+    },
+    {
+      "id": "rough_topaz",
+      "name": "Rough Topaz",
+      "category": "gem",
+      "rarity": "uncommon",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut topaz, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_topaz",
+      "name": "Cut Topaz",
+      "category": "cut_gem",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished topaz, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#f7cf7a",
+          "#d49a3a"
+        ]
+      }
+    },
+    {
+      "id": "rough_ruby",
+      "name": "Rough Ruby",
+      "category": "gem",
+      "rarity": "uncommon",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut ruby, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_ruby",
+      "name": "Cut Ruby",
+      "category": "cut_gem",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished ruby, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#f27a8a",
+          "#b83f55"
+        ]
+      }
+    },
+    {
+      "id": "rough_sapphire",
+      "name": "Rough Sapphire",
       "category": "gem",
       "rarity": "rare",
-      "source": "fishing",
-      "description": "A pearl as pale as moonlight.",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut sapphire, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_sapphire",
+      "name": "Cut Sapphire",
+      "category": "cut_gem",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished sapphire, faceted and sparkling.",
       "placeholder": {
-        "shape": "pearl",
+        "shape": "cutgem",
         "colors": [
-          "#f4f0ff",
-          "#c9bde8"
+          "#7aa6f2",
+          "#3f62b8"
         ]
       }
     },
     {
-      "id": "plump_quail",
-      "name": "Plump Quail",
+      "id": "rough_emerald",
+      "name": "Rough Emerald",
+      "category": "gem",
+      "rarity": "rare",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut emerald, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_emerald",
+      "name": "Cut Emerald",
+      "category": "cut_gem",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished emerald, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#7ae0a0",
+          "#3fa868"
+        ]
+      }
+    },
+    {
+      "id": "rough_opal",
+      "name": "Rough Opal",
+      "category": "gem",
+      "rarity": "rare",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut opal, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_opal",
+      "name": "Cut Opal",
+      "category": "cut_gem",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "A polished opal, faceted and sparkling.",
+      "placeholder": {
+        "shape": "cutgem",
+        "colors": [
+          "#f2f0ff",
+          "#c0b6e8"
+        ]
+      }
+    },
+    {
+      "id": "rough_diamond",
+      "name": "Rough Diamond",
+      "category": "gem",
+      "rarity": "epic",
+      "source": "mining",
+      "station": "gem_refinery",
+      "description": "Uncut diamond, still dusty from the mine. Cut 2 into a gem."
+    },
+    {
+      "id": "cut_diamond",
+      "name": "Cut Diamond",
+      "category": "cut_gem",
+      "rarity": "epic",
+      "source": "refined",
+      "station": "gem_refinery",
+      "description": "Flawless. Catches every bit of light."
+    },
+    {
+      "id": "goldfish",
+      "name": "Goldfish",
+      "category": "fish",
+      "rarity": "common",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh goldfish. Cook 3 into a dish."
+    },
+    {
+      "id": "bluegill",
+      "name": "Bluegill",
+      "category": "fish",
+      "rarity": "common",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh bluegill. Cook 3 into a dish."
+    },
+    {
+      "id": "herring",
+      "name": "Herring",
+      "category": "fish",
+      "rarity": "common",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh herring. Cook 3 into a dish."
+    },
+    {
+      "id": "perch",
+      "name": "Perch",
+      "category": "fish",
+      "rarity": "common",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh perch. Cook 3 into a dish."
+    },
+    {
+      "id": "carp",
+      "name": "Carp",
+      "category": "fish",
+      "rarity": "common",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh carp. Cook 3 into a dish."
+    },
+    {
+      "id": "grilled_fish",
+      "name": "Grilled Fish",
       "category": "food",
       "rarity": "common",
-      "source": "hunting",
-      "description": "A hearty snack for a growing dragon.",
-      "nutrition": 4,
-      "bonusStat": "hunting",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Crispy skin, flaky middle. A dragon favourite.",
+      "nutrition": 8,
+      "bonusStat": "fishing",
       "placeholder": {
-        "shape": "drumstick",
+        "shape": "dish",
         "colors": [
-          "#f0c08c",
-          "#c98f5a"
+          "#f2c38a",
+          "#c98a4f"
+        ]
+      }
+    },
+    {
+      "id": "trout",
+      "name": "Trout",
+      "category": "fish",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh trout. Cook 3 into a dish."
+    },
+    {
+      "id": "salmon",
+      "name": "Salmon",
+      "category": "fish",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh salmon. Cook 3 into a dish."
+    },
+    {
+      "id": "snapper",
+      "name": "Snapper",
+      "category": "fish",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh snapper. Cook 3 into a dish."
+    },
+    {
+      "id": "shrimp",
+      "name": "Shrimp",
+      "category": "fish",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh shrimp. Cook 3 into a dish."
+    },
+    {
+      "id": "crab",
+      "name": "Crab",
+      "category": "fish",
+      "rarity": "uncommon",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh crab. Cook 3 into a dish."
+    },
+    {
+      "id": "fish_steak",
+      "name": "Fish Steak",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "cookery",
+      "description": "A thick, juicy cut, seared just right.",
+      "nutrition": 16,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "dish",
+        "colors": [
+          "#f7a88a",
+          "#c96a4f"
+        ]
+      }
+    },
+    {
+      "id": "pufferfish",
+      "name": "Pufferfish",
+      "category": "fish",
+      "rarity": "rare",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh pufferfish. Cook 3 into a dish."
+    },
+    {
+      "id": "lobster",
+      "name": "Lobster",
+      "category": "fish",
+      "rarity": "rare",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh lobster. Cook 3 into a dish."
+    },
+    {
+      "id": "squid",
+      "name": "Squid",
+      "category": "fish",
+      "rarity": "rare",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh squid. Cook 3 into a dish."
+    },
+    {
+      "id": "eel",
+      "name": "Eel",
+      "category": "fish",
+      "rarity": "rare",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh eel. Cook 3 into a dish."
+    },
+    {
+      "id": "swordfish",
+      "name": "Swordfish",
+      "category": "fish",
+      "rarity": "rare",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh swordfish. Cook 3 into a dish."
+    },
+    {
+      "id": "seafood_skewer",
+      "name": "Seafood Skewer",
+      "category": "food",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Bits of everything from the deep, on a stick.",
+      "nutrition": 32,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "dish",
+        "colors": [
+          "#f7d36b",
+          "#e07a6a"
+        ]
+      }
+    },
+    {
+      "id": "anglerfish",
+      "name": "Anglerfish",
+      "category": "fish",
+      "rarity": "epic",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh anglerfish. Cook 3 into a dish."
+    },
+    {
+      "id": "shark",
+      "name": "Shark",
+      "category": "fish",
+      "rarity": "epic",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh shark. Cook 3 into a dish."
+    },
+    {
+      "id": "octopus",
+      "name": "Octopus",
+      "category": "fish",
+      "rarity": "epic",
+      "source": "fishing",
+      "station": "cookery",
+      "description": "A fresh octopus. Cook 3 into a dish."
+    },
+    {
+      "id": "fish_feast",
+      "name": "Fish Feast",
+      "category": "food",
+      "rarity": "epic",
+      "source": "refined",
+      "station": "cookery",
+      "description": "A platter fit for a dragon queen.",
+      "nutrition": 64,
+      "bonusStat": "fishing",
+      "placeholder": {
+        "shape": "dish",
+        "colors": [
+          "#8cc6e8",
+          "#f7d36b"
         ]
       }
     },
     {
       "id": "venison",
       "name": "Venison",
-      "category": "food",
-      "rarity": "uncommon",
+      "category": "meat",
+      "rarity": "common",
       "source": "hunting",
-      "description": "Rich and filling.",
-      "nutrition": 7,
-      "bonusStat": "hunting",
+      "station": "cookery",
+      "description": "A lean cut of deer. Cook 2 into jerky."
+    },
+    {
+      "id": "pork_belly",
+      "name": "Pork Belly",
+      "category": "meat",
+      "rarity": "common",
+      "source": "hunting",
+      "station": "cookery",
+      "description": "Streaky and rich. Cook 2 into bacon."
+    },
+    {
+      "id": "raw_fowl",
+      "name": "Raw Fowl",
+      "category": "meat",
+      "rarity": "common",
+      "source": "hunting",
+      "station": "cookery",
+      "description": "A plump wild bird. Cook 2 into a drumstick.",
       "placeholder": {
-        "shape": "meat",
+        "shape": "fowl",
         "colors": [
-          "#d98a8a",
-          "#a85a5a"
+          "#f6d2c4",
+          "#d9a08a"
         ]
       }
+    },
+    {
+      "id": "ham_hock",
+      "name": "Ham Hock",
+      "category": "meat",
+      "rarity": "common",
+      "source": "hunting",
+      "station": "cookery",
+      "description": "A knobbly ham hock. Cook 3 into a roast ham."
     },
     {
       "id": "boar_haunch",
       "name": "Boar Haunch",
-      "category": "food",
+      "category": "meat",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "cookery",
+      "description": "A hefty haunch of wild boar. Cook 2 into a roast ham."
+    },
+    {
+      "id": "t_bone",
+      "name": "T-Bone",
+      "category": "meat",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "cookery",
+      "description": "A big steak on the bone. Cook 2 into a grilled steak."
+    },
+    {
+      "id": "ribs",
+      "name": "Ribs",
+      "category": "meat",
       "rarity": "rare",
       "source": "hunting",
-      "description": "A huge haunch. Takes a while to finish.",
-      "nutrition": 12,
+      "station": "cookery",
+      "description": "A whole rack. Cook 2 into glazed ribs."
+    },
+    {
+      "id": "jerky",
+      "name": "Jerky",
+      "category": "food",
+      "rarity": "common",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Chewy, salty and lasts forever.",
+      "nutrition": 8,
+      "bonusStat": "hunting"
+    },
+    {
+      "id": "crispy_bacon",
+      "name": "Crispy Bacon",
+      "category": "food",
+      "rarity": "common",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Sizzling strips of bacon.",
+      "nutrition": 8,
       "bonusStat": "hunting",
       "placeholder": {
-        "shape": "drumstick",
+        "shape": "dish",
         "colors": [
-          "#e39b7b",
-          "#b26a4c"
+          "#f29a8a",
+          "#c9604f"
         ]
       }
     },
     {
-      "id": "soft_feather",
-      "name": "Soft Feather",
-      "category": "material",
+      "id": "roast_drumstick",
+      "name": "Roast Drumstick",
+      "category": "food",
+      "rarity": "common",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Golden and crackly. Hold by the bone.",
+      "nutrition": 8,
+      "bonusStat": "hunting"
+    },
+    {
+      "id": "roast_ham",
+      "name": "Roast Ham",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "cookery",
+      "description": "A glazed ham, slow-roasted.",
+      "nutrition": 16,
+      "bonusStat": "hunting"
+    },
+    {
+      "id": "grilled_steak",
+      "name": "Grilled Steak",
+      "category": "food",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Charred outside, pink inside.",
+      "nutrition": 16,
+      "bonusStat": "hunting",
+      "placeholder": {
+        "shape": "dish",
+        "colors": [
+          "#c97a5a",
+          "#8a4a35"
+        ]
+      }
+    },
+    {
+      "id": "glazed_ribs",
+      "name": "Glazed Ribs",
+      "category": "food",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Sticky, sweet and fall-off-the-bone.",
+      "nutrition": 32,
+      "bonusStat": "hunting",
+      "placeholder": {
+        "shape": "dish",
+        "colors": [
+          "#d9744f",
+          "#9a4430"
+        ]
+      }
+    },
+    {
+      "id": "wolf_pelt",
+      "name": "Wolf Pelt",
+      "category": "hide",
       "rarity": "common",
       "source": "hunting",
-      "description": "Light as a breeze.",
+      "station": "leatherworks",
+      "description": "A thick pelt. Tan it into leather."
+    },
+    {
+      "id": "spotted_pelt",
+      "name": "Spotted Pelt",
+      "category": "hide",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "leatherworks",
+      "description": "A thick pelt. Tan it into leather."
+    },
+    {
+      "id": "striped_pelt",
+      "name": "Striped Pelt",
+      "category": "hide",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "leatherworks",
+      "description": "A thick pelt. Tan it into leather."
+    },
+    {
+      "id": "bear_pelt",
+      "name": "Bear Pelt",
+      "category": "hide",
+      "rarity": "rare",
+      "source": "hunting",
+      "station": "leatherworks",
+      "description": "A thick pelt. Tan it into leather."
+    },
+    {
+      "id": "scaled_hide",
+      "name": "Scaled Hide",
+      "category": "hide",
+      "rarity": "epic",
+      "source": "hunting",
+      "station": "leatherworks",
+      "description": "Tough, shimmering scales. Tan 2 into scale leather."
+    },
+    {
+      "id": "leather",
+      "name": "Leather",
+      "category": "leather",
+      "rarity": "common",
+      "source": "refined",
+      "station": "leatherworks",
+      "description": "A soft, sturdy roll of leather."
+    },
+    {
+      "id": "scale_leather",
+      "name": "Scale Leather",
+      "category": "leather",
+      "rarity": "epic",
+      "source": "refined",
+      "station": "leatherworks",
+      "description": "Leather that turns aside claws and fire.",
       "placeholder": {
-        "shape": "feather",
+        "shape": "leather",
         "colors": [
-          "#f6f1fb",
-          "#c8bde0"
+          "#9ac48a",
+          "#5f8a55"
         ]
       }
     },
     {
-      "id": "fox_tuft",
-      "name": "Fox Tuft",
-      "category": "material",
+      "id": "bones",
+      "name": "Bones",
+      "category": "bone",
+      "rarity": "common",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "Old bones. Carve 4 into carved bone."
+    },
+    {
+      "id": "skull",
+      "name": "Skull",
+      "category": "bone",
       "rarity": "uncommon",
       "source": "hunting",
-      "description": "A fluffy tuft of russet fur.",
+      "station": "bonecarver",
+      "description": "A bleached skull. Carve 2 into carved bone."
+    },
+    {
+      "id": "fang",
+      "name": "Fang",
+      "category": "bone",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A long, sharp fang. Carve 3 into a necklace."
+    },
+    {
+      "id": "talon",
+      "name": "Talon",
+      "category": "bone",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A hooked talon. Carve 3 into a necklace."
+    },
+    {
+      "id": "ram_horn",
+      "name": "Ram Horn",
+      "category": "bone",
+      "rarity": "rare",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A curling horn. Carve 2 into a trophy."
+    },
+    {
+      "id": "antlers",
+      "name": "Antlers",
+      "category": "bone",
+      "rarity": "rare",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A shed set of antlers. Carve 2 into a trophy."
+    },
+    {
+      "id": "feather",
+      "name": "Feather",
+      "category": "bone",
+      "rarity": "common",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A single soft feather. Bind 5 into a plume."
+    },
+    {
+      "id": "feather_bunch",
+      "name": "Feather Bunch",
+      "category": "bone",
+      "rarity": "uncommon",
+      "source": "hunting",
+      "station": "bonecarver",
+      "description": "A handful of feathers. Bind 2 into a plume."
+    },
+    {
+      "id": "carved_bone",
+      "name": "Carved Bone",
+      "category": "craft",
+      "rarity": "common",
+      "source": "refined",
+      "station": "bonecarver",
+      "description": "Bone shaped into handy pegs and hooks.",
       "placeholder": {
-        "shape": "tuft",
+        "shape": "bone",
         "colors": [
-          "#f2a66b",
-          "#c97843"
+          "#f7f1e6",
+          "#d4c9b0"
         ]
       }
     },
     {
-      "id": "antler_shed",
-      "name": "Antler Shed",
-      "category": "material",
+      "id": "plume",
+      "name": "Plume",
+      "category": "craft",
       "rarity": "uncommon",
-      "source": "hunting",
-      "description": "Dropped by a forest stag in spring.",
-      "placeholder": {
-        "shape": "antler",
-        "colors": [
-          "#efe3cf",
-          "#c4ad8a"
-        ]
-      }
+      "source": "refined",
+      "station": "bonecarver",
+      "description": "A bright plume for decorating."
+    },
+    {
+      "id": "fang_necklace",
+      "name": "Fang Necklace",
+      "category": "craft",
+      "rarity": "uncommon",
+      "source": "refined",
+      "station": "bonecarver",
+      "description": "Strung fangs, worn for luck."
+    },
+    {
+      "id": "horn_trophy",
+      "name": "Horn Trophy",
+      "category": "craft",
+      "rarity": "rare",
+      "source": "refined",
+      "station": "bonecarver",
+      "description": "A grand horn mounted on a stand."
     },
     {
       "id": "wild_berries",
       "name": "Wild Berries",
-      "category": "food",
+      "category": "forage",
       "rarity": "common",
       "source": "gathering",
-      "description": "Sweet and a little tart.",
-      "nutrition": 2,
-      "bonusStat": "gathering",
+      "station": "cookery",
+      "description": "Sweet and a little tart. Cook it into a treat.",
       "placeholder": {
         "shape": "berries",
         "colors": [
@@ -217,34 +1184,34 @@
       }
     },
     {
-      "id": "honeycomb",
-      "name": "Honeycomb",
-      "category": "food",
-      "rarity": "uncommon",
-      "source": "gathering",
-      "description": "Sticky, golden and very popular.",
-      "nutrition": 5,
-      "bonusStat": "gathering",
-      "placeholder": {
-        "shape": "honeycomb",
-        "colors": [
-          "#f7cf5f",
-          "#d9a43a"
-        ]
-      }
-    },
-    {
       "id": "acorn",
       "name": "Acorn",
-      "category": "material",
+      "category": "forage",
       "rarity": "common",
       "source": "gathering",
-      "description": "A sturdy little acorn.",
+      "station": "cookery",
+      "description": "A sturdy little acorn. Cook it into a treat.",
       "placeholder": {
         "shape": "acorn",
         "colors": [
           "#c99a68",
           "#8f6a45"
+        ]
+      }
+    },
+    {
+      "id": "honeycomb",
+      "name": "Honeycomb",
+      "category": "forage",
+      "rarity": "uncommon",
+      "source": "gathering",
+      "station": "cookery",
+      "description": "Sticky, golden and very popular. Cook it into a treat.",
+      "placeholder": {
+        "shape": "honeycomb",
+        "colors": [
+          "#f7cf5f",
+          "#d9a43a"
         ]
       }
     },
@@ -294,227 +1261,56 @@
       }
     },
     {
-      "id": "copper_ore",
-      "name": "Copper Ore",
-      "category": "ore",
+      "id": "berry_tart",
+      "name": "Berry Tart",
+      "category": "food",
       "rarity": "common",
-      "source": "mining",
-      "description": "Rock streaked with warm copper.",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Sweet, sticky and still warm.",
+      "nutrition": 8,
+      "bonusStat": "gathering",
       "placeholder": {
-        "shape": "ore",
+        "shape": "dish",
         "colors": [
-          "#e39a6b",
-          "#a8a0b8"
+          "#c9a0f0",
+          "#f2c38a"
         ]
       }
     },
     {
-      "id": "iron_ore",
-      "name": "Iron Ore",
-      "category": "ore",
+      "id": "acorn_bread",
+      "name": "Acorn Bread",
+      "category": "food",
       "rarity": "common",
-      "source": "mining",
-      "description": "Heavy and dependable.",
+      "source": "refined",
+      "station": "cookery",
+      "description": "A nutty little loaf.",
+      "nutrition": 8,
+      "bonusStat": "gathering",
       "placeholder": {
-        "shape": "ore",
+        "shape": "dish",
         "colors": [
-          "#9aa3b5",
-          "#8a8296"
+          "#d4ad86",
+          "#9c7458"
         ]
       }
     },
     {
-      "id": "silver_ore",
-      "name": "Silver Ore",
-      "category": "ore",
+      "id": "honey_cake",
+      "name": "Honey Cake",
+      "category": "food",
       "rarity": "uncommon",
-      "source": "mining",
-      "description": "Bright flecks of silver.",
+      "source": "refined",
+      "station": "cookery",
+      "description": "Soft sponge soaked in golden honey.",
+      "nutrition": 16,
+      "bonusStat": "gathering",
       "placeholder": {
-        "shape": "ore",
-        "colors": [
-          "#e8eef7",
-          "#a8a0b8"
-        ]
-      }
-    },
-    {
-      "id": "gold_ore",
-      "name": "Gold Ore",
-      "category": "ore",
-      "rarity": "rare",
-      "source": "mining",
-      "description": "Glittering gold in the stone.",
-      "placeholder": {
-        "shape": "ore",
+        "shape": "dish",
         "colors": [
           "#f7d36b",
-          "#a8a0b8"
-        ]
-      }
-    },
-    {
-      "id": "rough_quartz",
-      "name": "Rough Quartz",
-      "category": "gem",
-      "rarity": "common",
-      "source": "mining",
-      "description": "Cloudy, but pretty in the light.",
-      "placeholder": {
-        "shape": "gem",
-        "colors": [
-          "#f1eef8",
-          "#c9c2dc"
-        ]
-      }
-    },
-    {
-      "id": "amethyst",
-      "name": "Amethyst",
-      "category": "gem",
-      "rarity": "uncommon",
-      "source": "mining",
-      "description": "A violet crystal cluster.",
-      "placeholder": {
-        "shape": "gem",
-        "colors": [
-          "#c59ae8",
-          "#8e62bd"
-        ]
-      }
-    },
-    {
-      "id": "emerald",
-      "name": "Emerald",
-      "category": "gem",
-      "rarity": "rare",
-      "source": "mining",
-      "description": "Deep green and flawless.",
-      "placeholder": {
-        "shape": "gem",
-        "colors": [
-          "#7fe0a8",
-          "#3fa872"
-        ]
-      }
-    },
-    {
-      "id": "star_sapphire",
-      "name": "Star Sapphire",
-      "category": "gem",
-      "rarity": "epic",
-      "source": "mining",
-      "description": "A star shines inside it.",
-      "placeholder": {
-        "shape": "gem",
-        "colors": [
-          "#8fb2f7",
-          "#4f6fc4"
-        ]
-      }
-    },
-    {
-      "id": "pine_log",
-      "name": "Pine Log",
-      "category": "wood",
-      "rarity": "common",
-      "source": "logging",
-      "description": "Smells like the whole forest.",
-      "placeholder": {
-        "shape": "log",
-        "colors": [
-          "#c9a27a",
-          "#8f6a45"
-        ]
-      }
-    },
-    {
-      "id": "birch_log",
-      "name": "Birch Log",
-      "category": "wood",
-      "rarity": "common",
-      "source": "logging",
-      "description": "Pale bark with dark stripes.",
-      "placeholder": {
-        "shape": "log",
-        "colors": [
-          "#efe8dc",
-          "#a89c8a"
-        ]
-      }
-    },
-    {
-      "id": "oak_log",
-      "name": "Oak Log",
-      "category": "wood",
-      "rarity": "uncommon",
-      "source": "logging",
-      "description": "Strong, slow-grown oak.",
-      "placeholder": {
-        "shape": "log",
-        "colors": [
-          "#b88a5c",
-          "#7d5a38"
-        ]
-      }
-    },
-    {
-      "id": "blossom_log",
-      "name": "Blossom Log",
-      "category": "wood",
-      "rarity": "rare",
-      "source": "logging",
-      "description": "Pink-hearted wood from a blossom tree.",
-      "placeholder": {
-        "shape": "log",
-        "colors": [
-          "#f2b8c8",
-          "#b97a8e"
-        ]
-      }
-    },
-    {
-      "id": "pine_resin",
-      "name": "Pine Resin",
-      "category": "resin",
-      "rarity": "common",
-      "source": "logging",
-      "description": "Sticky golden sap.",
-      "placeholder": {
-        "shape": "drop",
-        "colors": [
-          "#f2d27a",
-          "#c99a3a"
-        ]
-      }
-    },
-    {
-      "id": "amber",
-      "name": "Amber",
-      "category": "resin",
-      "rarity": "rare",
-      "source": "logging",
-      "description": "Ancient resin, warm as a sunset.",
-      "placeholder": {
-        "shape": "drop",
-        "colors": [
-          "#f4a64a",
-          "#c46f1f"
-        ]
-      }
-    },
-    {
-      "id": "heartwood",
-      "name": "Heartwood",
-      "category": "wood",
-      "rarity": "epic",
-      "source": "logging",
-      "description": "The glowing core of a very old tree.",
-      "placeholder": {
-        "shape": "log",
-        "colors": [
-          "#d4785a",
-          "#8f3f2a"
+          "#d9a83a"
         ]
       }
     }

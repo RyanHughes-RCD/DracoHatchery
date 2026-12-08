@@ -13,6 +13,7 @@ import {
   EFFECT_LABELS,
   effects,
   levelOf,
+  lotCleared,
   maxLevel,
   nextLevel,
   placeDecoration,
@@ -36,6 +37,8 @@ import { h, toast } from "./dom";
 import { openExpeditions } from "./expeditions";
 import { openGenePool } from "./genePool";
 import { clockTime, liveSheet, until } from "./live";
+import { openStation } from "./refine";
+import { isStation, stationLevel, TIER_LEVEL } from "../core/refining";
 
 const BASE = import.meta.env.BASE_URL;
 const COIN = `${BASE}art/ui/coin.png`;
@@ -95,9 +98,29 @@ function formatEffect(key: EffectKey, value: Effects[EffectKey] | undefined, sto
   return String(value);
 }
 
+/** Station rows: jobs at once, speed and which rarities it can refine. */
+function stationTable(id: string, level: number, max: number): HTMLElement {
+  const row = (label: string, f: (l: number) => string) => {
+    const a = f(level), c = level < max ? f(level + 1) : null;
+    return h("div", { class: "effect-row" }, h("span", { class: "effect-label" }, label), h("span", { class: "effect-value" }, a, c && c !== a ? h("span", { class: "effect-next" }, ` → ${c}`) : ""));
+  };
+  const tiers = (l: number) => {
+    const open = Object.entries(TIER_LEVEL).filter(([, n]) => n <= l).map(([t]) => t);
+    return open.length ? `up to ${open[open.length - 1]}` : "-";
+  };
+  return h(
+    "div",
+    { class: "effects" },
+    row("Jobs at once", (l) => String(stationLevel(id, l).slots)),
+    row("Time per item", (l) => (l ? `${stationLevel(id, l).speed}%` : "-")),
+    row("Rarity it can refine", tiers),
+  );
+}
+
 /** A row per effect: now → after the upgrade. */
 function effectTable(store: Store, id: string, level: number): HTMLElement {
   const b = building(id);
+  if (isStation(id)) return stationTable(id, level, maxLevel(b));
   const now = buildingEffects(b, level);
   const next = level < maxLevel(b) ? buildingEffects(b, level + 1) : null;
   const keys = [...new Set([...Object.keys(now), ...Object.keys(next ?? {})])] as EffectKey[];
@@ -151,7 +174,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
         : !next
           ? "Highest level"
           : level === 0
-            ? canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
+            ? !lotCleared(s, def) ? "Clear its forest plot first" : canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
             : canAfford(s, next.cost ?? {}) ? "Upgrade ready" : `Next: level ${level + 1}`;
       return h(
         "button",
@@ -237,12 +260,14 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
       nest: ["See the eggs", () => openGenePool(store)],
       explore: ["Plan an expedition", () => openExpeditions(store)],
       bag: ["Open your bag", () => openBag(store)],
+      refine: ["Start refining", () => openStation(store, world, id)],
     };
     const action = def.action && level > 0 ? actions[def.action] : null;
 
     let upgrade: HTMLElement;
     if (job) upgrade = h("div", { class: "stack tight" }, h("h3", {}, `Building level ${job.toLevel}`), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     else if (!next) upgrade = h("p", { class: "hint" }, `${def.name} is at its highest level.`);
+    else if (!lotCleared(s, def)) upgrade = h("p", { class: "hint" }, "This lot is still forest. Tap the signpost at the forest's edge nearby and clear that plot first.");
     else {
       const afford = canAfford(s, next.cost ?? {});
       const free = builderFree(s);

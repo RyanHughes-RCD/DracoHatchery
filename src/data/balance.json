@@ -29,10 +29,11 @@
       }
     ],
     "inventory": {
-      "river_fish": 12,
-      "wild_berries": 15,
-      "plump_quail": 6,
-      "honeycomb": 2
+      "greenwood_log": 18,
+      "greenwood_sticks": 10,
+      "grilled_fish": 6,
+      "roast_drumstick": 4,
+      "berry_tart": 4
     }
   },
   "stats": {

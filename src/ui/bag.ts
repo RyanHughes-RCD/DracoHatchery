@@ -6,11 +6,20 @@ import { h, openSheet, toast } from "./dom";
 const BASE = import.meta.env.BASE_URL;
 const GROUPS: [ItemCategory, string][] = [
   ["food", "Food"],
+  ["plank", "Planks"],
+  ["ingot", "Ingots"],
+  ["cut_gem", "Cut gems"],
+  ["leather", "Leather"],
+  ["craft", "Trinkets"],
   ["material", "Materials"],
-  ["ore", "Ores"],
-  ["gem", "Gems"],
-  ["wood", "Wood"],
-  ["resin", "Resin"],
+  ["wood", "Wood to refine"],
+  ["ore", "Ore to smelt"],
+  ["gem", "Rough gems"],
+  ["fish", "Fish to cook"],
+  ["meat", "Meat to cook"],
+  ["forage", "Forage to cook"],
+  ["hide", "Pelts and hides"],
+  ["bone", "Bones and feathers"],
 ];
 
 export function openBag(store: Store): void {

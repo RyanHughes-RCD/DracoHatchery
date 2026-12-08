@@ -6,6 +6,9 @@ import { registerSW } from "virtual:pwa-register";
 import { Store } from "./game/store";
 import { Hud, debugEnabled } from "./ui/hud";
 import { openBuilding, openDecoration, openPlot } from "./ui/build";
+import { openStation } from "./ui/refine";
+import { isStation } from "./core/refining";
+import { levelOf } from "./core/buildings";
 import { h, toast } from "./ui/dom";
 import { WorldScene } from "./world/WorldScene";
 
@@ -21,7 +24,7 @@ const hud = new Hud(
 );
 world = new WorldScene(store, {
   onSelect: (id) => hud.showDragon(id),
-  onBuilding: (id) => openBuilding(store, world, id),
+  onBuilding: (id) => (isStation(id) && levelOf(store.state, id) > 0 ? openStation(store, world, id) : openBuilding(store, world, id)),
   onDecoration: (id) => openDecoration(store, world, id),
   onPlot: (plot) => openPlot(store, plot),
 });

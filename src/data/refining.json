@@ -1,0 +1,937 @@
+{
+  "_readme": "Refining stations turn raw loot into usable goods. Each station is a building in buildings.json (action 'refine'). levels[n] gives, at station level n, how many jobs can run at once (slots) and how long each item takes as a % of the base time (speed). A recipe's tier is its rarest item: tierLevel is the station level that tier needs, and secondsPerCraft its base time per output. A job makes `count` of a recipe in one go (up to maxBatch).",
+  "tierLevel": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 2,
+    "epic": 3
+  },
+  "secondsPerCraft": {
+    "common": 30,
+    "uncommon": 60,
+    "rare": 120,
+    "epic": 240
+  },
+  "maxBatch": 25,
+  "stations": {
+    "woodcutting": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    },
+    "smelter": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    },
+    "gem_refinery": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    },
+    "cookery": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    },
+    "leatherworks": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    },
+    "bonecarver": {
+      "levels": [
+        null,
+        {
+          "slots": 1,
+          "speed": 100
+        },
+        {
+          "slots": 2,
+          "speed": 80
+        },
+        {
+          "slots": 3,
+          "speed": 60
+        }
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "id": "woodcutting_1",
+      "station": "woodcutting",
+      "inputs": {
+        "greenwood_log": 3
+      },
+      "outputs": {
+        "greenwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_2",
+      "station": "woodcutting",
+      "inputs": {
+        "greenwood_sticks": 5
+      },
+      "outputs": {
+        "greenwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_3",
+      "station": "woodcutting",
+      "inputs": {
+        "greenwood_bark": 4
+      },
+      "outputs": {
+        "greenwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_4",
+      "station": "woodcutting",
+      "inputs": {
+        "agedwood_log": 3
+      },
+      "outputs": {
+        "agedwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_5",
+      "station": "woodcutting",
+      "inputs": {
+        "agedwood_sticks": 5
+      },
+      "outputs": {
+        "agedwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_6",
+      "station": "woodcutting",
+      "inputs": {
+        "agedwood_bark": 4
+      },
+      "outputs": {
+        "agedwood_plank": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "woodcutting_7",
+      "station": "woodcutting",
+      "inputs": {
+        "wyrmwood_log": 3
+      },
+      "outputs": {
+        "wyrmwood_plank": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "woodcutting_8",
+      "station": "woodcutting",
+      "inputs": {
+        "wyrmwood_sticks": 5
+      },
+      "outputs": {
+        "wyrmwood_plank": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "woodcutting_9",
+      "station": "woodcutting",
+      "inputs": {
+        "wyrmwood_bark": 4
+      },
+      "outputs": {
+        "wyrmwood_plank": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "woodcutting_10",
+      "station": "woodcutting",
+      "inputs": {
+        "ironwood_log": 3
+      },
+      "outputs": {
+        "ironwood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_11",
+      "station": "woodcutting",
+      "inputs": {
+        "ironwood_sticks": 5
+      },
+      "outputs": {
+        "ironwood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_12",
+      "station": "woodcutting",
+      "inputs": {
+        "ironwood_bark": 4
+      },
+      "outputs": {
+        "ironwood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_13",
+      "station": "woodcutting",
+      "inputs": {
+        "runewood_log": 3
+      },
+      "outputs": {
+        "runewood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_14",
+      "station": "woodcutting",
+      "inputs": {
+        "runewood_sticks": 5
+      },
+      "outputs": {
+        "runewood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_15",
+      "station": "woodcutting",
+      "inputs": {
+        "runewood_bark": 4
+      },
+      "outputs": {
+        "runewood_plank": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "woodcutting_16",
+      "station": "woodcutting",
+      "inputs": {
+        "prismwood_log": 3
+      },
+      "outputs": {
+        "prismwood_plank": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "woodcutting_17",
+      "station": "woodcutting",
+      "inputs": {
+        "prismwood_sticks": 5
+      },
+      "outputs": {
+        "prismwood_plank": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "woodcutting_18",
+      "station": "woodcutting",
+      "inputs": {
+        "prismwood_bark": 4
+      },
+      "outputs": {
+        "prismwood_plank": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "smelter_19",
+      "station": "smelter",
+      "inputs": {
+        "copper_ore": 3
+      },
+      "outputs": {
+        "copper_ingot": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "smelter_20",
+      "station": "smelter",
+      "inputs": {
+        "iron_ore": 3
+      },
+      "outputs": {
+        "iron_ingot": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "smelter_21",
+      "station": "smelter",
+      "inputs": {
+        "iron_ore": 2,
+        "coal": 1
+      },
+      "outputs": {
+        "steel_ingot": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "smelter_22",
+      "station": "smelter",
+      "inputs": {
+        "silver_ore": 3
+      },
+      "outputs": {
+        "silver_ingot": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "smelter_23",
+      "station": "smelter",
+      "inputs": {
+        "gold_ore": 3
+      },
+      "outputs": {
+        "gold_ingot": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "smelter_24",
+      "station": "smelter",
+      "inputs": {
+        "mithril_ore": 3
+      },
+      "outputs": {
+        "mithril_ingot": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "smelter_25",
+      "station": "smelter",
+      "inputs": {
+        "starmetal_ore": 3
+      },
+      "outputs": {
+        "starmetal_ingot": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "gem_refinery_26",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_quartz": 2
+      },
+      "outputs": {
+        "cut_quartz": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "gem_refinery_27",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_amethyst": 2
+      },
+      "outputs": {
+        "cut_amethyst": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "gem_refinery_28",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_topaz": 2
+      },
+      "outputs": {
+        "cut_topaz": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "gem_refinery_29",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_ruby": 2
+      },
+      "outputs": {
+        "cut_ruby": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "gem_refinery_30",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_sapphire": 2
+      },
+      "outputs": {
+        "cut_sapphire": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "gem_refinery_31",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_emerald": 2
+      },
+      "outputs": {
+        "cut_emerald": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "gem_refinery_32",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_opal": 2
+      },
+      "outputs": {
+        "cut_opal": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "gem_refinery_33",
+      "station": "gem_refinery",
+      "inputs": {
+        "rough_diamond": 2
+      },
+      "outputs": {
+        "cut_diamond": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "cookery_34",
+      "station": "cookery",
+      "inputs": {
+        "goldfish": 3
+      },
+      "outputs": {
+        "grilled_fish": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_35",
+      "station": "cookery",
+      "inputs": {
+        "bluegill": 3
+      },
+      "outputs": {
+        "grilled_fish": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_36",
+      "station": "cookery",
+      "inputs": {
+        "herring": 3
+      },
+      "outputs": {
+        "grilled_fish": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_37",
+      "station": "cookery",
+      "inputs": {
+        "perch": 3
+      },
+      "outputs": {
+        "grilled_fish": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_38",
+      "station": "cookery",
+      "inputs": {
+        "carp": 3
+      },
+      "outputs": {
+        "grilled_fish": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_39",
+      "station": "cookery",
+      "inputs": {
+        "trout": 3
+      },
+      "outputs": {
+        "fish_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_40",
+      "station": "cookery",
+      "inputs": {
+        "salmon": 3
+      },
+      "outputs": {
+        "fish_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_41",
+      "station": "cookery",
+      "inputs": {
+        "snapper": 3
+      },
+      "outputs": {
+        "fish_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_42",
+      "station": "cookery",
+      "inputs": {
+        "shrimp": 3
+      },
+      "outputs": {
+        "fish_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_43",
+      "station": "cookery",
+      "inputs": {
+        "crab": 3
+      },
+      "outputs": {
+        "fish_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_44",
+      "station": "cookery",
+      "inputs": {
+        "pufferfish": 3
+      },
+      "outputs": {
+        "seafood_skewer": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_45",
+      "station": "cookery",
+      "inputs": {
+        "lobster": 3
+      },
+      "outputs": {
+        "seafood_skewer": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_46",
+      "station": "cookery",
+      "inputs": {
+        "squid": 3
+      },
+      "outputs": {
+        "seafood_skewer": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_47",
+      "station": "cookery",
+      "inputs": {
+        "eel": 3
+      },
+      "outputs": {
+        "seafood_skewer": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_48",
+      "station": "cookery",
+      "inputs": {
+        "swordfish": 3
+      },
+      "outputs": {
+        "seafood_skewer": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_49",
+      "station": "cookery",
+      "inputs": {
+        "anglerfish": 3
+      },
+      "outputs": {
+        "fish_feast": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "cookery_50",
+      "station": "cookery",
+      "inputs": {
+        "shark": 3
+      },
+      "outputs": {
+        "fish_feast": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "cookery_51",
+      "station": "cookery",
+      "inputs": {
+        "octopus": 3
+      },
+      "outputs": {
+        "fish_feast": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "cookery_52",
+      "station": "cookery",
+      "inputs": {
+        "venison": 2
+      },
+      "outputs": {
+        "jerky": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_53",
+      "station": "cookery",
+      "inputs": {
+        "pork_belly": 2
+      },
+      "outputs": {
+        "crispy_bacon": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_54",
+      "station": "cookery",
+      "inputs": {
+        "raw_fowl": 2
+      },
+      "outputs": {
+        "roast_drumstick": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_55",
+      "station": "cookery",
+      "inputs": {
+        "ham_hock": 3
+      },
+      "outputs": {
+        "roast_ham": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_56",
+      "station": "cookery",
+      "inputs": {
+        "boar_haunch": 2
+      },
+      "outputs": {
+        "roast_ham": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_57",
+      "station": "cookery",
+      "inputs": {
+        "t_bone": 2
+      },
+      "outputs": {
+        "grilled_steak": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "cookery_58",
+      "station": "cookery",
+      "inputs": {
+        "ribs": 2
+      },
+      "outputs": {
+        "glazed_ribs": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "cookery_59",
+      "station": "cookery",
+      "inputs": {
+        "wild_berries": 4
+      },
+      "outputs": {
+        "berry_tart": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_60",
+      "station": "cookery",
+      "inputs": {
+        "acorn": 5
+      },
+      "outputs": {
+        "acorn_bread": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "cookery_61",
+      "station": "cookery",
+      "inputs": {
+        "honeycomb": 2
+      },
+      "outputs": {
+        "honey_cake": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "leatherworks_62",
+      "station": "leatherworks",
+      "inputs": {
+        "wolf_pelt": 2
+      },
+      "outputs": {
+        "leather": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "leatherworks_63",
+      "station": "leatherworks",
+      "inputs": {
+        "spotted_pelt": 2
+      },
+      "outputs": {
+        "leather": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "leatherworks_64",
+      "station": "leatherworks",
+      "inputs": {
+        "striped_pelt": 2
+      },
+      "outputs": {
+        "leather": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "leatherworks_65",
+      "station": "leatherworks",
+      "inputs": {
+        "bear_pelt": 1
+      },
+      "outputs": {
+        "leather": 2
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "leatherworks_66",
+      "station": "leatherworks",
+      "inputs": {
+        "scaled_hide": 2
+      },
+      "outputs": {
+        "scale_leather": 1
+      },
+      "tier": "epic"
+    },
+    {
+      "id": "bonecarver_67",
+      "station": "bonecarver",
+      "inputs": {
+        "bones": 4
+      },
+      "outputs": {
+        "carved_bone": 1
+      },
+      "tier": "common"
+    },
+    {
+      "id": "bonecarver_68",
+      "station": "bonecarver",
+      "inputs": {
+        "skull": 2
+      },
+      "outputs": {
+        "carved_bone": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "bonecarver_69",
+      "station": "bonecarver",
+      "inputs": {
+        "feather": 5
+      },
+      "outputs": {
+        "plume": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "bonecarver_70",
+      "station": "bonecarver",
+      "inputs": {
+        "feather_bunch": 2
+      },
+      "outputs": {
+        "plume": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "bonecarver_71",
+      "station": "bonecarver",
+      "inputs": {
+        "fang": 3
+      },
+      "outputs": {
+        "fang_necklace": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "bonecarver_72",
+      "station": "bonecarver",
+      "inputs": {
+        "talon": 3
+      },
+      "outputs": {
+        "fang_necklace": 1
+      },
+      "tier": "uncommon"
+    },
+    {
+      "id": "bonecarver_73",
+      "station": "bonecarver",
+      "inputs": {
+        "ram_horn": 2
+      },
+      "outputs": {
+        "horn_trophy": 1
+      },
+      "tier": "rare"
+    },
+    {
+      "id": "bonecarver_74",
+      "station": "bonecarver",
+      "inputs": {
+        "antlers": 2
+      },
+      "outputs": {
+        "horn_trophy": 1
+      },
+      "tier": "rare"
+    }
+  ]
+}

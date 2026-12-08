@@ -1,7 +1,7 @@
 // Base buildings, their upgrades, clearing forest plots and decorations.
 // Everything here is plain data in the save plus timers on the game clock.
 import buildingsJson from "../data/buildings.json";
-import type { GameData } from "./data";
+import { DATA, type GameData } from "./data";
 import { item } from "./items";
 import type { BaseMap } from "./map";
 import type { GameState } from "./state";
@@ -37,7 +37,7 @@ export interface BuildingDef {
   description: string;
   lot: [number, number];
   startLevel: number;
-  action?: "breed" | "nest" | "explore" | "bag";
+  action?: "breed" | "nest" | "explore" | "bag" | "refine";
   /** levels[n] = level n; null where the building can't be at that level. */
   levels: (LevelDef | null)[];
 }
@@ -137,6 +137,12 @@ export function lotTiles(b: BuildingDef, data: GameData): [number, number][] {
   ];
 }
 
+/** A lot can be built on once all its tiles are cleared (some lots sit in forest plots). */
+export function lotCleared(state: GameState, b: BuildingDef, data: GameData = DATA): boolean {
+  const size = data.balance.map.plotSizeTiles;
+  return lotTiles(b, data).every(([x, y]) => state.clearedPlots.includes(`${Math.floor(x / size)},${Math.floor(y / size)}`));
+}
+
 /** Tiles taken by buildings (built or not) and placed decorations. */
 export function occupiedTiles(state: GameState, data: GameData): Set<string> {
   const out = new Set<string>();
@@ -196,6 +202,7 @@ export function startUpgrade(state: GameState, id: string, now: number): Build {
   const next = nextLevel(state, id);
   if (!next) throw new BuildError(`${b.name} is already at its highest level.`);
   if (buildFor(state, id)) throw new BuildError(`${b.name} is already being built.`);
+  if (!lotCleared(state, b)) throw new BuildError(`Clear the forest there first.`);
   if (!builderFree(state)) throw new BuildError("Your builder is busy. Wait for the current job to finish.");
   pay(state, next.cost ?? {});
   const build: Build = { id: state.nextBuildId++, kind: "building", building: id, toLevel: levelOf(state, id) + 1, startAt: now, doneAt: now + (next.minutes ?? 0) * 60_000 };

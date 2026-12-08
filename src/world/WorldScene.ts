@@ -1,7 +1,7 @@
 // The isometric forest base: ground, trees, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { isEggReady } from "../core/breeding";
-import { BUILDINGS, buildFor, clearablePlots, DECORATIONS, levelOf, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
+import { BUILDINGS, buildFor, clearablePlots, DECORATIONS, levelOf, lotCleared, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
 import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
@@ -121,7 +121,7 @@ export class WorldScene extends Phaser.Scene {
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) lots.add(`${t.x + dx},${t.y + dy}`);
     }
     for (const t of this.map.tiles) {
-      if (!t.object || lots.has(`${t.x},${t.y}`)) continue;
+      if (!t.object || (t.cleared && lots.has(`${t.x},${t.y}`))) continue;
       const p = tileToWorld(t.x + 0.5, t.y + 0.5);
       const key = t.object.kind === "tree" ? `tree:${t.object.variant}` : `decor:${t.object.variant}`;
       // Small stable jitter so the forest doesn't look like a grid.
@@ -156,6 +156,12 @@ export class WorldScene extends Phaser.Scene {
     this.map.setReserved(occupiedTiles(s, this.store.data));
 
     for (const b of BUILDINGS) {
+      // Lots out in the forest appear once their plot is cleared.
+      if (!lotCleared(s, b, this.store.data)) {
+        this.buildingSprites.get(b.id)?.destroy();
+        this.buildingSprites.delete(b.id);
+        continue;
+      }
       const level = levelOf(s, b.id);
       const tex = buildFor(s, b.id) ? "building:construction" : level === 0 ? "building:lot" : `building:${b.id}_${level}`;
       const t = lotTile(b, this.store.data);

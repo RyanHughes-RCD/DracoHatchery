@@ -60,7 +60,7 @@ export function openDragonSheet(store: Store, dragonId: number): void {
     const feedList = selMaxed
       ? h("p", {}, `${statLabel(selected)} is at its maximum.`)
       : foods.length === 0
-        ? h("p", {}, "You have no food. Fishing and hunting expeditions bring food back.")
+        ? h("p", {}, "You have no food. Cook fish, meat and forage at the Cookery (tap Refine) to make some.")
         : h(
             "div",
             { class: "food-list" },

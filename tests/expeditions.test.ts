@@ -38,10 +38,11 @@ describe("expedition data", () => {
   it("only drops real items, with food from fishing and hunting", () => {
     for (const t of EXPEDITION_TYPES) for (const l of t.loot) expect(isItem(l.item), l.item).toBe(true);
     const cats = (id: string) => new Set(EXPEDITION_TYPES.find((t) => t.id === id)!.loot.map((l) => item(l.item).category));
-    expect(cats("fishing").has("food")).toBe(true);
-    expect(cats("hunting").has("food")).toBe(true);
+    // Expeditions bring raw loot only; food and building goods come from refining.
+    expect([...cats("fishing")]).toEqual(["fish"]);
+    expect(cats("hunting")).toEqual(new Set(["meat", "hide", "bone"]));
     expect([...cats("mining")].every((c) => c === "ore" || c === "gem")).toBe(true);
-    expect([...cats("logging")].every((c) => c === "wood" || c === "resin")).toBe(true);
+    expect([...cats("logging")]).toEqual(["wood"]);
   });
 });
 
@@ -90,7 +91,7 @@ describe("expeditions", () => {
         const enc = resolveEncounters(e, B);
         great += enc.filter((x) => x.outcome === "great").length;
         const loot = totalLoot(enc);
-        rare += (loot.golden_trout ?? 0) + (loot.moon_pearl ?? 0);
+        for (const [id, n] of Object.entries(loot)) if (item(id).rarity === "rare" || item(id).rarity === "epic") rare += n;
       }
       return { great, rare };
     };
@@ -103,7 +104,7 @@ describe("expeditions", () => {
     const s = fresh();
     const e = startExpedition(s, "logging", "short", [1, 4], 0, 9, B);
     expect(dragonsAway(s, 1).has(1)).toBe(true);
-    expect(() => feed(s, 1, "mining", "river_fish", 1, B, 1)).toThrow(FeedError);
+    expect(() => feed(s, 1, "mining", "grilled_fish", 1, B, 1)).toThrow(FeedError);
     expect(() => claimExpedition(s, e.id, endAt(e) - 1, B)).toThrow(ExpeditionError);
     expect(dragonsAway(s, endAt(e)).size).toBe(0);
     const expected = totalLoot(resolveEncounters(e, B));

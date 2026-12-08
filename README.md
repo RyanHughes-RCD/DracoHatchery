@@ -29,16 +29,25 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   their placeholder in `public/art/items/`.
 - The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
 
+## Refining
+
+Expeditions only bring back raw loot. Refining stations turn it into what the game actually uses:
+planks, ingots, cut gems, leather and trinkets pay for buildings and decorations, and cooked dishes are the
+only dragon food. Every building level costs refined goods of a rarer tier (level 1 common, 2 uncommon,
+3 rare). All six stations are built by the player; four of their lots are out in the forest and appear once
+that plot is cleared. The plan, item list, recipes and missing sprites are in `docs/DracoHatchery-Refining-Plan.xlsx`.
+
 ## Where things are
 
 | Path | What |
 | --- | --- |
 | `src/data/balance.json` | Every tunable number (stats, odds, map, camera, timings) |
 | `src/data/element-affinities.json` | How each element biases dragon stats |
-| `src/data/items.json` | Every item: food (nutrition, favourite stat), materials, ores, gems, wood, resin |
+| `src/data/items.json` | Every item: raw loot (and the station that refines it), refined goods, and food (nutrition, favourite stat) |
+| `src/data/refining.json` | Refining stations (jobs at once, speed per level) and every recipe; recipe tier sets the station level it needs |
 | `src/data/expeditions.json` | The five expedition types: encounter text templates and loot tables |
 | `src/data/names.json` | Names offered to newly hatched dragons |
-| `src/data/buildings.json` | Buildings (lots, levels, upgrade costs and times, effects), forest plot clearing, decorations |
+| `src/data/buildings.json` | Buildings and refining stations (lots, levels, upgrade costs and times, effects), forest plot clearing, decorations |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |

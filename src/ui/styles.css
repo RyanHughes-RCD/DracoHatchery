@@ -412,3 +412,27 @@ input[type="text"] {
 .building-portrait + .info .sub { margin-top: 0; }
 /* Item icons come in 16, 24 and 32 px art; 32 and 64 point boxes keep all of them crisp. */
 .loot-icon { width: 64px; height: 64px; }
+
+/* ---------- Refining ---------- */
+.bottom-bar { grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 8px; }
+.bottom-bar .fab { font-size: 17px; padding-left: 4px; padding-right: 4px; }
+.fab.refine { background: #ffe1d6; color: #9a4a35; border-color: #9a4a35; box-shadow: 0 4px 0 #9a4a35; }
+.fab.refine:active { box-shadow: 0 2px 0 #9a4a35; }
+.refine-job { display: flex; align-items: center; gap: 8px; }
+.refine-job img { width: 32px; height: 32px; flex: none; }
+.refine-job .build-progress { flex: 1; min-width: 0; }
+.recipe-row {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
+  background: var(--paper); border: 3px solid #e3d8f3; border-left: 6px solid var(--rarity); border-radius: 14px;
+}
+.recipe-row.locked { opacity: 0.6; }
+.recipe-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 15px; }
+.recipe-item { display: inline-flex; align-items: center; gap: 4px; }
+.recipe-item img { width: 32px; height: 32px; flex: none; }
+.recipe-item small { color: var(--ink-soft); }
+.recipe-item.short small { color: var(--rose-ink); }
+.recipe-item.out { font-weight: 600; }
+.recipe-arrow, .recipe-plus { color: var(--ink-soft); font-weight: 700; }
+.recipe-actions { display: flex; align-items: center; gap: 8px; }
+.recipe-actions .hint { flex: 1; margin: 0; }
+.more-recipes summary { font-size: 17px; font-weight: 600; padding: 8px 0; cursor: pointer; }

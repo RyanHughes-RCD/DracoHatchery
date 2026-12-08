@@ -40,7 +40,48 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
     nextDecorationId: s.nextDecorationId ?? 1,
     goldAccruedAt: s.goldAccruedAt ?? s.savedAt ?? 0,
   }),
+  // v6 (refining): items renamed to the sprite-sheet loot, refining jobs.
+  5: (s) => ({
+    ...s,
+    version: 6,
+    inventory: renameItems((s.inventory ?? {}) as Record<string, number>),
+    refining: s.refining ?? [],
+    nextRefineId: s.nextRefineId ?? 1,
+  }),
 };
+
+/** v5 item ids and what they became in v6 (null = no longer in the game). */
+export const V6_ITEM_RENAMES: Record<string, string | null> = {
+  pine_log: "greenwood_log",
+  birch_log: "agedwood_log",
+  oak_log: "wyrmwood_log",
+  blossom_log: "runewood_log",
+  heartwood: "ironwood_log",
+  pine_resin: null,
+  amber: null,
+  river_fish: "bluegill",
+  silver_salmon: "salmon",
+  golden_trout: "swordfish",
+  river_shell: null,
+  kelp_ribbon: null,
+  moon_pearl: "rough_opal",
+  plump_quail: "raw_fowl",
+  soft_feather: "feather",
+  fox_tuft: null,
+  antler_shed: "antlers",
+  amethyst: "rough_amethyst",
+  emerald: "rough_emerald",
+  star_sapphire: "rough_sapphire",
+};
+
+function renameItems(inv: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, n] of Object.entries(inv)) {
+    const to = id in V6_ITEM_RENAMES ? V6_ITEM_RENAMES[id] : id;
+    if (to) out[to] = (out[to] ?? 0) + n;
+  }
+  return out;
+}
 
 export class SaveError extends Error {}
 
@@ -68,7 +109,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
-  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs", "builds", "decorations"]) {
+  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs", "builds", "decorations", "refining"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

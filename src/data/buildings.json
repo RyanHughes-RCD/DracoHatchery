@@ -1,5 +1,5 @@
 {
-  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game.",
+  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. Buildings with action \"refine\" are refining stations (see refining.json). An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game.",
   "builders": 1,
   "effectLabels": {
     "restMinutes": {
@@ -64,8 +64,8 @@
           "cost": {
             "gold": 300,
             "items": {
-              "rough_quartz": 12,
-              "moonpetal": 8
+              "wyrmwood_plank": 3,
+              "cut_topaz": 2
             }
           },
           "minutes": 30,
@@ -77,9 +77,9 @@
           "cost": {
             "gold": 1200,
             "items": {
-              "amethyst": 8,
-              "emerald": 4,
-              "spider_silk": 6
+              "runewood_plank": 3,
+              "cut_emerald": 2,
+              "gold_ingot": 2
             }
           },
           "minutes": 120,
@@ -110,8 +110,8 @@
           "cost": {
             "gold": 250,
             "items": {
-              "birch_log": 15,
-              "soft_feather": 12
+              "wyrmwood_plank": 4,
+              "plume": 3
             }
           },
           "minutes": 30,
@@ -124,9 +124,9 @@
           "cost": {
             "gold": 1000,
             "items": {
-              "oak_log": 12,
-              "fox_tuft": 8,
-              "moon_pearl": 3
+              "ironwood_plank": 4,
+              "cut_opal": 2,
+              "horn_trophy": 1
             }
           },
           "minutes": 120,
@@ -157,8 +157,8 @@
           "cost": {
             "gold": 200,
             "items": {
-              "pine_log": 20,
-              "kelp_ribbon": 12
+              "wyrmwood_plank": 5,
+              "fang_necklace": 2
             }
           },
           "minutes": 20,
@@ -171,9 +171,8 @@
           "cost": {
             "gold": 900,
             "items": {
-              "oak_log": 15,
-              "antler_shed": 10,
-              "glow_moss": 8
+              "ironwood_plank": 5,
+              "mithril_ingot": 2
             }
           },
           "minutes": 90,
@@ -204,7 +203,7 @@
           "cost": {
             "gold": 100,
             "items": {
-              "pine_log": 10
+              "greenwood_plank": 4
             }
           },
           "minutes": 10,
@@ -217,8 +216,8 @@
           "cost": {
             "gold": 500,
             "items": {
-              "copper_ore": 15,
-              "birch_log": 12
+              "wyrmwood_plank": 4,
+              "steel_ingot": 3
             }
           },
           "minutes": 45,
@@ -231,8 +230,8 @@
           "cost": {
             "gold": 1500,
             "items": {
-              "iron_ore": 15,
-              "silver_ore": 8
+              "ironwood_plank": 4,
+              "gold_ingot": 4
             }
           },
           "minutes": 180,
@@ -269,8 +268,8 @@
           "cost": {
             "gold": 300,
             "items": {
-              "copper_ore": 15,
-              "pine_resin": 10
+              "wyrmwood_plank": 4,
+              "steel_ingot": 3
             }
           },
           "minutes": 40,
@@ -289,9 +288,9 @@
           "cost": {
             "gold": 1200,
             "items": {
-              "iron_ore": 12,
-              "gold_ore": 4,
-              "amber": 4
+              "runewood_plank": 4,
+              "mithril_ingot": 2,
+              "horn_trophy": 2
             }
           },
           "minutes": 120,
@@ -307,24 +306,316 @@
           }
         }
       ]
+    },
+    "woodcutting": {
+      "name": "Woodcutting Station",
+      "description": "Saws logs, sticks and bark into planks. Upgrades run more jobs at once, work faster and handle rarer wood.",
+      "lot": [
+        3,
+        1
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 40,
+            "items": {
+              "greenwood_log": 6
+            }
+          },
+          "minutes": 2,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 250,
+            "items": {
+              "wyrmwood_plank": 4,
+              "steel_ingot": 2
+            }
+          },
+          "minutes": 30,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 900,
+            "items": {
+              "ironwood_plank": 6,
+              "gold_ingot": 3
+            }
+          },
+          "minutes": 120,
+          "effects": {}
+        }
+      ]
+    },
+    "cookery": {
+      "name": "Cookery",
+      "description": "Cooks fish, meat and forage into dishes. Only cooked food can be fed to dragons.",
+      "lot": [
+        1,
+        3
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 50,
+            "items": {
+              "greenwood_plank": 4
+            }
+          },
+          "minutes": 5,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 250,
+            "items": {
+              "wyrmwood_plank": 4,
+              "silver_ingot": 2
+            }
+          },
+          "minutes": 30,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 900,
+            "items": {
+              "runewood_plank": 4,
+              "gold_ingot": 2
+            }
+          },
+          "minutes": 120,
+          "effects": {}
+        }
+      ]
+    },
+    "smelter": {
+      "name": "Smelting Station",
+      "description": "Smelts ore into ingots, and iron with coal into steel.",
+      "lot": [
+        7,
+        -2
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 120,
+            "items": {
+              "greenwood_plank": 6,
+              "agedwood_plank": 2
+            }
+          },
+          "minutes": 10,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 350,
+            "items": {
+              "wyrmwood_plank": 4,
+              "steel_ingot": 2
+            }
+          },
+          "minutes": 40,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 1000,
+            "items": {
+              "ironwood_plank": 4,
+              "gold_ingot": 3
+            }
+          },
+          "minutes": 120,
+          "effects": {}
+        }
+      ]
+    },
+    "gem_refinery": {
+      "name": "Gem Refinery",
+      "description": "Cuts rough gems into sparkling ones.",
+      "lot": [
+        7,
+        2
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 150,
+            "items": {
+              "agedwood_plank": 4,
+              "copper_ingot": 3
+            }
+          },
+          "minutes": 15,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 350,
+            "items": {
+              "wyrmwood_plank": 3,
+              "silver_ingot": 2,
+              "cut_topaz": 2
+            }
+          },
+          "minutes": 40,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 1100,
+            "items": {
+              "runewood_plank": 3,
+              "mithril_ingot": 2,
+              "cut_sapphire": 2
+            }
+          },
+          "minutes": 150,
+          "effects": {}
+        }
+      ]
+    },
+    "leatherworks": {
+      "name": "Leatherworking Station",
+      "description": "Tans pelts and hides into leather.",
+      "lot": [
+        -2,
+        7
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 100,
+            "items": {
+              "greenwood_plank": 5,
+              "agedwood_plank": 2
+            }
+          },
+          "minutes": 10,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 300,
+            "items": {
+              "wyrmwood_plank": 4,
+              "steel_ingot": 2
+            }
+          },
+          "minutes": 40,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 1000,
+            "items": {
+              "ironwood_plank": 4,
+              "gold_ingot": 2,
+              "cut_emerald": 1
+            }
+          },
+          "minutes": 120,
+          "effects": {}
+        }
+      ]
+    },
+    "bonecarver": {
+      "name": "Bonecarver",
+      "description": "Carves bones, fangs and horns into trinkets, and binds feathers into plumes.",
+      "lot": [
+        2,
+        7
+      ],
+      "startLevel": 0,
+      "action": "refine",
+      "levels": [
+        {
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 120,
+            "items": {
+              "agedwood_plank": 4,
+              "leather": 2
+            }
+          },
+          "minutes": 10,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 300,
+            "items": {
+              "wyrmwood_plank": 3,
+              "silver_ingot": 2
+            }
+          },
+          "minutes": 40,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 1000,
+            "items": {
+              "runewood_plank": 3,
+              "mithril_ingot": 2
+            }
+          },
+          "minutes": 120,
+          "effects": {}
+        }
+      ]
     }
   },
   "plots": {
-    "_readme": "Clearing a forest plot next to the clearing. Cost and time grow with every plot already cleared beyond the start: gold = goldBase + goldPerPlot x n, minutes = minutesBase + minutesPerPlot x n. Clearing gives wood.",
+    "_readme": "Clearing a forest plot next to the clearing. Cost and time grow with every plot already cleared beyond the start: gold = goldBase + goldPerPlot x n, minutes = minutesBase + minutesPerPlot x n. Clearing gives logs.",
     "goldBase": 80,
     "goldPerPlot": 60,
     "minutesBase": 10,
     "minutesPerPlot": 10,
     "reward": {
-      "pine_log": 6,
-      "birch_log": 3
+      "greenwood_log": 6,
+      "agedwood_log": 3
     }
   },
   "decorations": {
     "lantern": {
       "name": "Lantern post",
       "cost": {
-        "gold": 60
+        "gold": 60,
+        "items": {
+          "glow_moss": 2
+        }
       },
       "goldPerHour": 2
     },
@@ -333,7 +624,7 @@
       "cost": {
         "gold": 40,
         "items": {
-          "wild_berries": 5
+          "moonpetal": 3
         }
       },
       "goldPerHour": 1
@@ -343,7 +634,7 @@
       "cost": {
         "gold": 30,
         "items": {
-          "rough_quartz": 2
+          "cut_quartz": 1
         }
       },
       "goldPerHour": 1
@@ -353,8 +644,8 @@
       "cost": {
         "gold": 150,
         "items": {
-          "kelp_ribbon": 6,
-          "river_shell": 6
+          "cut_amethyst": 2,
+          "agedwood_plank": 2
         }
       },
       "goldPerHour": 4
@@ -364,7 +655,8 @@
       "cost": {
         "gold": 90,
         "items": {
-          "pine_log": 6
+          "greenwood_plank": 3,
+          "spider_silk": 1
         }
       },
       "goldPerHour": 2
@@ -374,11 +666,23 @@
       "cost": {
         "gold": 400,
         "items": {
-          "silver_ore": 5,
-          "amethyst": 3
+          "silver_ingot": 3,
+          "cut_ruby": 2
         }
       },
       "goldPerHour": 8
+    },
+    "crystal_fountain": {
+      "name": "Crystal fountain",
+      "cost": {
+        "gold": 1200,
+        "items": {
+          "prismwood_plank": 2,
+          "starmetal_ingot": 2,
+          "cut_diamond": 1
+        }
+      },
+      "goldPerHour": 16
     }
   }
 }
