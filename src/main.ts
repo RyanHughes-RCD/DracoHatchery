@@ -5,6 +5,7 @@ import Phaser from "phaser";
 import { registerSW } from "virtual:pwa-register";
 import { Store } from "./game/store";
 import { Hud, debugEnabled } from "./ui/hud";
+import { openBuilding, openDecoration, openPlot } from "./ui/build";
 import { h, toast } from "./ui/dom";
 import { WorldScene } from "./world/WorldScene";
 
@@ -16,8 +17,14 @@ const hud = new Hud(
   store,
   () => world.select(null),
   (id) => world.focusDragon(id),
+  () => world,
 );
-world = new WorldScene(store, { onSelect: (id) => hud.showDragon(id), onNest: () => hud.openGenePool() });
+world = new WorldScene(store, {
+  onSelect: (id) => hud.showDragon(id),
+  onBuilding: (id) => openBuilding(store, world, id),
+  onDecoration: (id) => openDecoration(store, world, id),
+  onPlot: (plot) => openPlot(store, plot),
+});
 
 const dpr = Math.min(window.devicePixelRatio || 1, 3);
 const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });
@@ -44,7 +51,11 @@ window.addEventListener("resize", () => {
 // Save whenever the app goes to the background (iOS may kill it without warning after that).
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") void store.saveNow();
-  else store.tick(); // catch up timers straight away when the app comes back
+  else {
+    // Time in the background counts like the app being closed (capped by the Storehouse).
+    const earned = store.resume();
+    if (earned >= 1) toast(`+${Math.floor(earned)} gold while you were away`);
+  }
 });
 
 // Timers are all wall-clock based; this only refreshes what's on screen.
@@ -55,6 +66,7 @@ window.addEventListener("pagehide", () => void store.saveNow());
 if (debugEnabled()) Object.assign(window, { draco: { store, world, game } });
 
 if (loadError) toast(`Couldn't load your save: ${loadError}`, "error", 8000);
+else if (store.offlineGold >= 1) toast(`+${Math.floor(store.offlineGold)} gold while you were away`);
 
 const updateSW = registerSW({
   onNeedRefresh() {

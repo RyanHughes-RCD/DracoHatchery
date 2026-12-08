@@ -1,6 +1,7 @@
 // Breeding in the Gene Pool: element odds, eggs, and hatching.
 // The baby is rolled once, when the egg is laid, from a stored seed, so reloading can't change it.
 import namesJson from "../data/names.json";
+import { effects, pay } from "./buildings";
 import type { Balance, StatName, Stats } from "./data";
 import { rollStats, zeroStats, type Dragon } from "./dragons";
 import type { Elements } from "./elements";
@@ -48,10 +49,22 @@ export function breedingOutcomes(elements: Elements, a: string, b: string, balan
   ];
 }
 
-/** Hatch time depends only on the pair (the highest tier it could make), so it gives nothing away. */
-export function hatchMs(elements: Elements, outcomes: Outcome[], balance: Balance): number {
-  const tier = Math.max(...outcomes.map((o) => elements.get(o.element).tier));
-  return (balance.breeding.hatchMinutesBase + balance.breeding.hatchMinutesPerTier * tier) * 60_000;
+function topTier(elements: Elements, outcomes: Outcome[]): number {
+  return Math.max(...outcomes.map((o) => elements.get(o.element).tier));
+}
+
+/**
+ * Hatch time depends only on the pair (the highest tier it could make), so it gives nothing away.
+ * `speed` is the Hatchery's hatchSpeed in percent.
+ */
+export function hatchMs(elements: Elements, outcomes: Outcome[], balance: Balance, speed = 100): number {
+  const minutes = balance.breeding.hatchMinutesBase + balance.breeding.hatchMinutesPerTier * topTier(elements, outcomes);
+  return Math.round(minutes * 60_000 * (speed / 100));
+}
+
+/** Gold it costs to lay an egg from this pair. */
+export function breedCost(elements: Elements, outcomes: Outcome[], balance: Balance): number {
+  return balance.breeding.goldCostBase + balance.breeding.goldCostPerTier * topTier(elements, outcomes);
 }
 
 export function isEggReady(egg: Egg, now: number): boolean {
@@ -59,8 +72,8 @@ export function isEggReady(egg: Egg, now: number): boolean {
 }
 
 /** How many more dragons fit (eggs count as dragons). */
-export function roomLeft(state: GameState, balance: Balance): number {
-  return balance.breeding.maxDragons - state.dragons.length - state.eggs.length;
+export function roomLeft(state: GameState): number {
+  return effects(state).maxDragons - state.dragons.length - state.eggs.length;
 }
 
 /** Why this dragon can't breed right now, or null if it can. */
@@ -71,9 +84,10 @@ export function breedBlocker(state: GameState, dragon: Dragon, now: number): str
 }
 
 /** Why breeding can't happen at all right now (full hatchery or no room), or null. */
-export function hatcheryBlocker(state: GameState, balance: Balance): string | null {
-  if (state.eggs.length >= balance.breeding.maxEggs) return `The nest holds ${balance.breeding.maxEggs} eggs. Hatch one first.`;
-  if (roomLeft(state, balance) <= 0) return `Your hatchery has room for ${balance.breeding.maxDragons} dragons, eggs included.`;
+export function hatcheryBlocker(state: GameState): string | null {
+  const e = effects(state);
+  if (state.eggs.length >= e.maxEggs) return `The Hatchery holds ${e.maxEggs} eggs. Hatch one first, or upgrade it.`;
+  if (roomLeft(state) <= 0) return `Your Dragon Nest has room for ${e.maxDragons} dragons, eggs included. Upgrade it to keep more.`;
   return null;
 }
 
@@ -94,12 +108,16 @@ export function breed(
     const why = breedBlocker(state, d, now);
     if (why) throw new BreedingError(`${d.name} can't breed right now (${why.toLowerCase()}).`);
   }
-  const full = hatcheryBlocker(state, balance);
+  const full = hatcheryBlocker(state);
   if (full) throw new BreedingError(full);
 
   const cfg = balance.breeding;
+  const eff = effects(state);
   const rng = new Rng(seed);
   const outcomes = breedingOutcomes(elements, a.element, b.element, balance);
+  const cost = breedCost(elements, outcomes, balance);
+  if (state.gold < cost) throw new BreedingError(`Laying this egg costs ${cost} gold. You have ${Math.floor(state.gold)}.`);
+  pay(state, { gold: cost });
   const element = rng.weighted(
     outcomes.map((o) => o.element),
     outcomes.map((o) => o.chance),
@@ -122,11 +140,11 @@ export function breed(
     generation: Math.max(a.generation, b.generation) + 1,
     name: rng.pick(free.length ? free : DRAGON_NAMES),
     laidAt: now,
-    hatchAt: now + hatchMs(elements, outcomes, balance),
+    hatchAt: now + hatchMs(elements, outcomes, balance, eff.hatchSpeed),
     seed,
   };
   state.eggs.push(egg);
-  const rest = now + cfg.restMinutes * 60_000;
+  const rest = now + eff.restMinutes * 60_000;
   a.restUntil = rest;
   b.restUntil = rest;
   return egg;

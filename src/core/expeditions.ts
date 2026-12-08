@@ -2,6 +2,7 @@
 // Nothing about the result is stored: it is recomputed from the seed, the party snapshot and
 // the data files, so the log and loot are identical whenever and however often they're viewed.
 import expeditionsJson from "../data/expeditions.json";
+import { effects } from "./buildings";
 import type { Balance, StatName } from "./data";
 import { item, type Rarity } from "./items";
 import { hashSeed, Rng } from "./rng";
@@ -112,12 +113,14 @@ export function startExpedition(
 ): Expedition {
   const cfg = balance.expeditions;
   const type = expeditionType(typeId);
+  const gate = effects(state);
   const length = cfg.lengths.find((l) => l.id === lengthId);
   if (!length) throw new ExpeditionError("Pick how long the expedition should be.");
+  if (!gate.lengths.includes(lengthId)) throw new ExpeditionError(`${length.name} trips need a bigger Expedition Gate.`);
   const ids = [...new Set(dragonIds)];
   if (ids.length === 0) throw new ExpeditionError("Pick at least one dragon.");
-  if (ids.length > cfg.maxParty) throw new ExpeditionError(`At most ${cfg.maxParty} dragons can go together.`);
-  if (state.expeditions.length >= cfg.maxActive) throw new ExpeditionError(`You can only have ${cfg.maxActive} expeditions at once. Unpack one first.`);
+  if (ids.length > gate.maxParty) throw new ExpeditionError(`At most ${gate.maxParty} dragons can go together.`);
+  if (state.expeditions.length >= gate.maxActive) throw new ExpeditionError(`You can only have ${gate.maxActive} expeditions at once. Unpack one first.`);
   const away = dragonsAway(state, now);
   const party = ids.map((id) => {
     const d = state.dragons.find((x) => x.id === id);

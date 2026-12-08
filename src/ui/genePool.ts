@@ -1,6 +1,8 @@
 // The Gene Pool: pair two dragons, see what their egg could be, and look after the nest.
+import { effects } from "../core/buildings";
 import {
   breed,
+  breedCost,
   breedBlocker,
   breedingOutcomes,
   BreedingError,
@@ -110,10 +112,12 @@ export function openGenePool(store: Store): void {
     const a = dragon(pair[0]), c = dragon(pair[1]);
     let preview: HTMLElement | null = null;
     let foot: HTMLElement;
-    const full = hatcheryBlocker(s, b);
+    const full = hatcheryBlocker(s);
+    const eff = effects(s);
     if (a && c) {
       const outcomes = breedingOutcomes(store.elements, a.element, c.element, b);
-      const ms = hatchMs(store.elements, outcomes, b);
+      const ms = hatchMs(store.elements, outcomes, b, eff.hatchSpeed);
+      const cost = breedCost(store.elements, outcomes, b);
       preview = h(
         "div",
         { class: "stack tight" },
@@ -137,7 +141,7 @@ export function openGenePool(store: Store): void {
       foot = h(
         "div",
         { class: "planner-foot" },
-        h("div", { class: "odds" }, full ?? `Hatches in ${durationText(ms)} · parents rest ${b.breeding.restMinutes} min`),
+        h("div", { class: "odds" }, full ?? `Hatches in ${durationText(ms)} · parents rest ${eff.restMinutes} min`),
         h(
           "button",
           {
@@ -157,7 +161,7 @@ export function openGenePool(store: Store): void {
               toast(`An egg! It hatches at ${clockTime(store.now() + ms)}.`);
             },
           },
-          "Lay an egg",
+          `Lay an egg · ${cost} gold`,
         ),
       );
     } else {
@@ -176,7 +180,6 @@ export function openGenePool(store: Store): void {
 }
 
 function nestSection(store: Store, now: number): HTMLElement {
-  const b = store.data.balance.breeding;
   const eggs = store.state.eggs;
   const rows = eggs.map((egg) => {
     const ready = isEggReady(egg, now);
@@ -203,7 +206,7 @@ function nestSection(store: Store, now: number): HTMLElement {
   return h(
     "div",
     { class: "stack tight" },
-    h("h3", { class: "section-title" }, `Nest · ${eggs.length} of ${b.maxEggs} eggs`),
+    h("h3", { class: "section-title" }, `Hatchery · ${eggs.length} of ${effects(store.state).maxEggs} eggs`),
     ...(rows.length ? rows : [h("p", { class: "hint" }, "No eggs yet. Pair two dragons below to lay one.")]),
   );
 }

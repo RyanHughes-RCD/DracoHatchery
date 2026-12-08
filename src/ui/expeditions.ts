@@ -15,6 +15,7 @@ import {
   startExpedition,
   type Expedition,
 } from "../core/expeditions";
+import { effects } from "../core/buildings";
 import { item, itemIcon, RARITY_COLORS, type Rarity } from "../core/items";
 import { randomSeed } from "../core/rng";
 import type { Store } from "../game/store";
@@ -46,7 +47,6 @@ export function openExpeditions(store: Store): void {
   };
   liveSheet(store, "Expeditions", sig, (content, close) => {
     const now = store.now();
-    const cfg = store.data.balance.expeditions;
     const active = store.state.expeditions.map((e) => {
       const t = expeditionType(e.type);
       const done = isComplete(e, now);
@@ -65,7 +65,8 @@ export function openExpeditions(store: Store): void {
         ),
       );
     });
-    const full = store.state.expeditions.length >= cfg.maxActive;
+    const gate = effects(store.state);
+    const full = store.state.expeditions.length >= gate.maxActive;
     const types = EXPEDITION_TYPES.map((t) =>
       h(
         "button",
@@ -77,7 +78,7 @@ export function openExpeditions(store: Store): void {
     content.replaceChildren(
       ...(active.length ? [h("h3", {}, "Out exploring"), ...active] : []),
       h("h3", {}, "Send a new expedition"),
-      full ? h("p", {}, `You can have ${cfg.maxActive} expeditions out at once. Unpack one to send another.`) : h("p", {}, "Pick where to go. Dragons with a high matching stat do best."),
+      full ? h("p", {}, `You can have ${gate.maxActive} expedition${gate.maxActive > 1 ? "s" : ""} out at once. Unpack one to send another, or upgrade the Expedition Gate.`) : h("p", {}, "Pick where to go. Dragons with a high matching stat do best."),
       ...types,
     );
   });
@@ -94,6 +95,8 @@ function openPlanner(store: Store, typeId: string): void {
   const sig = () => [...dragonsAway(store.state, store.now())].join(",");
   liveSheet(store, `${t.name} expedition`, sig, (content, close, redraw) => {
     const now = store.now();
+    const gate = effects(store.state);
+    if (!gate.lengths.includes(lengthId)) lengthId = gate.lengths[0];
     const away = dragonsAway(store.state, now);
     const stat = t.stat as StatName;
     const dragons = [...store.state.dragons].sort((a, b) => b.stats[stat] - a.stats[stat]);
@@ -102,14 +105,21 @@ function openPlanner(store: Store, typeId: string): void {
     const lengths = h(
       "div",
       { class: "segmented", role: "radiogroup", "aria-label": "Length" },
-      ...cfg.lengths.map((l) =>
-        h(
+      ...cfg.lengths.map((l) => {
+        const open = gate.lengths.includes(l.id);
+        return h(
           "button",
-          { class: l.id === lengthId ? "on" : "", role: "radio", "aria-checked": l.id === lengthId ? "true" : "false", onclick: () => ((lengthId = l.id), redraw()) },
+          {
+            class: l.id === lengthId ? "on" : "",
+            role: "radio",
+            "aria-checked": l.id === lengthId ? "true" : "false",
+            "aria-disabled": open ? "false" : "true",
+            onclick: () => (open ? ((lengthId = l.id), redraw()) : toast(`${l.name} trips open when you upgrade the Expedition Gate.`)),
+          },
           h("span", {}, l.name),
-          h("small", {}, minutes(store, l.encounters)),
-        ),
-      ),
+          h("small", {}, open ? minutes(store, l.encounters) : "Locked"),
+        );
+      }),
     );
 
     const rows = dragons.map((d) => {
@@ -123,7 +133,7 @@ function openPlanner(store: Store, typeId: string): void {
           "aria-pressed": on ? "true" : "false",
           onclick: () => {
             if (on) chosen.delete(d.id);
-            else if (chosen.size >= cfg.maxParty) return toast(`At most ${cfg.maxParty} dragons per expedition.`);
+            else if (chosen.size >= gate.maxParty) return toast(`At most ${gate.maxParty} dragons per expedition. Upgrade the Expedition Gate for more.`);
             else chosen.add(d.id);
             redraw();
           },
@@ -150,7 +160,7 @@ function openPlanner(store: Store, typeId: string): void {
       h("h3", {}, "How long?"),
       lengths,
       h("p", { class: "hint" }, `${length.encounters} encounters, one every ${cfg.encounterMinutes} minutes.`),
-      h("h3", {}, `Who's going? (up to ${cfg.maxParty})`),
+      h("h3", {}, `Who's going? (up to ${gate.maxParty})`),
       h("div", { class: "stack tight" }, ...rows),
       h(
         "div",

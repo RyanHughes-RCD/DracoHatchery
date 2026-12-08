@@ -80,7 +80,7 @@ describe("save migration from v1", () => {
     delete v1.eggs;
     delete v1.expeditions;
     const out = migrate(v1);
-    expect(out.version).toBe(4);
+    expect(out.version).toBe(5);
     expect(out.expeditions).toEqual([]);
     expect(out.eggs).toEqual([]);
     expect(out.nextEggId).toBe(1);

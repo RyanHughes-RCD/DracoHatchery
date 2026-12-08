@@ -1,0 +1,384 @@
+{
+  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game.",
+  "builders": 1,
+  "effectLabels": {
+    "restMinutes": {
+      "label": "Parents rest after breeding",
+      "unit": "min"
+    },
+    "maxEggs": {
+      "label": "Eggs it can hold",
+      "unit": ""
+    },
+    "hatchSpeed": {
+      "label": "Hatching time",
+      "unit": "%"
+    },
+    "maxDragons": {
+      "label": "Dragons you can keep (eggs count)",
+      "unit": ""
+    },
+    "goldPerHour": {
+      "label": "Gold from the nest",
+      "unit": "/h"
+    },
+    "goldCap": {
+      "label": "Gold storage",
+      "unit": ""
+    },
+    "offlineHours": {
+      "label": "Gold earned while the app is closed (max)",
+      "unit": "h"
+    },
+    "maxActive": {
+      "label": "Expeditions at once",
+      "unit": ""
+    },
+    "maxParty": {
+      "label": "Dragons per expedition",
+      "unit": ""
+    },
+    "lengths": {
+      "label": "Trip lengths",
+      "unit": ""
+    }
+  },
+  "buildings": {
+    "gene_pool": {
+      "name": "Gene Pool",
+      "description": "Where two dragons pair up. Upgrades shorten how long parents rest.",
+      "lot": [
+        -5,
+        0
+      ],
+      "startLevel": 1,
+      "action": "breed",
+      "levels": [
+        null,
+        {
+          "effects": {
+            "restMinutes": 30
+          }
+        },
+        {
+          "cost": {
+            "gold": 300,
+            "items": {
+              "rough_quartz": 12,
+              "moonpetal": 8
+            }
+          },
+          "minutes": 30,
+          "effects": {
+            "restMinutes": 20
+          }
+        },
+        {
+          "cost": {
+            "gold": 1200,
+            "items": {
+              "amethyst": 8,
+              "emerald": 4,
+              "spider_silk": 6
+            }
+          },
+          "minutes": 120,
+          "effects": {
+            "restMinutes": 10
+          }
+        }
+      ]
+    },
+    "hatchery": {
+      "name": "Hatchery",
+      "description": "Keeps eggs warm. Upgrades hold more eggs and hatch them faster.",
+      "lot": [
+        -5,
+        -5
+      ],
+      "startLevel": 1,
+      "action": "nest",
+      "levels": [
+        null,
+        {
+          "effects": {
+            "maxEggs": 2,
+            "hatchSpeed": 100
+          }
+        },
+        {
+          "cost": {
+            "gold": 250,
+            "items": {
+              "birch_log": 15,
+              "soft_feather": 12
+            }
+          },
+          "minutes": 30,
+          "effects": {
+            "maxEggs": 3,
+            "hatchSpeed": 85
+          }
+        },
+        {
+          "cost": {
+            "gold": 1000,
+            "items": {
+              "oak_log": 12,
+              "fox_tuft": 8,
+              "moon_pearl": 3
+            }
+          },
+          "minutes": 120,
+          "effects": {
+            "maxEggs": 4,
+            "hatchSpeed": 70
+          }
+        }
+      ]
+    },
+    "nest": {
+      "name": "Dragon Nest",
+      "description": "Where your dragons sleep. Bigger nests house more dragons, and every dragon earns gold.",
+      "lot": [
+        0,
+        -5
+      ],
+      "startLevel": 1,
+      "levels": [
+        null,
+        {
+          "effects": {
+            "maxDragons": 12,
+            "goldPerHour": 20
+          }
+        },
+        {
+          "cost": {
+            "gold": 200,
+            "items": {
+              "pine_log": 20,
+              "kelp_ribbon": 12
+            }
+          },
+          "minutes": 20,
+          "effects": {
+            "maxDragons": 20,
+            "goldPerHour": 35
+          }
+        },
+        {
+          "cost": {
+            "gold": 900,
+            "items": {
+              "oak_log": 15,
+              "antler_shed": 10,
+              "glow_moss": 8
+            }
+          },
+          "minutes": 90,
+          "effects": {
+            "maxDragons": 30,
+            "goldPerHour": 55
+          }
+        }
+      ]
+    },
+    "storehouse": {
+      "name": "Storehouse",
+      "description": "Stores gold, and keeps earning it for longer while the app is closed.",
+      "lot": [
+        3,
+        -2
+      ],
+      "startLevel": 0,
+      "action": "bag",
+      "levels": [
+        {
+          "effects": {
+            "goldCap": 300,
+            "offlineHours": 4
+          }
+        },
+        {
+          "cost": {
+            "gold": 100,
+            "items": {
+              "pine_log": 10
+            }
+          },
+          "minutes": 10,
+          "effects": {
+            "goldCap": 800,
+            "offlineHours": 6
+          }
+        },
+        {
+          "cost": {
+            "gold": 500,
+            "items": {
+              "copper_ore": 15,
+              "birch_log": 12
+            }
+          },
+          "minutes": 45,
+          "effects": {
+            "goldCap": 2000,
+            "offlineHours": 8
+          }
+        },
+        {
+          "cost": {
+            "gold": 1500,
+            "items": {
+              "iron_ore": 15,
+              "silver_ore": 8
+            }
+          },
+          "minutes": 180,
+          "effects": {
+            "goldCap": 5000,
+            "offlineHours": 12
+          }
+        }
+      ]
+    },
+    "expedition_gate": {
+      "name": "Expedition Gate",
+      "description": "The path out of the forest. Upgrades send more dragons further.",
+      "lot": [
+        -2,
+        3
+      ],
+      "startLevel": 1,
+      "action": "explore",
+      "levels": [
+        null,
+        {
+          "effects": {
+            "maxActive": 2,
+            "maxParty": 3,
+            "lengths": [
+              "short",
+              "medium",
+              "long"
+            ]
+          }
+        },
+        {
+          "cost": {
+            "gold": 300,
+            "items": {
+              "copper_ore": 15,
+              "pine_resin": 10
+            }
+          },
+          "minutes": 40,
+          "effects": {
+            "maxActive": 3,
+            "maxParty": 3,
+            "lengths": [
+              "short",
+              "medium",
+              "long",
+              "epic"
+            ]
+          }
+        },
+        {
+          "cost": {
+            "gold": 1200,
+            "items": {
+              "iron_ore": 12,
+              "gold_ore": 4,
+              "amber": 4
+            }
+          },
+          "minutes": 120,
+          "effects": {
+            "maxActive": 4,
+            "maxParty": 4,
+            "lengths": [
+              "short",
+              "medium",
+              "long",
+              "epic"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "plots": {
+    "_readme": "Clearing a forest plot next to the clearing. Cost and time grow with every plot already cleared beyond the start: gold = goldBase + goldPerPlot x n, minutes = minutesBase + minutesPerPlot x n. Clearing gives wood.",
+    "goldBase": 80,
+    "goldPerPlot": 60,
+    "minutesBase": 10,
+    "minutesPerPlot": 10,
+    "reward": {
+      "pine_log": 6,
+      "birch_log": 3
+    }
+  },
+  "decorations": {
+    "lantern": {
+      "name": "Lantern post",
+      "cost": {
+        "gold": 60
+      },
+      "goldPerHour": 2
+    },
+    "flower_bed": {
+      "name": "Flower bed",
+      "cost": {
+        "gold": 40,
+        "items": {
+          "wild_berries": 5
+        }
+      },
+      "goldPerHour": 1
+    },
+    "stone_path": {
+      "name": "Stepping stones",
+      "cost": {
+        "gold": 30,
+        "items": {
+          "rough_quartz": 2
+        }
+      },
+      "goldPerHour": 1
+    },
+    "pond": {
+      "name": "Lily pond",
+      "cost": {
+        "gold": 150,
+        "items": {
+          "kelp_ribbon": 6,
+          "river_shell": 6
+        }
+      },
+      "goldPerHour": 4
+    },
+    "bench": {
+      "name": "Bench",
+      "cost": {
+        "gold": 90,
+        "items": {
+          "pine_log": 6
+        }
+      },
+      "goldPerHour": 2
+    },
+    "statue": {
+      "name": "Dragon statue",
+      "cost": {
+        "gold": 400,
+        "items": {
+          "silver_ore": 5,
+          "amethyst": 3
+        }
+      },
+      "goldPerHour": 8
+    }
+  }
+}

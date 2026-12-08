@@ -1,5 +1,7 @@
 // Holds the live game state, the clock and lookups, and autosaves after every change.
+import { completeBuilds, type Build } from "../core/buildings";
 import { GameClock } from "../core/clock";
+import { goldAt, settleGold, settleOffline } from "../core/economy";
 import { DATA } from "../core/data";
 import { Elements } from "../core/elements";
 import { migrate } from "../core/save";
@@ -9,7 +11,7 @@ import { backupUnreadable, readSave, writeSave, deleteSave } from "./storage";
 type Listener = (state: GameState) => void;
 
 /** One-off happenings the world or UI may want to animate. */
-export type GameEvent = { type: "fed" | "hatched"; dragonId: number };
+export type GameEvent = { type: "fed" | "hatched"; dragonId: number } | { type: "built"; build: Build };
 type EventListener = (e: GameEvent) => void;
 
 export class Store {
@@ -22,8 +24,13 @@ export class Store {
   private saveTimer: number | undefined;
   private saving: Promise<void> = Promise.resolve();
 
+  /** Gold banked when the app last opened after being closed, for a "while you were away" note. */
+  offlineGold = 0;
+
   private constructor(public state: GameState) {
     this.clock = new GameClock(state.clockOffsetMs);
+    this.offlineGold = settleOffline(state, this.now(), DATA.balance);
+    completeBuilds(state, this.now());
   }
 
   static async load(): Promise<{ store: Store; loadError?: string }> {
@@ -59,7 +66,35 @@ export class Store {
   }
 
   tick(): void {
+    this.processTimers();
     for (const fn of [...this.tickListeners]) fn();
+  }
+
+  /** Finish builds whose time is up. */
+  private processTimers(): void {
+    const now = this.now();
+    if (!this.state.builds.some((b) => b.doneAt <= now)) return;
+    let done: Build[] = [];
+    this.update((s) => (done = completeBuilds(s, now)));
+    for (const build of done) this.emitEvent({ type: "built", build });
+  }
+
+  /** Gold right now, including what's been earned since it was last banked. */
+  goldNow(): number {
+    return goldAt(this.state, this.now(), DATA.balance);
+  }
+
+  /** The app came back from the background: that time counts as closed. */
+  resume(): number {
+    const earned = settleOffline(this.state, this.now(), DATA.balance);
+    this.update(() => {});
+    this.tick();
+    return earned;
+  }
+
+  /** Bank gold up to now (before saving, or when leaving the app). */
+  settle(): void {
+    settleGold(this.state, this.now(), DATA.balance);
   }
 
   onEvent(fn: EventListener): () => void {
@@ -73,6 +108,8 @@ export class Store {
 
   /** Apply a change to the state, notify the UI and schedule an autosave. */
   update(change: (s: GameState) => void): void {
+    // Bank passive gold first, so spending sees the real amount and the rate change starts now.
+    settleGold(this.state, this.now(), DATA.balance);
     change(this.state);
     this.emit();
     this.scheduleSave();
@@ -82,11 +119,14 @@ export class Store {
   replace(state: GameState): void {
     this.state = state;
     this.clock.offset = state.clockOffsetMs;
+    settleOffline(state, this.now(), DATA.balance);
     this.emit();
     void this.saveNow();
   }
 
+  /** Debug: jump the clock forward. The skipped time counts as if the app stayed open. */
   skipTime(ms: number): void {
+    settleGold(this.state, this.now(), DATA.balance);
     this.clock.skip(ms);
     this.update((s) => (s.clockOffsetMs = this.clock.offset));
     this.tick();
@@ -108,6 +148,7 @@ export class Store {
 
   saveNow(): Promise<void> {
     window.clearTimeout(this.saveTimer);
+    settleGold(this.state, this.now(), DATA.balance);
     this.state.savedAt = this.now();
     const snapshot = structuredClone(this.state);
     this.saving = this.saving.then(() => writeSave(snapshot)).catch((e) => console.error("Save failed", e));

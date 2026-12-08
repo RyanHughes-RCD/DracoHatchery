@@ -317,22 +317,7 @@ for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw"
   save("fx/heart.png", c);
 }
 
-// ---------------------------------------------------------------- hatchery: nest and egg
-{
-  // Woven nest, seen from the isometric angle (anchor: bottom centre).
-  const c = new Canvas(56, 26);
-  c.ellipse(28, 15, 27, 10, hex("#b88d6a"));
-  c.ellipse(28, 13, 21, 6, hex("#8a6650"));
-  seed = 4242;
-  for (let i = 0; i < 70; i++) {
-    const a = rand() * Math.PI * 2, r = 0.78 + rand() * 0.2;
-    const x = Math.round(28 + Math.cos(a) * 26 * r), y = Math.round(15 + Math.sin(a) * 9 * r);
-    c.set(x, y, rand() < 0.5 ? hex("#d4ad86") : hex("#9c7458"));
-    c.set(x + 1, y, hex("#d4ad86"));
-  }
-  c.outline(hex("#5a4234"));
-  save("fx/nest.png", c);
-}
+// ---------------------------------------------------------------- hatchery: egg
 {
   // Speckled egg. It gives nothing away about what's inside.
   const c = new Canvas(16, 20);
@@ -342,4 +327,171 @@ for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw"
   for (const [x, y] of [[9, 6], [6, 11], [11, 12], [8, 16], [4, 14], [11, 8]]) c.set(x, y, hex("#c9a3d9"));
   c.outline(hex("#6b5b70"));
   save("fx/egg.png", c);
+}
+
+// ---------------------------------------------------------------- M5: buildings (128x128, 2x2 tile footprint)
+// The footprint diamond's bottom corner is the bottom-centre pixel of the image.
+function poly(c, pts, col) {
+  const ys = pts.map((p) => p[1]);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+    const xs = [];
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+      if ((y + 0.5 >= Math.min(y1, y2)) && (y + 0.5 < Math.max(y1, y2))) xs.push(x1 + ((y + 0.5 - y1) * (x2 - x1)) / (y2 - y1));
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) c.set(x, y, col);
+  }
+}
+/** An isometric box standing on a diamond (bottom corner at bx,by) with half-width hw. */
+function isoBox(c, bx, by, hw, h, cols, roof = "flat", roofH = 0) {
+  const hh = hw / 2;
+  const B = [bx, by], L = [bx - hw, by - hh], R = [bx + hw, by - hh], T = [bx, by - 2 * hh];
+  const up = (p, d = h) => [p[0], p[1] - d];
+  poly(c, [L, B, up(B), up(L)], cols.left);
+  poly(c, [B, R, up(R), up(B)], cols.right);
+  if (roof === "flat") poly(c, [up(L), up(B), up(R), up(T)], cols.top);
+  else {
+    const apex = [bx, by - hh - h - roofH];
+    poly(c, [up(L), up(T), up(R), apex], cols.roofBack ?? cols.top);
+    poly(c, [up(L), up(B), apex], cols.top);
+    poly(c, [up(B), up(R), apex], cols.roofSide ?? cols.right);
+  }
+}
+function door(c, bx, by, hw, w, h, col) {
+  // A door on the left (front-left) wall, near the bottom corner.
+  for (let i = 0; i < w; i++) {
+    const x = bx - 6 - i, yb = by - 3 - Math.round((6 + i) / 2);
+    for (let j = 0; j < h; j++) c.set(x, yb - j, col);
+  }
+}
+const OUTLINE = hex("#4b3f5e");
+function building(name, draw) {
+  const c = new Canvas(128, 128);
+  draw(c);
+  c.outline(OUTLINE);
+  save(`buildings/${name}.png`, c);
+}
+const BX = 64, BY = 126;
+
+for (let lvl = 1; lvl <= 3; lvl++) {
+  // Gene Pool: a round pool with a stone rim; pillars at level 2, a crystal at level 3.
+  building(`gene_pool_${lvl}`, (c) => {
+    const rx = 30 + lvl * 6, ry = rx / 2;
+    c.ellipse(BX, BY - 30, rx + 5, ry + 3, hex("#c9c3d8"));
+    c.ellipse(BX, BY - 30, rx, ry, hex("#7fd0d8"));
+    c.ellipse(BX - 6, BY - 33, rx * 0.5, ry * 0.4, hex("#a9e6e8"));
+    for (const [x, y] of [[-10, -2], [8, 4], [14, -6]]) c.set(BX + x, BY - 30 + y, hex("#ffffff"));
+    if (lvl >= 2) for (const s of [-1, 1]) { c.rect(BX + s * (rx + 2) - 3, BY - 30 - 34, 6, 34, hex("#e6e0f0")); c.rect(BX + s * (rx + 2) - 4, BY - 30 - 37, 8, 4, hex("#c9c3d8")); }
+    if (lvl >= 3) { poly(c, [[BX, BY - 92], [BX - 7, BY - 64], [BX, BY - 52], [BX + 7, BY - 64]], hex("#d9b8ff")); poly(c, [[BX, BY - 92], [BX + 7, BY - 64], [BX, BY - 52]], hex("#b48be8")); }
+  });
+  // Hatchery: a warm wooden hut with a straw roof; taller each level.
+  building(`hatchery_${lvl}`, (c) => {
+    isoBox(c, BX, BY - 6, 50, 22 + lvl * 6, { left: hex("#e7b98f"), right: hex("#d39d73"), top: hex("#f4dc8c"), roofSide: hex("#e3c46e"), roofBack: hex("#f4dc8c") }, "pyramid", 22 + lvl * 4);
+    door(c, BX, BY - 6, 50, 9, 16, hex("#8a6650"));
+    if (lvl >= 2) { c.ellipse(BX + 24, BY - 30, 4, 5, hex("#fbf3e4")); }
+    if (lvl >= 3) { c.rect(BX + 16, BY - 98, 3, 16, hex("#8a6650")); poly(c, [[BX + 19, BY - 98], [BX + 31, BY - 94], [BX + 19, BY - 90]], hex("#f3a6b9")); }
+  });
+  // Dragon Nest: a giant woven bowl, on a stone base at level 3.
+  building(`nest_${lvl}`, (c) => {
+    const rx = 36 + lvl * 6, ry = rx / 2;
+    if (lvl >= 3) isoBox(c, BX, BY - 2, 54, 10, { left: hex("#c9c3d8"), right: hex("#b0a9c2"), top: hex("#ddd8e8") });
+    const cy = BY - (lvl >= 3 ? 34 : 22);
+    c.ellipse(BX, cy, rx, ry, hex("#b88d6a"));
+    c.ellipse(BX, cy - 4, rx - 7, ry - 5, hex("#8a6650"));
+    seed = 99 + lvl;
+    for (let i = 0; i < 140; i++) { const a = rand() * Math.PI * 2, r = 0.8 + rand() * 0.18; c.set(Math.round(BX + Math.cos(a) * rx * r), Math.round(cy + Math.sin(a) * ry * r), rand() < 0.5 ? hex("#d4ad86") : hex("#9c7458")); }
+    if (lvl >= 2) for (const x of [-rx + 4, rx - 6]) c.ball(BX + x, cy - 2, 6, hex("#8fd0a0"), hex("#b5e6c2"), hex("#6eb383"));
+  });
+  // Storehouse: a pastel barn with a slate roof.
+  building(`storehouse_${lvl}`, (c) => {
+    isoBox(c, BX, BY - 6, 46 + lvl * 2, 22 + lvl * 8, { left: hex("#f3b9c6"), right: hex("#e39cad"), top: hex("#9fb3d9"), roofSide: hex("#8296c2"), roofBack: hex("#9fb3d9") }, "pyramid", 18 + lvl * 3);
+    door(c, BX, BY - 6, 48, 12, 18, hex("#fdf8ff"));
+    if (lvl >= 2) for (let i = 0; i < 3; i++) c.rect(BX + 14 + i * 9, BY - 30 - i * 4, 5, 5, hex("#fff1b8"));
+  });
+  // Expedition Gate: two posts and a beam across the path; stone at 2, banner at 3.
+  building(`expedition_gate_${lvl}`, (c) => {
+    const post = lvl >= 2 ? [hex("#ddd8e8"), hex("#b0a9c2")] : [hex("#c69a74"), hex("#9c7458")];
+    const h = 50 + lvl * 8;
+    for (const [x, y] of [[BX - 40, BY - 26], [BX + 40, BY - 26]]) { c.rect(x - 5, y - h, 10, h, post[0]); c.rect(x + 2, y - h, 3, h, post[1]); }
+    poly(c, [[BX - 50, BY - 26 - h], [BX + 50, BY - 26 - h], [BX + 50, BY - 18 - h], [BX - 50, BY - 18 - h]], post[0]);
+    poly(c, [[BX - 30, BY - 14], [BX + 30, BY - 14], [BX + 14, BY - 2], [BX - 14, BY - 2]], hex("#e7d3a8"));
+    if (lvl >= 3) { c.rect(BX - 12, BY - 18 - h, 24, 22, hex("#8fd8b8")); poly(c, [[BX - 12, BY + 4 - h], [BX, BY - 4 - h], [BX + 12, BY + 4 - h]], hex("#8fd8b8")); c.ball(BX, BY - 6 - h, 4, hex("#f4c95d"), hex("#fff1b8"), hex("#d9a93a")); }
+  });
+}
+building("lot", (c) => {
+  // An empty, roped-off plot with a little sign.
+  for (let i = 0; i < 64; i += 4) for (const [ax, ay, bx2, by2] of [[BX - 56, BY - 34, BX, BY - 6], [BX, BY - 6, BX + 56, BY - 34], [BX + 56, BY - 34, BX, BY - 62], [BX, BY - 62, BX - 56, BY - 34]]) {
+    const t = i / 64; c.rect(Math.round(ax + (bx2 - ax) * t), Math.round(ay + (by2 - ay) * t), 2, 1, hex("#fdf8ff"));
+  }
+  c.rect(BX - 2, BY - 52, 4, 22, hex("#9c7458"));
+  c.rect(BX - 12, BY - 60, 24, 12, hex("#e7d3a8"));
+  c.rect(BX - 8, BY - 56, 16, 2, hex("#9c7458"));
+});
+building("construction", (c) => {
+  isoBox(c, BX, BY - 6, 50, 34, { left: hex("#e7d3a8"), right: hex("#d4bf91"), top: hex("#f1e4c3") });
+  for (const x of [BX - 50, BX - 20, BX + 20, BX + 50]) c.rect(x - 2, BY - 90, 4, 74, hex("#9c7458"));
+  for (const y of [BY - 70, BY - 46]) c.rect(BX - 52, y, 104, 4, hex("#c69a74"));
+  for (let i = 0; i < 6; i++) c.rect(BX - 40 + i * 14, BY - 24 - (i % 2) * 6, 8, 6, hex("#f4c95d"));
+});
+
+// ---------------------------------------------------------------- M5: decorations (64x64, one tile, bottom corner = bottom-centre)
+function decoArt(name, draw) {
+  const c = new Canvas(64, 64);
+  draw(c);
+  c.outline(OUTLINE);
+  save(`decorations/${name}.png`, c);
+}
+decoArt("lantern", (c) => {
+  c.ellipse(32, 54, 8, 4, hex("#c9c3d8"));
+  c.rect(30, 22, 4, 32, hex("#6b6680"));
+  c.rect(25, 12, 14, 12, hex("#fff1b8")); c.rect(25, 10, 14, 3, hex("#6b6680")); c.rect(29, 14, 6, 8, hex("#f4c95d"));
+});
+decoArt("flower_bed", (c) => {
+  poly(c, [[32, 62], [6, 49], [32, 36], [58, 49]], hex("#a7826a"));
+  seed = 5;
+  for (let i = 0; i < 14; i++) { const x = 14 + Math.round(rand() * 36), y = 42 + Math.round(rand() * 14); c.set(x, y + 1, hex("#6eb383")); c.rect(x - 1, y - 1, 3, 2, [hex("#f7a8c4"), hex("#fff1a8"), hex("#c9b6f2"), hex("#a8d8f7")][i % 4]); }
+});
+decoArt("stone_path", (c) => {
+  for (const [x, y] of [[18, 52], [32, 46], [46, 54]]) c.ellipse(x, y, 8, 4, hex("#ddd8e8"));
+});
+decoArt("pond", (c) => {
+  c.ellipse(32, 50, 27, 12, hex("#c9c3d8"));
+  c.ellipse(32, 50, 23, 9, hex("#7fd0d8"));
+  c.ellipse(24, 49, 5, 3, hex("#8fd0a0")); c.ellipse(40, 53, 4, 2, hex("#8fd0a0")); c.set(25, 48, hex("#f7a8c4"));
+});
+decoArt("bench", (c) => {
+  poly(c, [[12, 46], [40, 60], [52, 54], [24, 40]], hex("#d4ad86"));
+  poly(c, [[12, 46], [12, 34], [24, 28], [24, 40]], hex("#c69a74"));
+  for (const [x, y] of [[14, 48], [38, 60], [50, 55]]) c.rect(x, y - 2, 2, 6, hex("#8a6650"));
+});
+decoArt("statue", (c) => {
+  isoBox(c, 32, 62, 18, 12, { left: hex("#c9c3d8"), right: hex("#b0a9c2"), top: hex("#ddd8e8") });
+  c.ball(32, 30, 10, hex("#d9d4e6"), hex("#f0edf7"), hex("#b5afc6"));
+  c.ball(24, 18, 6, hex("#d9d4e6"), hex("#f0edf7"), hex("#b5afc6"));
+  poly(c, [[34, 26], [52, 10], [44, 30]], hex("#c9c3d8"));
+});
+
+// ---------------------------------------------------------------- M5: signpost and UI icons
+{
+  const c = new Canvas(24, 32);
+  c.rect(10, 10, 4, 21, hex("#9c7458"));
+  poly(c, [[2, 4], [19, 4], [23, 9], [19, 14], [2, 14]], hex("#e7d3a8"));
+  c.rect(5, 8, 10, 2, hex("#9c7458"));
+  c.outline(OUTLINE);
+  save("fx/plot_sign.png", c);
+}
+{
+  const c = new Canvas(16, 16);
+  c.ball(8, 8, 6.5, hex("#f4c95d"), hex("#fff1b8"), hex("#d9a93a"));
+  c.rect(7, 5, 2, 6, hex("#d9a93a"));
+  c.outline(hex("#7a5a12"));
+  save("ui/coin.png", c);
+}
+{
+  const c = new Canvas(16, 16);
+  for (let i = 0; i < 9; i++) c.rect(3 + i, 12 - i, 2, 2, hex("#c69a74"));
+  poly(c, [[8, 2], [14, 8], [12, 10], [6, 4]], hex("#b0a9c2"));
+  c.outline(OUTLINE);
+  save("ui/build.png", c);
 }

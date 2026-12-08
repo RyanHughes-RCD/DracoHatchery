@@ -3,10 +3,11 @@ import type { GameData } from "./data";
 import { createStarterDragon, type Dragon } from "./dragons";
 import { Elements } from "./elements";
 import type { Egg } from "./breeding";
+import { startBuildingLevels, type Build, type Decoration } from "./buildings";
 import type { Expedition } from "./expeditions";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface GameState {
   version: number;
@@ -26,6 +27,14 @@ export interface GameState {
   nextExpeditionId: number;
   eggs: Egg[];
   nextEggId: number;
+  /** Building levels by id (0 = empty lot). */
+  buildings: Record<string, number>;
+  builds: Build[];
+  nextBuildId: number;
+  decorations: Decoration[];
+  nextDecorationId: number;
+  /** Passive gold has been added up to this time. */
+  goldAccruedAt: number;
 }
 
 export function startPlots(data: GameData): string[] {
@@ -60,5 +69,11 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     nextExpeditionId: 1,
     eggs: [],
     nextEggId: 1,
+    buildings: startBuildingLevels(),
+    builds: [],
+    nextBuildId: 1,
+    decorations: [],
+    nextDecorationId: 1,
+    goldAccruedAt: now,
   };
 }

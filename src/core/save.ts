@@ -1,5 +1,6 @@
 // Versioned save format: migrations, validation, and text export/import.
 import { DATA } from "./data";
+import { startBuildingLevels } from "./buildings";
 import { zeroStats } from "./dragons";
 import { SAVE_VERSION, type GameState } from "./state";
 
@@ -27,6 +28,17 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
     dragons: Array.isArray(s.dragons) ? (s.dragons as Record<string, unknown>[]).map((d) => ({ ...d, restUntil: d.restUntil ?? 0 })) : s.dragons,
     eggs: s.eggs ?? [],
     nextEggId: s.nextEggId ?? 1,
+  }),
+  // v5 (M5): buildings, build timers, decorations and passive gold (counted from the last save).
+  4: (s) => ({
+    ...s,
+    version: 5,
+    buildings: s.buildings ?? startBuildingLevels(),
+    builds: s.builds ?? [],
+    nextBuildId: s.nextBuildId ?? 1,
+    decorations: s.decorations ?? [],
+    nextDecorationId: s.nextDecorationId ?? 1,
+    goldAccruedAt: s.goldAccruedAt ?? s.savedAt ?? 0,
   }),
 };
 
@@ -56,7 +68,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
-  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs"]) {
+  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs", "builds", "decorations"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

@@ -70,15 +70,16 @@ export class BaseMap {
     return !!t && t.cleared && !this.reserved.has(`${x},${y}`) && !(t.object && (t.object.kind === "tree" || t.object.blocks));
   }
 
-  reserve(x: number, y: number): void {
-    this.reserved.add(`${x},${y}`);
+  /** Tiles taken by buildings and decorations ("x,y"). Replaces the previous set. */
+  setReserved(tiles: Set<string>): void {
+    this.reserved = new Set(tiles);
   }
 
   /** The free cleared tile (no decor, not reserved, away from the forest edge) closest to (x, y). */
   nearestFree(x: number, y: number): Tile {
     let best: Tile | null = null, bestD = Infinity;
     for (const t of this.tiles) {
-      if (t.object || !this.roamable(t.x, t.y)) continue;
+      if (t.object || !this.roamable(t.x, t.y)) continue; // roamable also skips reserved tiles
       const d = (t.x - x) ** 2 + (t.y - y) ** 2;
       if (d < bestD) (best = t), (bestD = d);
     }

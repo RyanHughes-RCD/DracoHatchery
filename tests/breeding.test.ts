@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { breed, breedingOutcomes, BreedingError, hatchEgg, hatchMs, roomLeft } from "../src/core/breeding";
+import { effects } from "../src/core/buildings";
 import { DATA } from "../src/core/data";
 import { Elements } from "../src/core/elements";
 import { startExpedition } from "../src/core/expeditions";
@@ -51,7 +52,7 @@ describe("eggs and hatching", () => {
     const again = breed(newGame(DATA, 0, 2), a, b, 1000, 99, E, B);
     expect(again).toEqual(egg);
     expect(egg.generation).toBe(1);
-    expect(s.dragons.find((d) => d.id === a)!.restUntil).toBe(1000 + B.breeding.restMinutes * MIN);
+    expect(s.dragons.find((d) => d.id === a)!.restUntil).toBe(1000 + effects(s).restMinutes * MIN);
     expect(() => breed(s, a, b, 2000, 1, E, B)).toThrow(/resting/);
 
     expect(() => hatchEgg(s, egg.id, "", egg.hatchAt - 1, B)).toThrow(BreedingError);
@@ -94,8 +95,8 @@ describe("eggs and hatching", () => {
     expect(() => breed(s, d1, d6, 0, 1, E, B)).toThrow(/expedition/);
     breed(s, d1, d2, 0, 1, E, B);
     breed(s, d3, d4, 0, 2, E, B);
-    expect(s.eggs).toHaveLength(B.breeding.maxEggs);
-    expect(() => breed(s, d5, d6, 60 * MIN, 3, E, B)).toThrow(/nest holds/);
-    expect(roomLeft(s, B)).toBe(B.breeding.maxDragons - 6 - 2);
+    expect(s.eggs).toHaveLength(effects(s).maxEggs);
+    expect(() => breed(s, d5, d6, 60 * MIN, 3, E, B)).toThrow(/Hatchery holds/);
+    expect(roomLeft(s)).toBe(effects(s).maxDragons - 6 - 2);
   });
 });

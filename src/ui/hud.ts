@@ -7,9 +7,13 @@ import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
 import { openDragonSheet } from "./dragonSheet";
 import { openExpeditions } from "./expeditions";
 import { openGenePool } from "./genePool";
+import { openBuildMenu } from "./build";
+import { building } from "../core/buildings";
+import { goldCap, goldPerHour } from "../core/economy";
+import type { WorldScene } from "../world/WorldScene";
 import { isEggReady } from "../core/breeding";
 import { expeditionType, isComplete } from "../core/expeditions";
-import { FOODS } from "../core/items";
+import { FOODS, ITEMS } from "../core/items";
 
 declare const __BUILD_INFO__: string;
 
@@ -20,7 +24,11 @@ export class Hud {
   private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, "Explore", this.exploreBadge);
   private knownDone = new Set<number>();
   private poolBadge = h("span", { class: "badge-dot", hidden: true });
-  private poolBtn = h("button", { class: "fab left", onclick: () => openGenePool(this.store) }, "Gene Pool", this.poolBadge);
+  private poolBtn = h("button", { class: "fab pool", onclick: () => openGenePool(this.store) }, "Gene Pool", this.poolBadge);
+  private buildBadge = h("span", { class: "badge-dot", hidden: true });
+  private buildBtn = h("button", { class: "fab build", onclick: () => openBuildMenu(this.store, this.world()) }, "Build", this.buildBadge);
+  private bottomBar = h("nav", { class: "bottom-bar" }, this.poolBtn, this.buildBtn, this.exploreBtn);
+  private goldBtn!: HTMLButtonElement;
   private knownReadyEggs = new Set<number>();
   private selectedId: number | null = null;
 
@@ -28,12 +36,17 @@ export class Hud {
     private store: Store,
     private deselect: () => void,
     private focusDragon: (id: number) => void,
+    private world: () => WorldScene,
   ) {
     const ui = document.getElementById("ui")!;
-    const goldBtn = h("button", { class: "pill", "aria-label": "Gold" }, h("span", { class: "coin" }), this.goldEl);
+    const goldBtn = h("button", { class: "pill gold-pill", "aria-label": "Gold" }, h("span", { class: "coin" }), this.goldEl);
+    this.goldBtn = goldBtn;
     const longPressed = onLongPress(goldBtn, 900, () => this.openDebug());
     goldBtn.addEventListener("click", () => {
-      if (!longPressed()) toast(`${this.store.state.gold} gold`);
+      if (longPressed()) return;
+      const s = this.store.state;
+      const gold = Math.floor(this.store.goldNow()), cap = goldCap(s);
+      toast(gold >= cap ? `${gold} gold: your Storehouse is full! Spend some or upgrade it.` : `${gold} of ${cap} gold · +${goldPerHour(s, this.store.data.balance)} an hour`, "info", 3200);
     });
 
     const bar = h(
@@ -48,9 +61,15 @@ export class Hud {
         h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
       ),
     );
-    ui.append(bar, this.poolBtn, this.exploreBtn);
+    ui.append(bar, this.bottomBar);
     store.subscribe(() => this.render());
-    store.onTick(() => this.renderExpeditions());
+    store.onTick(() => (this.renderExpeditions(), this.renderGold()));
+    store.onEvent((e) => {
+      if (e.type !== "built") return;
+      const b = e.build;
+      if (b.kind === "building") toast(b.toLevel === 1 ? `${building(b.building).name} is built!` : `${building(b.building).name} reached level ${b.toLevel}!`, "info", 3500);
+      else toast("A forest plot is cleared! You got some wood.", "info", 3500);
+    });
     // Expeditions that finished while the app was closed don't get a "they're back" toast twice.
     const now = store.now();
     for (const e of store.state.expeditions) if (isComplete(e, now)) this.knownDone.add(e.id);
@@ -70,8 +89,18 @@ export class Hud {
     this.exploreBadge.hidden = exps.length === 0;
     this.exploreBadge.textContent = done.length ? "!" : String(exps.length);
     this.exploreBadge.classList.toggle("ready", done.length > 0);
-    this.exploreBtn.hidden = this.card !== null;
+    this.bottomBar.hidden = this.card !== null;
     this.renderEggs();
+    const builds = this.store.state.builds;
+    this.buildBadge.hidden = builds.length === 0;
+    this.buildBadge.textContent = "…";
+  }
+
+  private renderGold(): void {
+    const gold = Math.floor(this.store.goldNow());
+    const full = gold >= goldCap(this.store.state);
+    if (this.goldEl.textContent !== String(gold)) this.goldEl.textContent = String(gold);
+    this.goldBtn.classList.toggle("full", full);
   }
 
   private renderEggs(): void {
@@ -86,16 +115,13 @@ export class Hud {
     this.poolBadge.hidden = eggs.length === 0;
     this.poolBadge.textContent = ready.length ? "!" : String(eggs.length);
     this.poolBadge.classList.toggle("ready", ready.length > 0);
-    this.poolBtn.hidden = this.card !== null;
+
   }
 
-  /** Open the Gene Pool (from the nest in the world). */
-  openGenePool(): void {
-    openGenePool(this.store);
-  }
+
 
   private render(): void {
-    this.goldEl.textContent = String(Math.floor(this.store.state.gold));
+    this.renderGold();
     if (this.selectedId !== null) this.showDragon(this.selectedId);
     this.renderExpeditions();
   }
@@ -276,6 +302,19 @@ export class Hud {
               },
             },
             "+20 each food",
+          ),
+          h(
+            "button",
+            {
+              class: "btn secondary",
+              onclick: () => {
+                this.store.update((s) => {
+                  for (const it of ITEMS) if (it.category !== "food") s.inventory[it.id] = (s.inventory[it.id] ?? 0) + 20;
+                });
+                toast("Added 20 of every material");
+              },
+            },
+            "+20 each material",
           ),
         ),
       ),

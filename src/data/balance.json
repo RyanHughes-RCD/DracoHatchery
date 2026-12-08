@@ -60,7 +60,7 @@
     "step": 10
   },
   "expeditions": {
-    "_readme": "Each encounter happens encounterMinutes after the previous one. Party power = best dragon's stat + partyHelpShare x the others' stats. Chance of a good-or-better result = power / (power + difficulty). Difficulty starts at baseDifficulty, rises by difficultyGrowthPerEncounter (fraction) each encounter, and varies by +/- difficultyVariance. lootRolls is how many loot rolls each outcome gets. Rarer items' weights are multiplied by (1 + power / rarityPowerScale x rarityBoost).",
+    "_readme": "Each encounter happens encounterMinutes after the previous one. Party power = best dragon's stat + partyHelpShare x the others' stats. Chance of a good-or-better result = power / (power + difficulty). Difficulty starts at baseDifficulty, rises by difficultyGrowthPerEncounter (fraction) each encounter, and varies by +/- difficultyVariance. lootRolls is how many loot rolls each outcome gets. Rarer items' weights are multiplied by (1 + power / rarityPowerScale x rarityBoost). How many expeditions, party size and which lengths are open come from the Expedition Gate in buildings.json.",
     "encounterMinutes": 5,
     "lengths": [
       {
@@ -84,8 +84,6 @@
         "encounters": 24
       }
     ],
-    "maxParty": 3,
-    "maxActive": 2,
     "partyHelpShare": 0.5,
     "baseDifficulty": 8,
     "difficultyGrowthPerEncounter": 0.04,
@@ -105,7 +103,7 @@
     }
   },
   "breeding": {
-    "_readme": "Odds of the baby's element: with a recipe for the pair, parentA / parentB / combined; without one, parentA / parentB. Two dragons of the same element always make that element. The egg hatches after hatchMinutesBase + hatchMinutesPerTier x the highest tier the baby could be. Parents rest for restMinutes before they can breed again. Each baby stat = inheritShare x the parents' average + (1 - inheritShare) x a fresh roll for its element. maxEggs and maxDragons (eggs count) will grow with buildings in M5.",
+    "_readme": "Odds of the baby's element: with a recipe for the pair, parentA / parentB / combined; without one, parentA / parentB. Two dragons of the same element always make that element. The egg hatches after (hatchMinutesBase + hatchMinutesPerTier x the highest tier the baby could be), scaled by the Hatchery's hatchSpeed. Laying an egg costs goldCostBase + goldCostPerTier x that same tier. Each baby stat = inheritShare x the parents' average + (1 - inheritShare) x a fresh roll for its element. Egg and dragon limits and the parents' rest time come from buildings.json.",
     "recipe": {
       "parentA": 0.4,
       "parentB": 0.4,
@@ -117,10 +115,9 @@
     },
     "hatchMinutesBase": 10,
     "hatchMinutesPerTier": 10,
-    "restMinutes": 30,
     "inheritShare": 0.5,
-    "maxEggs": 2,
-    "maxDragons": 16
+    "goldCostBase": 10,
+    "goldCostPerTier": 15
   },
   "map": {
     "sizeTiles": 36,
@@ -147,5 +144,9 @@
   },
   "save": {
     "autosaveDebounceMs": 400
+  },
+  "gold": {
+    "_readme": "Passive gold per hour = the Dragon Nest's goldPerHour + perDragonPerHour x dragons you own + every placed decoration's goldPerHour. It stops at the Storehouse's goldCap. Time the app was closed counts up to the Storehouse's offlineHours.",
+    "perDragonPerHour": 4
   }
 }

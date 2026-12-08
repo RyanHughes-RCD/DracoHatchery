@@ -1,8 +1,9 @@
-// The isometric forest base: ground, trees, decorations and wandering dragons.
+// The isometric forest base: ground, trees, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { isEggReady } from "../core/breeding";
+import { BUILDINGS, buildFor, clearablePlots, DECORATIONS, levelOf, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
-import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld } from "../core/map";
+import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
 import { DragonActor, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
@@ -12,8 +13,15 @@ const DECOR = ["bush", "flowers", "rock", "mushroom"];
 
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
-  /** The nest was tapped. */
-  onNest: () => void;
+  onBuilding: (id: string) => void;
+  onDecoration: (id: number) => void;
+  onPlot: (plot: string) => void;
+}
+
+/** Something tappable in the world, drawn at `depth`. */
+interface Hit {
+  depth: number;
+  act: () => void;
 }
 
 export class WorldScene extends Phaser.Scene {
@@ -24,10 +32,15 @@ export class WorldScene extends Phaser.Scene {
   private dpr = 1;
   private worldObjects: Phaser.GameObjects.GameObject[] = [];
   private builtKey = "";
-  private nest!: Phaser.GameObjects.Image;
-  private nestTile = { x: 0, y: 0 };
+  private buildingSprites = new Map<string, Phaser.GameObjects.Image>();
+  private decorSprites = new Map<number, Phaser.GameObjects.Image>();
+  private signs = new Map<string, Phaser.GameObjects.Image>();
   private eggs: Phaser.GameObjects.Image[] = [];
   private eggsKey = "";
+  private objectsKey = "";
+  private opaque = new Map<string, { top: number; left: number; right: number }>();
+  /** While placing a decoration, taps go here instead (tile coordinates). */
+  placing: ((x: number, y: number) => void) | null = null;
 
   constructor(private store: Store, private events_: WorldEvents) {
     super("world");
@@ -38,11 +51,11 @@ export class WorldScene extends Phaser.Scene {
     for (const g of GROUND) this.load.image(`tile:${g}`, `art/tiles/${g}.png`);
     for (const t of TREE_VARIANTS) this.load.image(`tree:${t}`, `art/trees/${t}.png`);
     for (const d of DECOR) this.load.image(`decor:${d}`, `art/decor/${d}.png`);
-    this.load.image("fx:shadow", "art/fx/shadow.png");
-    this.load.image("fx:select", "art/fx/select.png");
-    this.load.image("fx:heart", "art/fx/heart.png");
-    this.load.image("fx:nest", "art/fx/nest.png");
-    this.load.image("fx:egg", "art/fx/egg.png");
+    for (const fx of ["shadow", "select", "heart", "egg", "plot_sign"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
+    for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, `art/buildings/${b.id}_${l}.png`);
+    this.load.image("building:lot", "art/buildings/lot.png");
+    this.load.image("building:construction", "art/buildings/construction.png");
+    for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, `art/decorations/${d.id}.png`);
     for (const [id, s] of Object.entries(this.store.data.sprites)) this.load.image(dragonTextureKey(id), s.file);
   }
 
@@ -77,10 +90,11 @@ export class WorldScene extends Phaser.Scene {
     });
     this.store.onEvent((e) => {
       if (e.type === "fed" || e.type === "hatched") this.hearts(e.dragonId);
+      if (e.type === "built" && e.build.kind === "building") this.sparkle(e.build.building);
     });
   }
 
-  /** Rebuild ground and objects (after a reset or import changes the map). */
+  /** Rebuild ground and trees (after clearing a plot, a reset or an import changes the map). */
   private buildWorld(): void {
     for (const o of this.worldObjects) o.destroy();
     this.worldObjects = [];
@@ -100,8 +114,14 @@ export class WorldScene extends Phaser.Scene {
     rt.endDraw();
     this.worldObjects.push(rt);
 
+    // Building lots are kept clear of the little flowers and mushrooms.
+    const lots = new Set<string>();
+    for (const b of BUILDINGS) {
+      const t = lotTile(b, this.store.data);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) lots.add(`${t.x + dx},${t.y + dy}`);
+    }
     for (const t of this.map.tiles) {
-      if (!t.object) continue;
+      if (!t.object || lots.has(`${t.x},${t.y}`)) continue;
       const p = tileToWorld(t.x + 0.5, t.y + 0.5);
       const key = t.object.kind === "tree" ? `tree:${t.object.variant}` : `decor:${t.object.variant}`;
       // Small stable jitter so the forest doesn't look like a grid.
@@ -111,18 +131,13 @@ export class WorldScene extends Phaser.Scene {
       this.worldObjects.push(img);
     }
 
-    // The nest, a few steps from the middle of the clearing. Dragons walk around it.
-    const c = this.map.centre();
-    const spot = this.map.nearestFree(Math.floor(c.x) - 3, Math.floor(c.y));
-    this.nestTile = { x: spot.x, y: spot.y };
-    // Keep dragons off the nest and the tiles just in front of it, so it stays visible and tappable.
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) this.map.reserve(spot.x + dx, spot.y + dy);
-    const np = tileToWorld(spot.x + 0.5, spot.y + 0.5);
-    this.nest = this.add.image(np.x, np.y + 8, "fx:nest").setOrigin(0.5, 1);
-    this.nest.setDepth(this.nest.y - 6);
-    this.worldObjects.push(this.nest);
+    for (const m of [this.buildingSprites, this.decorSprites, this.signs]) {
+      for (const img of m.values()) img.destroy();
+      m.clear();
+    }
+    this.objectsKey = "";
     this.eggsKey = "";
-    this.syncEggs();
+    this.syncObjects();
 
     const pad = 96;
     this.cameras.main.setBounds(left - pad, -pad, n * TILE_W + pad * 2, n * TILE_H + pad * 2);
@@ -132,18 +147,79 @@ export class WorldScene extends Phaser.Scene {
     return `${this.store.state.mapSeed}|${this.store.state.clearedPlots.join(";")}`;
   }
 
-  /** Eggs sit in the nest; ready ones wobble. */
-  private syncEggs(): void {
+  /** Buildings, decorations and signposts follow the state. */
+  private syncObjects(): void {
+    const s = this.store.state;
+    const key = JSON.stringify([s.buildings, s.builds, s.decorations, s.clearedPlots]);
+    if (key === this.objectsKey) return;
+    this.objectsKey = key;
+    this.map.setReserved(occupiedTiles(s, this.store.data));
+
+    for (const b of BUILDINGS) {
+      const level = levelOf(s, b.id);
+      const tex = buildFor(s, b.id) ? "building:construction" : level === 0 ? "building:lot" : `building:${b.id}_${level}`;
+      const t = lotTile(b, this.store.data);
+      const bottom = tileToWorld(t.x + 2, t.y + 2);
+      let img = this.buildingSprites.get(b.id);
+      if (!img) {
+        img = this.add.image(bottom.x, bottom.y + 1, tex).setOrigin(0.5, 1);
+        // Sort by the footprint's middle, so dragons beside it are drawn in front.
+        img.setDepth(tileToWorld(t.x + 1, t.y + 1).y + 8);
+        this.buildingSprites.set(b.id, img);
+      } else if (img.texture.key !== tex) img.setTexture(tex);
+    }
+
+    const placed = new Set<number>();
+    for (const d of s.decorations) {
+      if (!d.tile) continue;
+      placed.add(d.id);
+      const bottom = tileToWorld(d.tile[0] + 1, d.tile[1] + 1);
+      let img = this.decorSprites.get(d.id);
+      if (!img) {
+        img = this.add.image(0, 0, `deco:${d.type}`).setOrigin(0.5, 1);
+        this.decorSprites.set(d.id, img);
+      }
+      img.setPosition(bottom.x, bottom.y);
+      img.setDepth(tileToWorld(d.tile[0] + 0.5, d.tile[1] + 0.5).y + 2);
+    }
+    for (const [id, img] of this.decorSprites) if (!placed.has(id)) (img.destroy(), this.decorSprites.delete(id));
+
+    const plots = new Set(clearablePlots(s, this.store.data));
+    for (const [k, img] of this.signs) if (!plots.has(k)) (img.destroy(), this.signs.delete(k));
+    for (const k of plots) {
+      if (this.signs.has(k)) continue;
+      const t = this.signTile(k);
+      const p = tileToWorld(t.x + 0.5, t.y + 0.5);
+      const img = this.add.image(p.x, p.y + 4, "fx:plot_sign").setOrigin(0.5, 1).setDepth(p.y + 20);
+      this.signs.set(k, img);
+    }
+    this.syncEggs(true);
+  }
+
+  /** Where a plot's signpost stands: on its edge facing the clearing. */
+  private signTile(plot: string): { x: number; y: number } {
+    const [px, py] = plot.split(",").map(Number);
+    const size = this.map.plotSize;
+    const cleared = new Set(this.store.state.clearedPlots);
+    const [dx, dy] = [[-1, 0], [0, -1], [1, 0], [0, 1]].find(([a, b]) => cleared.has(`${px + a},${py + b}`)) ?? [0, 0];
+    const edge = (d: number) => (d < 0 ? 0 : d > 0 ? size - 1 : Math.floor(size / 2));
+    return { x: px * size + edge(dx), y: py * size + edge(dy) };
+  }
+
+  /** Eggs sit at the front of the Hatchery; ready ones wobble. */
+  private syncEggs(force = false): void {
     const now = this.store.now();
+    const hatchery = this.buildingSprites.get("hatchery");
+    if (!hatchery) return;
     const key = this.store.state.eggs.map((e) => `${e.id}:${isEggReady(e, now)}`).join(",");
-    if (key === this.eggsKey) return;
+    if (key === this.eggsKey && !force) return;
     this.eggsKey = key;
     for (const e of this.eggs) (this.tweens.killTweensOf(e), e.destroy());
     this.eggs = [];
     const list = this.store.state.eggs;
     list.forEach((egg, i) => {
-      const x = Math.round(this.nest.x + (i - (list.length - 1) / 2) * 13);
-      const img = this.add.image(x, this.nest.y - 7, "fx:egg").setOrigin(0.5, 1).setDepth(this.nest.y - 5);
+      const x = Math.round(hatchery.x + 30 + (i - (list.length - 1) / 2) * 14);
+      const img = this.add.image(x, hatchery.y - 10, "fx:egg").setOrigin(0.5, 1).setDepth(hatchery.depth + 1);
       if (isEggReady(egg, now))
         this.tweens.add({ targets: img, angle: { from: -8, to: 8 }, duration: 160, yoyo: true, repeat: -1, repeatDelay: 700, delay: i * 250, ease: "Sine.easeInOut" });
       this.eggs.push(img);
@@ -156,6 +232,7 @@ export class WorldScene extends Phaser.Scene {
       for (const a of this.actors.values()) a.destroy();
       this.actors.clear();
     }
+    this.syncObjects();
     this.syncDragons();
     this.syncEggs();
   }
@@ -173,90 +250,144 @@ export class WorldScene extends Phaser.Scene {
     const ids = new Set(dragons.map((d) => d.id));
     for (const [id, a] of this.actors) if (!ids.has(id)) (a.destroy(), this.actors.delete(id));
     const spots = this.map.roamableTiles();
+    const hatch = lotTile(BUILDINGS.find((b) => b.id === "hatchery")!, this.store.data);
     for (const d of dragons) {
       const existing = this.actors.get(d.id);
       if (existing) {
         existing.dragon = d;
         continue;
       }
-      // A dragon that just hatched starts beside the nest.
+      // A dragon that just hatched starts in front of the Hatchery.
       const newborn = d.parentIds.length > 0 && this.store.now() - d.bornAt < 5000;
-      const spot = newborn ? this.map.nearestFree(this.nestTile.x + 2, this.nestTile.y + 1) : Phaser.Utils.Array.GetRandom(spots);
+      const spot = newborn ? this.map.nearestFree(hatch.x + 3, hatch.y + 2) : Phaser.Utils.Array.GetRandom(spots);
       const sprite = this.store.data.sprites[d.element];
       this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot));
     }
     if (this.selectedId !== null && !this.actors.has(this.selectedId)) this.select(null);
   }
 
-  /** Little hearts float up from a dragon that just ate. */
+  /** Little hearts float up from a dragon that just ate or hatched. */
   private hearts(id: number): void {
     const a = this.actors.get(id);
     if (!a) return;
-    for (let i = 0; i < 3; i++) {
-      const heart = this.add.image(Math.round(a.position.x + (i - 1) * 9), a.headY + 4, "fx:heart").setDepth(1e6).setAlpha(0);
-      this.tweens.add({
-        targets: heart,
-        y: heart.y - 22,
-        alpha: { from: 1, to: 0 },
-        delay: i * 110,
-        duration: 900,
-        ease: "Quad.easeOut",
-        onComplete: () => heart.destroy(),
-      });
+    this.floatUp(a.position.x, a.headY + 4, "fx:heart", 3);
+  }
+
+  /** Hearts over a building that just finished. */
+  private sparkle(buildingId: string): void {
+    const img = this.buildingSprites.get(buildingId);
+    if (!img) return;
+    const top = img.y - this.opaqueBounds(img.texture.key).heightFromBottom(img);
+    this.floatUp(img.x, top + 10, "fx:heart", 5);
+  }
+
+  private floatUp(x: number, y: number, key: string, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const img = this.add.image(Math.round(x + (i - (count - 1) / 2) * 9), y, key).setDepth(1e6).setAlpha(0);
+      this.tweens.add({ targets: img, y: img.y - 22, alpha: { from: 1, to: 0 }, delay: i * 110, duration: 900, ease: "Quad.easeOut", onComplete: () => img.destroy() });
     }
   }
 
   /** Pan so the dragon sits in the top part of the screen, above an open sheet. */
   focusDragon(id: number): void {
     const a = this.actors.get(id);
-    if (!a) return;
-    const cam = this.cameras.main;
-    // Put the dragon's feet about 21% of the way down, between the top bar and an open sheet.
-    const target = { x: a.position.x, y: a.position.y + (cam.height / cam.zoom) * 0.29 };
-    this.tweens.add({
-      targets: cam,
-      scrollX: target.x - cam.width / 2,
-      scrollY: target.y - cam.height / 2,
-      duration: 260,
-      ease: "Quad.easeOut",
-    });
+    if (a) this.focusWorld(a.position.x, a.position.y);
   }
 
-  /** Screen position (CSS px) of a dragon's middle, for tests and tutorials. */
+  /** Pan to a building; returns a function that pans back to where the camera was. */
+  focusBuilding(id: string): () => void {
+    const img = this.buildingSprites.get(id);
+    const cam = this.cameras.main;
+    const before = { scrollX: cam.scrollX, scrollY: cam.scrollY };
+    if (!img) return () => {};
+    this.focusWorld(img.x, img.y - 20);
+    return () => this.tweens.add({ targets: cam, ...before, duration: 260, ease: "Quad.easeOut" });
+  }
+
+  private focusWorld(x: number, y: number): void {
+    const cam = this.cameras.main;
+    // Put the point about 21% of the way down, between the top bar and an open sheet.
+    const target = { x, y: y + (cam.height / cam.zoom) * 0.29 };
+    this.tweens.add({ targets: cam, scrollX: target.x - cam.width / 2, scrollY: target.y - cam.height / 2, duration: 260, ease: "Quad.easeOut" });
+  }
+
+  /** CSS-pixel screen position of a world point. */
+  private toScreen(wx: number, wy: number): { x: number; y: number } {
+    const cam = this.cameras.main;
+    return { x: ((wx - cam.worldView.x) * cam.zoom) / this.dpr, y: ((wy - cam.worldView.y) * cam.zoom) / this.dpr };
+  }
+
+  /** Screen positions for tests and tutorials. */
   dragonScreenPoint(id: number): { x: number; y: number } | null {
     const a = this.actors.get(id);
     if (!a) return null;
-    const cam = this.cameras.main;
     const b = a.sprite.getBounds();
-    const x = (b.centerX - cam.worldView.x) * cam.zoom, y = (b.centerY - cam.worldView.y) * cam.zoom;
-    return { x: x / this.dpr, y: y / this.dpr };
+    return this.toScreen(b.centerX, b.centerY);
+  }
+
+  buildingScreenPoint(id: string): { x: number; y: number } | null {
+    const img = this.buildingSprites.get(id);
+    return img ? this.toScreen(img.x - 10, img.y - 70) : null;
+  }
+
+  signScreenPoint(plot?: string): { x: number; y: number; plot: string } | null {
+    const entry = plot ? [plot, this.signs.get(plot)] : [...this.signs.entries()][0];
+    const img = entry?.[1] as Phaser.GameObjects.Image | undefined;
+    return img ? { ...this.toScreen(img.x, img.y - 14), plot: entry![0] as string } : null;
+  }
+
+  /** Screen position of the middle of a tile. */
+  tileScreenPoint(x: number, y: number): { x: number; y: number } {
+    const p = tileToWorld(x + 0.5, y + 0.5);
+    return this.toScreen(p.x, p.y);
+  }
+
+  get baseMap(): BaseMap {
+    return this.map;
+  }
+
+  /** The opaque part of a texture, measured once, so taps on empty corners fall through. */
+  private opaqueBounds(key: string) {
+    let o = this.opaque.get(key);
+    if (!o) {
+      const src = this.textures.get(key).getSourceImage() as HTMLImageElement;
+      const w = src.width, h = src.height;
+      let top = h, left = w, right = 0;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (this.textures.getPixelAlpha(x, y, key) > 0) {
+            top = Math.min(top, y);
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+          }
+      o = { top, left, right };
+      this.opaque.set(key, o);
+    }
+    const ob = o;
+    return {
+      ...ob,
+      heightFromBottom: (img: Phaser.GameObjects.Image) => img.height - ob.top,
+      contains: (img: Phaser.GameObjects.Image, wx: number, wy: number, m = 0) => {
+        const x0 = img.x - img.width * img.originX, y0 = img.y - img.height * img.originY;
+        return wx >= x0 + ob.left - m && wx <= x0 + ob.right + 1 + m && wy >= y0 + ob.top - m && wy <= img.y + m;
+      },
+    };
   }
 
   private tap(wx: number, wy: number): void {
-    let best: { id: number; d: number } | null = null;
-    for (const a of this.actors.values()) {
-      const d = a.hitDistance(wx, wy);
-      if (d !== null && (!best || d < best.d)) best = { id: a.dragon.id, d };
-    }
-    if (this.nestHit(wx, wy, 0) || (!best && this.nestHit(wx, wy, 6))) {
-      this.select(null);
-      this.events_.onNest();
+    if (this.placing) {
+      const t = worldToTile(wx, wy);
+      this.placing(Math.floor(t.x), Math.floor(t.y));
       return;
     }
-    this.select(best?.id ?? null);
-  }
-
-  private nestHit(wx: number, wy: number, margin: number): boolean {
-    const b = this.nest.getBounds();
-    // The eggs poke up above the nest, so the hit area reaches a little higher.
-    return wx >= b.left - margin && wx <= b.right + margin && wy >= b.top - 16 - margin && wy <= b.bottom + margin;
-  }
-
-  /** Screen position (CSS px) of the nest, for tests and tutorials. */
-  nestScreenPoint(): { x: number; y: number } {
-    const cam = this.cameras.main;
-    const b = this.nest.getBounds();
-    return { x: ((b.centerX - cam.worldView.x) * cam.zoom) / this.dpr, y: ((b.centerY - cam.worldView.y) * cam.zoom) / this.dpr };
+    // Everything under the finger; the one drawn in front wins.
+    const hits: Hit[] = [];
+    for (const a of this.actors.values()) if (a.hitDistance(wx, wy) !== null) hits.push({ depth: a.sprite.depth, act: () => this.select(a.dragon.id) });
+    for (const [id, img] of this.buildingSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onBuilding(id)) });
+    for (const [id, img] of this.decorSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy, 2)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onDecoration(id)) });
+    for (const [plot, img] of this.signs) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy, 8)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onPlot(plot)) });
+    if (!hits.length) return this.select(null);
+    hits.sort((a, b) => b.depth - a.depth)[0].act();
   }
 
   select(id: number | null): void {

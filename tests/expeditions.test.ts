@@ -71,6 +71,7 @@ describe("expeditions", () => {
     const s = fresh();
     for (const t of EXPEDITION_TYPES) {
       s.expeditions = [];
+      s.buildings.expedition_gate = 3;
       const e = startExpedition(s, t.id, "epic", [1, 2, 3], 0, 5, B);
       for (const enc of resolveEncounters(e, B)) {
         const words = `${enc.text} ${enc.outcomeText}`.toLowerCase();

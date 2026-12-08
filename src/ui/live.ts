@@ -19,7 +19,7 @@ export type Draw = (content: HTMLElement, close: () => void, redraw: () => void)
  * A sheet that rebuilds only when `signature()` changes (or on redraw()), and otherwise just
  * refreshes countdowns and progress bars in place, so buttons never vanish under a finger.
  */
-export function liveSheet(store: Store, title: string, signature: () => string, render: Draw): () => void {
+export function liveSheet(store: Store, title: string, signature: () => string, render: Draw, onClose?: () => void): () => void {
   const content = h("div", { class: "stack" });
   let stop = () => {};
   let last = "";
@@ -34,7 +34,7 @@ export function liveSheet(store: Store, title: string, signature: () => string, 
   };
   const unTick = store.onTick(() => (signature() !== last ? draw() : refreshTimers(content, store.now())));
   const unSub = store.subscribe(draw);
-  stop = () => (unTick(), unSub());
+  stop = () => (unTick(), unSub(), onClose?.());
   draw();
   return close;
 }
