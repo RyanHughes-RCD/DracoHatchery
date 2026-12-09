@@ -86,6 +86,20 @@
           "effects": {
             "restMinutes": 10
           }
+        },
+        {
+          "cost": {
+            "gold": 4000,
+            "items": {
+              "prismwood_plank": 3,
+              "cut_diamond": 2,
+              "starmetal_ingot": 2
+            }
+          },
+          "minutes": 360,
+          "effects": {
+            "restMinutes": 5
+          }
         }
       ]
     },
@@ -133,6 +147,21 @@
           "effects": {
             "maxEggs": 4,
             "hatchSpeed": 70
+          }
+        },
+        {
+          "cost": {
+            "gold": 3500,
+            "items": {
+              "prismwood_plank": 4,
+              "cut_diamond": 2,
+              "scale_leather": 2
+            }
+          },
+          "minutes": 360,
+          "effects": {
+            "maxEggs": 5,
+            "hatchSpeed": 55
           }
         }
       ]
@@ -350,6 +379,17 @@
             }
           },
           "minutes": 120,
+          "effects": {}
+        },
+        {
+          "cost": {
+            "gold": 3000,
+            "items": {
+              "prismwood_plank": 6,
+              "starmetal_ingot": 3
+            }
+          },
+          "minutes": 360,
           "effects": {}
         }
       ]

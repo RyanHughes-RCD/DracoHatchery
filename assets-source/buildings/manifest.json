@@ -6,8 +6,8 @@
     "hatchery": { "file": "hatchery.png", "cellSize": 128, "columns": 2, "rows": 2 }
   },
   "levels": {
-    "woodcutting": { "1": ["woodcutting", 0], "2": ["woodcutting", 1], "3": ["woodcutting", 2] },
-    "gene_pool": { "1": ["gene_pool", 0], "2": ["gene_pool", 1], "3": ["gene_pool", 2] },
-    "hatchery": { "1": ["hatchery", 0], "2": ["hatchery", 1], "3": ["hatchery", 2] }
+    "woodcutting": { "1": ["woodcutting", 0], "2": ["woodcutting", 1], "3": ["woodcutting", 2], "4": ["woodcutting", 3] },
+    "gene_pool": { "1": ["gene_pool", 0], "2": ["gene_pool", 1], "3": ["gene_pool", 2], "4": ["gene_pool", 3] },
+    "hatchery": { "1": ["hatchery", 0], "2": ["hatchery", 1], "3": ["hatchery", 2], "4": ["hatchery", 3] }
   }
 }

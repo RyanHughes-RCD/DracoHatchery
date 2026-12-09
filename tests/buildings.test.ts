@@ -73,7 +73,7 @@ describe("building data", () => {
         if (b.id === "woodcutting" && l === 1) continue; // logs: you can't make planks before it exists
         for (const id of ids) expect(raw, `${b.id} ${l} uses raw ${id}`).not.toContain(item(id).category);
         const top = Math.max(...ids.map((id) => rank[item(id).rarity]));
-        expect(top, `${b.id} level ${l}`).toBe(Math.min(l - 1, 2));
+        expect(top, `${b.id} level ${l}`).toBe(Math.min(l - 1, 3));
       }
   });
 
@@ -106,7 +106,7 @@ describe("upgrades", () => {
     expect(() => startUpgrade(s, "storehouse", 0)).toThrow(/100 gold, 4 Green Wood Plank/);
     expect(s.builds).toEqual([]);
     const r = rich();
-    r.buildings.gene_pool = 3;
+    r.buildings.gene_pool = 4;
     expect(() => startUpgrade(r, "gene_pool", 0)).toThrow(BuildError);
     // Stations out in the forest need their plot cleared first.
     expect(() => startUpgrade(r, "smelter", 0)).toThrow(/Clear the forest/);
