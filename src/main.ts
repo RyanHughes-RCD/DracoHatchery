@@ -34,7 +34,7 @@ const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(wind
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
-  backgroundColor: "#8ec397",
+  backgroundColor: "#142219",
   pixelArt: true,
   roundPixels: true,
   banner: false,

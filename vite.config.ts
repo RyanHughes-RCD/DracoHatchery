@@ -30,8 +30,8 @@ export default defineConfig(({ command, isPreview }) => ({
         description: "Breed, raise and adventure with dragons in a cosy forest hatchery.",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#8ec397",
-        theme_color: "#8ec397",
+        background_color: "#142219",
+        theme_color: "#142219",
         start_url: ".",
         scope: ".",
         icons: [
