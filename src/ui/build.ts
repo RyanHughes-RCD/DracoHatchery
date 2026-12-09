@@ -2,6 +2,7 @@
 import {
   BUILDINGS,
   BuildError,
+  buildingArt,
   builderFree,
   buildFor,
   building,
@@ -55,8 +56,8 @@ function live(store: Store): GameState {
   return { ...store.state, gold: store.goldNow() };
 }
 
-function buildingArt(id: string, level: number): string {
-  return `${BASE}art/buildings/${level === 0 ? "lot" : `${id}_${level}`}.png`;
+function buildingImg(id: string, level: number): string {
+  return BASE + buildingArt(id, level);
 }
 
 function jobName(b: Build): string {
@@ -181,7 +182,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
       return h(
         "button",
         { class: `type-row ${next && !job && canAfford(s, next.cost ?? {}) ? "ready" : ""}`, onclick: () => (close(), openBuilding(store, world, def.id)) },
-        h("img", { class: "pixel building-thumb", src: buildingArt(def.id, level), alt: "", width: 64, height: 64 }),
+        h("img", { class: "pixel building-thumb", src: buildingImg(def.id, level), alt: "", width: 64, height: 64 }),
         h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, def.name, h("span", { class: "level-tag" }, level === 0 ? "Empty lot" : `Lv ${level}`)), h("div", { class: "trip-status" }, status)),
       );
     });
@@ -317,7 +318,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
       h(
         "div",
         { class: "dragon-head" },
-        h("img", { class: "pixel building-portrait", src: buildingArt(id, level), alt: "", width: 96, height: 96 }),
+        h("img", { class: "pixel building-portrait", src: buildingImg(id, level), alt: "", width: 96, height: 96 }),
         h("div", { class: "info" }, h("div", { class: "sub" }, h("span", { class: "chip" }, level === 0 ? "Not built" : `Level ${level} of ${maxLevel(def)}`)), h("p", { class: "hint" }, def.description)),
       ),
       ...(action ? [h("button", { class: "btn secondary", onclick: () => (close(), action[1]()) }, action[0])] : []),

@@ -1,14 +1,13 @@
 // The isometric forest base: ground, trees, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { isEggReady } from "../core/breeding";
-import { BUILDINGS, buildFor, clearablePlots, DECORATIONS, decorationArt, levelOf, lotCleared, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
+import { BUILDINGS, buildingArt, buildFor, clearablePlots, DECORATIONS, decorationArt, levelOf, lotCleared, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
-import { BaseMap, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
+import { BaseMap, GROUND_TILES, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
 import { DragonActor, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
 
-const GROUND = ["clearing_a", "clearing_b", "forest_a", "forest_b"];
 const DECOR = ["bush", "flowers", "rock", "mushroom"];
 
 export interface WorldEvents {
@@ -48,11 +47,11 @@ export class WorldScene extends Phaser.Scene {
 
   preload(): void {
     this.load.setPath(import.meta.env.BASE_URL);
-    for (const g of GROUND) this.load.image(`tile:${g}`, `art/tiles/${g}.png`);
+    for (const g of GROUND_TILES) this.load.image(`tile:${g}`, `generated/tiles/${g}.png`);
     for (const t of TREE_VARIANTS) this.load.image(`tree:${t}`, `generated/trees/${t}.png`);
     for (const d of DECOR) this.load.image(`decor:${d}`, `art/decor/${d}.png`);
     for (const fx of ["shadow", "select", "heart", "egg", "plot_sign"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
-    for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, `art/buildings/${b.id}_${l}.png`);
+    for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
     this.load.image("building:lot", "art/buildings/lot.png");
     this.load.image("building:construction", "art/buildings/construction.png");
     for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, decorationArt(d.id));

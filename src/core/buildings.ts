@@ -2,6 +2,7 @@
 // Everything here is plain data in the save plus timers on the game clock.
 import buildingsJson from "../data/buildings.json";
 import treesJson from "../data/generated/trees.json";
+import buildingArtJson from "../data/generated/building-art.json";
 import { DATA, type GameData } from "./data";
 import { item } from "./items";
 import type { BaseMap } from "./map";
@@ -86,6 +87,13 @@ export function building(id: string): BuildingDef {
 }
 
 const SHEET_DECORATIONS = new Set(treesJson.decorations);
+const SHEET_BUILDINGS = new Set<string>(buildingArtJson);
+
+/** Image for a building at a level (0 = empty lot): art from the building sheets, else the placeholder. */
+export function buildingArt(id: string, level: number): string {
+  if (level === 0) return "art/buildings/lot.png";
+  return SHEET_BUILDINGS.has(`${id}_${level}`) ? `generated/buildings/${id}_${level}.png` : `art/buildings/${id}_${level}.png`;
+}
 
 /** Image for a decoration: tree decorations are cut from the tree sheets, the rest are drawn art. */
 export function decorationArt(id: string): string {

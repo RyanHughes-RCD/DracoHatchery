@@ -1,5 +1,5 @@
 // Refining: an overview of every station, and each station's jobs and recipes.
-import { BUILDINGS, building, buildFor, levelOf, lotCleared, maxLevel } from "../core/buildings";
+import { BUILDINGS, building, buildingArt, buildFor, levelOf, lotCleared, maxLevel } from "../core/buildings";
 import { item, itemIcon, RARITY_COLORS } from "../core/items";
 import {
   craftMs,
@@ -30,7 +30,7 @@ const BASE = import.meta.env.BASE_URL;
 export const STATIONS = BUILDINGS.filter((b) => isStation(b.id));
 
 function art(id: string, level: number): string {
-  return `${BASE}art/buildings/${level === 0 ? "lot" : `${id}_${level}`}.png`;
+  return BASE + buildingArt(id, level);
 }
 
 function shortTime(ms: number): string {

@@ -1,0 +1,13 @@
+{
+  "_readme": "Building art sheets: grids of square cells counted row by row from 0. `levels` maps a building id and level to [sheet, cell]. scripts/build-buildings.mjs puts the bottom of each building on the bottom centre of a 128x128 image (the front corner of its 2x2 tile lot). Levels not listed here use the placeholder in public/art/buildings/.",
+  "sheets": {
+    "woodcutting": { "file": "woodcutting.png", "cellSize": 128, "columns": 2, "rows": 2 },
+    "gene_pool": { "file": "gene_pool.png", "cellSize": 128, "columns": 2, "rows": 2 },
+    "hatchery": { "file": "hatchery.png", "cellSize": 128, "columns": 2, "rows": 2 }
+  },
+  "levels": {
+    "woodcutting": { "1": ["woodcutting", 0], "2": ["woodcutting", 1], "3": ["woodcutting", 2] },
+    "gene_pool": { "1": ["gene_pool", 0], "2": ["gene_pool", 1], "3": ["gene_pool", 2] },
+    "hatchery": { "1": ["hatchery", 0], "2": ["hatchery", 1], "3": ["hatchery", 2] }
+  }
+}

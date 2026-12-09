@@ -1,0 +1,7 @@
+{
+  "_readme": "Ground tile sheet: an 8x8 grid of 32px isometric blocks, counted row by row from 0. Only each block's grassy top is used: scripts/build-ground.mjs reshapes it into the map's 64x32 diamond and darkens it by `shade` (1 = as drawn). `clearing` and `forest` map a cell to how often it appears.",
+  "sheet": { "file": "ground.png", "cellSize": 32, "columns": 8, "rows": 8 },
+  "topFace": { "top": [16, 4.5], "left": [3.5, 14.5], "right": [28.5, 14.5] },
+  "clearing": { "shade": 0.8, "cells": { "0": 6, "1": 5, "15": 6, "16": 5, "32": 4, "33": 4, "51": 4, "56": 3, "46": 2, "53": 2, "2": 1, "55": 1 } },
+  "forest": { "shade": 0.55, "cells": { "4": 6, "9": 5, "10": 5, "12": 4, "25": 5, "39": 4, "47": 3, "60": 4, "61": 4, "7": 3, "11": 2, "21": 2, "28": 2, "29": 2, "40": 1, "41": 1, "42": 1, "22": 1, "35": 1, "30": 1, "58": 1, "24": 1, "45": 1, "3": 1, "17": 1, "48": 1, "5": 1, "6": 1 } }
+}

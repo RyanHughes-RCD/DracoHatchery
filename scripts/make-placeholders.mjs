@@ -68,31 +68,7 @@ function diamond(c, fill) {
     for (let x = 32 - half; x < 32 + half; x++) c.set(x, y, fill(x, y));
   }
 }
-// Deep, mossy ground: a base colour, darker and lighter speckles, and little grass tufts.
-function tile(name, base, speckles, density, tuft, tufts, extras = [], extraDensity = 0) {
-  seed = name.length * 977 + base[0];
-  const c = new Canvas(64, 32);
-  diamond(c, () => base);
-  for (let y = 0; y < 32; y++)
-    for (let x = 0; x < 64; x++) {
-      if (!c.get(x, y)) continue;
-      const r = rand();
-      if (r < extraDensity && extras.length) c.set(x, y, extras[Math.floor(rand() * extras.length)]);
-      else if (r < density) c.set(x, y, speckles[Math.floor(rand() * speckles.length)]);
-    }
-  for (let i = 0; i < tufts; i++) {
-    const x = 6 + Math.floor(rand() * 52), y = 4 + Math.floor(rand() * 24);
-    if (!c.get(x, y) || !c.get(x, y + 1) || !c.get(x + 2, y + 1)) continue;
-    c.set(x, y, tuft[1]); c.set(x + 1, y - 1, tuft[1]); c.set(x + 2, y, tuft[1]);
-    c.set(x, y + 1, tuft[0]); c.set(x + 1, y, tuft[0]); c.set(x + 2, y + 1, tuft[0]);
-  }
-  save(`tiles/${name}.png`, c);
-}
-tile("clearing_a", hex("#3f5f33"), [hex("#365429"), hex("#48693a"), hex("#2f4a26")], 0.22, [hex("#2c4524"), hex("#5a7d45")], 5);
-tile("clearing_b", hex("#3b5a30"), [hex("#33502a"), hex("#456638"), hex("#2d4725")], 0.22, [hex("#2a4222"), hex("#567941")], 4, [hex("#8f9a52"), hex("#6f8a4a")], 0.006);
-tile("forest_a", hex("#1f3424"), [hex("#192c1e"), hex("#26402b"), hex("#2c3a22")], 0.25, [hex("#15261a"), hex("#2f4d33")], 4);
-tile("forest_b", hex("#1c3021"), [hex("#17291b"), hex("#243c29"), hex("#3a3322")], 0.25, [hex("#142418"), hex("#2c4a30")], 3);
-
+// Ground tiles come from the ground sheet in assets-source/ground/ (scripts/build-ground.mjs).
 // Trees come from the tree sheets in assets-source/trees/ (scripts/build-trees.mjs).
 
 // ---------------------------------------------------------------- small decor
