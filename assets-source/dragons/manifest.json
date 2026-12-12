@@ -1,0 +1,7 @@
+{
+  "_readme": "Animated dragons made with PixelLab. Each element has a folder named after its id with idle.png (standing loop) and lie.png (lying down to sleep), horizontal strips of frameSize x frameSize frames; frame 0 of both is the standing pose. scripts/build-sprites.mjs adds a two-frame sleep loop from the last lying frame and cuts the standing frame back to stillSize at stillOffset for the menus. Elements without a folder keep their still sprite from assets-source/sprites/.",
+  "frameSize": 80,
+  "stillSize": 64,
+  "stillOffset": [8, 12],
+  "fps": { "idle": 5, "lie": 8, "sleep": 0.9 }
+}

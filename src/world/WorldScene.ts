@@ -5,7 +5,7 @@ import { BUILDINGS, buildingArt, buildFor, clearablePlots, DECORATIONS, decorati
 import { dragonsAway } from "../core/expeditions";
 import { BaseMap, GROUND_TILES, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
-import { DragonActor, dragonTextureKey } from "./DragonActor";
+import { createDragonAnims, DragonActor, dragonAnimTextureKey, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
 
 const DECOR = ["bush", "flowers", "rock", "mushroom"];
@@ -50,16 +50,20 @@ export class WorldScene extends Phaser.Scene {
     for (const g of GROUND_TILES) this.load.image(`tile:${g}`, `generated/tiles/${g}.png`);
     for (const t of TREE_VARIANTS) this.load.image(`tree:${t}`, `generated/trees/${t}.png`);
     for (const d of DECOR) this.load.image(`decor:${d}`, `art/decor/${d}.png`);
-    for (const fx of ["shadow", "select", "heart", "egg", "plot_sign"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
+    for (const fx of ["shadow", "select", "heart", "egg", "plot_sign", "zzz"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
     this.load.image("building:lot", "art/buildings/lot.png");
     this.load.image("building:construction", "art/buildings/construction.png");
     for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, decorationArt(d.id));
-    for (const [id, s] of Object.entries(this.store.data.sprites)) this.load.image(dragonTextureKey(id), s.file);
+    for (const [id, s] of Object.entries(this.store.data.sprites)) {
+      if (s.anim) this.load.spritesheet(dragonAnimTextureKey(id), s.anim.file, { frameWidth: s.anim.frame, frameHeight: s.anim.frame });
+      else this.load.image(dragonTextureKey(id), s.file);
+    }
   }
 
   create(): void {
     this.dpr = this.game.registry.get("dpr") ?? 1;
+    createDragonAnims(this, this.store.data.sprites);
     this.buildWorld();
 
     const cfg = this.store.data.balance.camera;
@@ -266,7 +270,7 @@ export class WorldScene extends Phaser.Scene {
       const newborn = d.parentIds.length > 0 && this.store.now() - d.bornAt < 5000;
       const spot = newborn ? this.map.nearestFree(hatch.x + 3, hatch.y + 2) : Phaser.Utils.Array.GetRandom(spots);
       const sprite = this.store.data.sprites[d.element];
-      this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot));
+      this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot, () => this.store.now()));
     }
     if (this.selectedId !== null && !this.actors.has(this.selectedId)) this.select(null);
   }

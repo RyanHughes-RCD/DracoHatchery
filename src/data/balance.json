@@ -141,7 +141,11 @@
     "idleSecMin": 1.5,
     "idleSecMax": 5,
     "stepTilesMax": 4,
-    "hopPeriodSec": 0.32
+    "hopPeriodSec": 0.32,
+    "_naps": "Each time a dragon stops it may lie down for a nap (napChance) lasting napSecMin-napSecMax. Dragons resting after breeding sleep until they can breed again.",
+    "napChance": 0.12,
+    "napSecMin": 20,
+    "napSecMax": 50
   },
   "save": {
     "autosaveDebounceMs": 400

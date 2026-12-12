@@ -327,6 +327,14 @@ for (const [stat, shape] of Object.entries({ gathering: "basket", hunting: "paw"
   c.outline(hex("#84324a"));
   save("fx/heart.png", c);
 }
+{
+  // A sleeping dragon's "z".
+  const c = new Canvas(6, 6);
+  const z = hex("#e6f0ff");
+  c.rect(1, 1, 4, 1, z); c.set(3, 2, z); c.set(2, 3, z); c.rect(1, 4, 4, 1, z);
+  c.outline(hex("#2b3550"));
+  save("fx/zzz.png", c);
+}
 
 // ---------------------------------------------------------------- hatchery: egg
 {

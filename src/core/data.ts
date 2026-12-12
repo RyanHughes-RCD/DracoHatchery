@@ -20,7 +20,25 @@ export interface SpriteDef {
   file: string;
   size: number;
   facing: "left" | "right";
-  bounds: { minX: number; minY: number; maxX: number; maxY: number };
+  bounds: Bounds;
+  /** PixelLab animations, when this dragon has them: one strip of frame x frame cells. */
+  anim?: {
+    file: string;
+    frame: number;
+    idle: [number, number];
+    lie: [number, number];
+    sleep: [number, number];
+    bounds: Bounds;
+    sleepBounds: Bounds;
+    fps: { idle: number; lie: number; sleep: number };
+  };
+}
+
+export interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
 }
 
 export type Balance = typeof balanceJson;
@@ -34,7 +52,7 @@ export interface GameData {
 
 export const DATA: GameData = {
   elements: elementsJson as ElementDef[],
-  sprites: spritesJson as Record<string, SpriteDef>,
+  sprites: spritesJson as unknown as Record<string, SpriteDef>,
   balance: balanceJson,
   affinities: affinitiesJson as GameData["affinities"],
 };

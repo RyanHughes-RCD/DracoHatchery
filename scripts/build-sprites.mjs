@@ -60,8 +60,71 @@ if (fs.existsSync(singleDir)) {
   }
 }
 
+// ---------------------------------------------------------------- animated dragons
+// assets-source/dragons/<id>/idle.png and lie.png are horizontal strips of square frames (PixelLab
+// animations; frame 0 is the standing pose). They replace the still sprite above. The sleep loop is
+// made here from the last lying frame: its back rises one pixel on the in-breath.
+const animDir = path.join(SOURCE, "dragons");
+const animManifest = fs.existsSync(path.join(animDir, "manifest.json")) ? JSON.parse(fs.readFileSync(path.join(animDir, "manifest.json"), "utf8")) : null;
+
+function boundsOf(png, ox, f) {
+  let minX = f, minY = f, maxX = -1, maxY = -1;
+  for (let y = 0; y < f; y++)
+    for (let x = 0; x < f; x++)
+      if (png.data[(y * png.width + ox + x) * 4 + 3] > 0) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+  return { minX, minY, maxX, maxY };
+}
+
+function frames(file, f) {
+  const png = readPng(file);
+  if (png.height !== f || png.width % f) fail(`${file} must be a strip of ${f}x${f} frames`);
+  return { png, count: png.width / f };
+}
+
+if (animManifest) {
+  const f = animManifest.frameSize, still = animManifest.stillSize, off = animManifest.stillOffset;
+  for (const id of fs.readdirSync(animDir).filter((d) => fs.statSync(path.join(animDir, d)).isDirectory())) {
+    if (!known.has(id)) fail(`dragons/${id}/ does not match any element in the spreadsheet`);
+    const idle = frames(path.join(animDir, id, "idle.png"), f);
+    const lie = frames(path.join(animDir, id, "lie.png"), f);
+    const total = idle.count + lie.count + 2;
+    const sheet = new PNG({ width: total * f, height: f });
+    PNG.bitblt(idle.png, sheet, 0, 0, idle.count * f, f, 0, 0);
+    PNG.bitblt(lie.png, sheet, 0, 0, lie.count * f, f, idle.count * f, 0);
+    // Sleep: the last lying frame, then the same with everything above the body's lower 40% lifted a pixel.
+    const restX = (lie.count - 1) * f, a = (idle.count + lie.count) * f, b = a + f;
+    PNG.bitblt(lie.png, sheet, restX, 0, f, f, a, 0);
+    const rb = boundsOf(lie.png, restX, f);
+    const split = Math.round(rb.minY + (rb.maxY - rb.minY) * 0.6);
+    for (let y = 0; y < f; y++) {
+      const from = y < split ? y + 1 : y;
+      for (let x = 0; x < f; x++)
+        for (let c = 0; c < 4; c++) sheet.data[(y * sheet.width + b + x) * 4 + c] = lie.png.data[(Math.min(from, f - 1) * lie.png.width + restX + x) * 4 + c];
+    }
+    writePng(path.join(outDir, `${id}_anim.png`), sheet);
+    // The still (book, cards, portraits) is the standing frame cut back to its original canvas.
+    const png = new PNG({ width: still, height: still });
+    PNG.bitblt(idle.png, png, off[0], off[1], still, still, 0, 0);
+    if (sprites[id]) delete sprites[id];
+    addSprite(id, png, `dragons/${id}/`);
+    sprites[id].anim = {
+      file: `generated/dragons/${id}_anim.png`,
+      frame: f,
+      idle: [0, idle.count],
+      lie: [idle.count, lie.count],
+      sleep: [idle.count + lie.count, 2],
+      bounds: boundsOf(idle.png, 0, f),
+      sleepBounds: rb,
+      fps: animManifest.fps,
+    };
+  }
+}
+
 const missing = elements.filter((e) => !sprites[e.id]).map((e) => e.name);
 if (missing.length) fail(`No sprite for: ${missing.join(", ")}. Add them to a sheet in manifest.json or to sprites/single/.`);
 
 writeJson(path.join(GEN_DATA, "sprites.json"), sprites);
-console.log(`[build] sprites: ${Object.keys(sprites).length} dragon sprites written to public/generated/dragons/`);
+console.log(`[build] sprites: ${Object.keys(sprites).length} dragon sprites (${Object.values(sprites).filter((s) => s.anim).length} animated) written to public/generated/dragons/`);
