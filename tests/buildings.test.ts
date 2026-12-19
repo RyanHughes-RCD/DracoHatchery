@@ -139,7 +139,7 @@ describe("islands", () => {
     expect(s.islands).toEqual(["home"]);
     const options = unlockableIslands(s);
     expect(options.sort()).toEqual(["ember_crag", "frost_lagoon", "mossy_islet"]);
-    expect(() => startUnlockIsland(s, "frostmere", 0)).toThrow(/next to Frostmere/);
+    expect(() => startUnlockIsland(s, "shadow_hollow", 0)).toThrow(/next to Shadow Hollow/);
     const gold = s.gold;
     const job = startUnlockIsland(s, "mossy_islet", 0);
     expect(s.gold).toBe(gold - islandDef("mossy_islet").cost.gold!);
@@ -148,6 +148,13 @@ describe("islands", () => {
     expect(s.islands).toContain("mossy_islet");
     expect(unlockableIslands(s)).toContain("crystal_ruins");
     expect(() => startUpgrade(s, "smelter", job.doneAt)).not.toThrow();
+  });
+
+  it("every island's price fits under the Storehouse cap and uses real items", () => {
+    for (const i of ISLANDS) {
+      expect(i.cost.gold ?? 0, i.id).toBeLessThanOrEqual(5000);
+      for (const id of Object.keys(i.cost.items ?? {})) expect(isItem(id), `${i.id}: ${id}`).toBe(true);
+    }
   });
 
   it("every island has room and no two islands share a tile", () => {

@@ -209,7 +209,7 @@ export class WorldScene extends Phaser.Scene {
     for (const isl of ISLANDS) {
       if (s.islands.includes(isl.id) || this.signs.has(isl.id)) continue;
       const k = signKey(isl.id);
-      const label = k === "busy" ? "Building bridge…" : k === "open" ? `Unlock · ${(isl.cost.gold ?? 0).toLocaleString()} g` : "Locked";
+      const label = k === "busy" ? "Building bridge…" : k === "open" ? `Unlock · ${(isl.cost.gold ?? 0).toLocaleString()} g${isl.cost.items ? " + items" : ""}` : "Locked";
       const text = this.add.text(0, 0, label, { fontFamily: "Pixelify Sans", fontSize: "22px", color: "#ffe6a0", resolution: 3 }).setOrigin(0.5);
       const bg = this.add.graphics();
       const w = Math.ceil(text.width) + 32, ht = 44;

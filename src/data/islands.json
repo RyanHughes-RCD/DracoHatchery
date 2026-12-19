@@ -1,14 +1,18 @@
 {
-  "_readme": "Floating islands. Where each one sits, its art and its tiles come from assets-source/islands/ (see scripts/islands/layout.py). startUnlocked islands are open in a new game. Any other island can be unlocked once a bridge joins it to an unlocked island: it costs `cost` and keeps your builder busy for `minutes`. biome is for dragon preferences later (meadow, grove, lagoon, volcanic, crags, frost, dunes, bog, starfall, shrine, shadow).",
+  "_readme": "Floating islands. Where each one sits, its art and its tiles come from assets-source/islands/ (see scripts/islands/layout.py). startUnlocked islands are open in a new game. Any other island can be unlocked once a bridge joins it to an unlocked island: it costs `cost` (gold, and refined items for the farther ones) and keeps your builder busy for `minutes`. Keep gold at or under the Storehouse's top goldCap (5000). biome is for dragon preferences later (meadow, grove, lagoon, volcanic, crags, frost, dunes, bog, starfall, shrine, shadow).",
   "startUnlocked": ["home"],
   "islands": {
     "home": { "name": "Home Meadow", "biome": "meadow", "cost": {}, "minutes": 0 },
-    "mossy_islet": { "name": "Mossy Islet", "biome": "meadow", "cost": { "gold": 300 }, "minutes": 15 },
-    "ember_crag": { "name": "Ember Crag", "biome": "volcanic", "cost": { "gold": 1200 }, "minutes": 45 },
-    "frost_lagoon": { "name": "Frost Lagoon", "biome": "frost", "cost": { "gold": 2000 }, "minutes": 90 },
-    "pine_islet": { "name": "Pine Islet", "biome": "grove", "cost": { "gold": 3500 }, "minutes": 150 },
-    "crystal_ruins": { "name": "Crystal Ruins", "biome": "shrine", "cost": { "gold": 5000 }, "minutes": 240 },
-    "amethyst_reach": { "name": "Amethyst Reach", "biome": "shrine", "cost": { "gold": 8000 }, "minutes": 360 },
-    "frostmere": { "name": "Frostmere", "biome": "frost", "cost": { "gold": 12000 }, "minutes": 480 }
+    "mossy_islet": { "name": "Mossy Islet", "biome": "meadow", "cost": { "gold": 200 }, "minutes": 15 },
+    "ember_crag": { "name": "Ember Crag", "biome": "volcanic", "cost": { "gold": 500, "items": { "greenwood_plank": 4, "copper_ingot": 2 } }, "minutes": 45 },
+    "frost_lagoon": { "name": "Frost Lagoon", "biome": "frost", "cost": { "gold": 700, "items": { "agedwood_plank": 4, "cut_quartz": 2 } }, "minutes": 90 },
+    "pine_islet": { "name": "Pine Islet", "biome": "grove", "cost": { "gold": 1000, "items": { "wyrmwood_plank": 4, "iron_ingot": 3 } }, "minutes": 120 },
+    "crystal_ruins": { "name": "Crystal Ruins", "biome": "shrine", "cost": { "gold": 1500, "items": { "cut_topaz": 3, "silver_ingot": 3 } }, "minutes": 180 },
+    "starfall_reach": { "name": "Starfall Reach", "biome": "starfall", "cost": { "gold": 2000, "items": { "cut_sapphire": 3, "gold_ingot": 3 } }, "minutes": 240 },
+    "azure_lagoon": { "name": "Azure Lagoon", "biome": "lagoon", "cost": { "gold": 2000, "items": { "runewood_plank": 4, "cut_ruby": 3 } }, "minutes": 240 },
+    "grey_crags": { "name": "Grey Crags", "biome": "crags", "cost": { "gold": 3000, "items": { "ironwood_plank": 4, "mithril_ingot": 3 } }, "minutes": 360 },
+    "sunscorch_dunes": { "name": "Sunscorch Dunes", "biome": "dunes", "cost": { "gold": 3000, "items": { "cut_emerald": 3, "steel_ingot": 4 } }, "minutes": 360 },
+    "mirebog": { "name": "Mirebog", "biome": "bog", "cost": { "gold": 4000, "items": { "cut_opal": 3, "runewood_plank": 6 } }, "minutes": 480 },
+    "shadow_hollow": { "name": "Shadow Hollow", "biome": "shadow", "cost": { "gold": 5000, "items": { "prismwood_plank": 3, "cut_diamond": 2, "starmetal_ingot": 2 } }, "minutes": 720 }
   }
 }
