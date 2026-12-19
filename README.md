@@ -27,8 +27,10 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 - **Item icons** come from one sheet per expedition type in `assets-source/items/` (8×8 grids of 24 or 32 px cells).
   `manifest.json` there maps each item id to `[sheet, cell]` (cells count row by row from 0). Items not mapped use
   their placeholder in `public/art/items/`.
-- **Trees** come from the sheets in `assets-source/trees/`. `manifest.json` there lists the trees sold as decorations.
-  Each tree is cropped automatically and stands on the base of its trunk.
+- **Buildings and decorations** are drawn at the islands' pixel density (shown at 2x): one PNG per building level in
+  `assets-source/buildings/art/` (`<id>_<level>.png`, plus `lot.png` and `construction.png`) and one per decoration
+  in `assets-source/decorations/` (`<id>.png`). The build scales them 2x and stands each on its lot or tile; anything
+  without art uses its placeholder in `public/art/`.
 - **Islands** live in `assets-source/islands/`: island art in `art/` (drawn at 2x in the game), and `layout.json`
   with where each island sits, the outline of its flat top and the bridges. After changing either, run
   `python3 scripts/islands/layout.py` (needs Pillow and numpy). It fits the tile grid onto each flat top, lines every

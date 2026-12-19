@@ -1,7 +1,7 @@
 // Base buildings, their upgrades, unlocking islands and decorations.
 // Everything here is plain data in the save plus timers on the game clock.
 import buildingsJson from "../data/buildings.json";
-import treesJson from "../data/generated/trees.json";
+import decorationArtJson from "../data/generated/decoration-art.json";
 import buildingArtJson from "../data/generated/building-art.json";
 import type { GameData } from "./data";
 import { item } from "./items";
@@ -86,7 +86,7 @@ export function building(id: string): BuildingDef {
   return b;
 }
 
-const SHEET_DECORATIONS = new Set(treesJson.decorations);
+const SHEET_DECORATIONS = new Set<string>(decorationArtJson);
 const SHEET_BUILDINGS = new Set<string>(buildingArtJson);
 
 /** Image for a building at a level (0 = empty lot; also "construction"): drawn art, else the placeholder. */
@@ -95,7 +95,7 @@ export function buildingArt(id: string, level?: number): string {
   return SHEET_BUILDINGS.has(name) ? `generated/buildings/${name}.png` : `art/buildings/${name}.png`;
 }
 
-/** Image for a decoration: tree decorations are cut from the tree sheets, the rest are drawn art. */
+/** Image for a decoration: drawn art from assets-source/decorations, else the placeholder. */
 export function decorationArt(id: string): string {
   return SHEET_DECORATIONS.has(id) ? `generated/decorations/${id}.png` : `art/decorations/${id}.png`;
 }
