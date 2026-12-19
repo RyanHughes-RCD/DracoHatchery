@@ -153,7 +153,7 @@ Hatching (level-1 Hatchery): 6.0 h for the first egg of a new kind, 3.0 h for a 
 
 ## Feeding
 
-- Stat 5 → 10: 36 XP, about 5 common dishes (8 XP) or 2 rare ones (32 XP). Average dish: 18 XP.
-- Stat 10 → 20: 149 XP, about 19 common dishes (8 XP) or 5 rare ones (32 XP). Average dish: 18 XP.
-- Stat 20 → 30: 390 XP, about 49 common dishes (8 XP) or 13 rare ones (32 XP). Average dish: 18 XP.
-- Stat 30 → 50: 3635 XP, about 455 common dishes (8 XP) or 114 rare ones (32 XP). Average dish: 18 XP.
+- Stat 5 → 10: 28 XP, about 4 common dishes (8 XP) or 1 rare ones (32 XP). Average dish: 18 XP.
+- Stat 10 → 20: 90 XP, about 12 common dishes (8 XP) or 3 rare ones (32 XP). Average dish: 18 XP.
+- Stat 20 → 30: 158 XP, about 20 common dishes (8 XP) or 5 rare ones (32 XP). Average dish: 18 XP.
+- Stat 30 → 50: 799 XP, about 100 common dishes (8 XP) or 25 rare ones (32 XP). Average dish: 18 XP.

@@ -41,6 +41,24 @@ describe("breeding odds", () => {
     expect(egg.hatchAt).toBe(3 * 60 * MIN); // fire you already have
   });
 
+  it("later generations roll higher stats, up to the cap", () => {
+    const avg = (gen: number) => {
+      let sum = 0;
+      for (let i = 0; i < 200; i++) {
+        const s = newGame(DATA, 0, 1);
+        for (const d of s.dragons) d.generation = gen;
+        const egg = breed(s, byElement(s, "fire"), byElement(s, "water"), 0, i, E, B);
+        expect(egg.generation).toBe(gen + 1);
+        expect(Math.max(...Object.values(egg.stats))).toBeLessThanOrEqual(B.stats.maxPerStat);
+        sum += Object.values(egg.stats).reduce((a, b) => a + b, 0);
+      }
+      return sum / 200;
+    };
+    const first = avg(0), tenth = avg(9);
+    // A baby's fresh roll has creationPoints + pointsPerGeneration x its generation; half its stats come from it.
+    expect(tenth - first).toBeGreaterThan(0.4 * 9 * B.stats.pointsPerGeneration);
+  });
+
   it("produces roughly the right share of combined babies", () => {
     let combined = 0;
     const n = 2000;

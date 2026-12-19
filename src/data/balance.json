@@ -40,14 +40,15 @@
   "stats": {
     "names": ["gathering", "hunting", "mining", "logging", "fishing"],
     "creationPoints": 20,
+    "pointsPerGeneration": 10,
     "minPerStat": 1,
-    "maxPerStat": 50,
+    "maxPerStat": 100,
     "nameMaxLength": 16
   },
   "feeding": {
     "_readme": "Feeding adds the food's nutrition as XP to one stat. Each +1 to a stat costs xpBase * xpGrowth^(stat - 1) XP, rounded. Food whose bonusStat matches the stat being fed gives bonusMultiplier times the nutrition.",
     "xpBase": 4,
-    "xpGrowth": 1.1,
+    "xpGrowth": 1.06,
     "bonusMultiplier": 1.5
   },
   "radar": {

@@ -124,7 +124,9 @@ export function breed(
     outcomes.map((o) => o.element),
     outcomes.map((o) => o.chance),
   );
-  const fresh = rollStats(rng, elements.affinity(element), balance);
+  // Each generation rolls from a bigger pool of stat points, so bred lines get stronger.
+  const generation = Math.max(a.generation, b.generation) + 1;
+  const fresh = rollStats(rng, elements.affinity(element), balance, balance.stats.creationPoints + balance.stats.pointsPerGeneration * generation);
   const { minPerStat, maxPerStat } = balance.stats;
   const stats = zeroStats(balance);
   for (const s of balance.stats.names as StatName[]) {
@@ -139,7 +141,7 @@ export function breed(
     parentElements: [a.element, b.element],
     element,
     stats,
-    generation: Math.max(a.generation, b.generation) + 1,
+    generation,
     name: rng.pick(free.length ? free : DRAGON_NAMES),
     laidAt: now,
     hatchAt: now + hatchMs(!state.discovered.includes(element), balance, eff.hatchSpeed),
