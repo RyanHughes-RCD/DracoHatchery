@@ -89,10 +89,10 @@ export function building(id: string): BuildingDef {
 const SHEET_DECORATIONS = new Set(treesJson.decorations);
 const SHEET_BUILDINGS = new Set<string>(buildingArtJson);
 
-/** Image for a building at a level (0 = empty lot): art from the building sheets, else the placeholder. */
-export function buildingArt(id: string, level: number): string {
-  if (level === 0) return "art/buildings/lot.png";
-  return SHEET_BUILDINGS.has(`${id}_${level}`) ? `generated/buildings/${id}_${level}.png` : `art/buildings/${id}_${level}.png`;
+/** Image for a building at a level (0 = empty lot; also "construction"): drawn art, else the placeholder. */
+export function buildingArt(id: string, level?: number): string {
+  const name = level === undefined ? id : level === 0 ? "lot" : `${id}_${level}`;
+  return SHEET_BUILDINGS.has(name) ? `generated/buildings/${name}.png` : `art/buildings/${name}.png`;
 }
 
 /** Image for a decoration: tree decorations are cut from the tree sheets, the rest are drawn art. */

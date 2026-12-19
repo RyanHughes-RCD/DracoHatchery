@@ -52,8 +52,8 @@ export class WorldScene extends Phaser.Scene {
     for (const b of BRIDGES) this.load.image(`bridge:${b.file}`, `generated/islands/bridge_${b.file}.png`);
     for (const fx of ["shadow", "select", "heart", "egg", "plot_sign", "zzz"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
-    this.load.image("building:lot", "art/buildings/lot.png");
-    this.load.image("building:construction", "art/buildings/construction.png");
+    this.load.image("building:lot", buildingArt("lot", 0));
+    this.load.image("building:construction", buildingArt("construction"));
     for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, decorationArt(d.id));
     for (const [id, s] of Object.entries(this.store.data.sprites)) {
       if (s.anim) this.load.spritesheet(dragonAnimTextureKey(id), s.anim.file, { frameWidth: s.anim.frame, frameHeight: s.anim.frame });

@@ -1,49 +1,50 @@
-// Cuts building art sheets (assets-source/buildings/) into public/generated/buildings/<id>_<level>.png.
-// Each building is centred and its lowest pixel put on the bottom row of a 128x128 image, so the
-// image's bottom centre is the front corner of its 2x2 lot. Writes src/data/generated/building-art.json.
+// Building art: assets-source/buildings/art/<id>_<level>.png (plus lot.png and construction.png), drawn at
+// the islands' pixel density. Each image is scaled 2x (nearest) and padded so its bottom centre is the
+// front corner of its ground slab (the middle of its lowest row), which the game puts on the front corner of
+// the 2x2 lot. Writes public/generated/buildings/ and src/data/generated/building-art.json.
 import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 import { ROOT, SOURCE, GEN_DATA, GEN_PUBLIC, fail, readPng, writePng, writeJson } from "./lib/common.mjs";
 
-const dir = path.join(SOURCE, "buildings");
-const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
+const SCALE = 2;
+const dir = path.join(SOURCE, "buildings", "art");
 const buildings = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "buildings.json"), "utf8")).buildings;
-const sheets = {};
-for (const [name, sh] of Object.entries(m.sheets)) {
-  const file = path.join(dir, sh.file);
-  if (!fs.existsSync(file)) fail(`Building sheet ${sh.file} is missing`);
-  const img = readPng(file);
-  if (img.width !== sh.columns * sh.cellSize || img.height !== sh.rows * sh.cellSize) fail(`${sh.file} has the wrong size`);
-  sheets[name] = { ...sh, img };
-}
-const SIZE = 128;
 const outDir = path.join(GEN_PUBLIC, "buildings");
 fs.rmSync(outDir, { recursive: true, force: true });
 const done = [];
-for (const [id, levels] of Object.entries(m.levels)) {
-  if (!buildings[id]) fail(`assets-source/buildings/manifest.json names "${id}", which isn't in buildings.json`);
-  for (const [lvl, [name, cell]] of Object.entries(levels)) {
-    if (!(Number(lvl) >= 1 && Number(lvl) < buildings[id].levels.length)) fail(`${id} has no level ${lvl}`);
-    const sh = sheets[name];
-    if (!sh) fail(`${id} level ${lvl} uses unknown sheet "${name}"`);
-    const c = sh.cellSize, ox = (cell % sh.columns) * c, oy = Math.floor(cell / sh.columns) * c;
-    let minX = c, maxX = -1, maxY = -1, minY = c;
-    for (let y = 0; y < c; y++)
-      for (let x = 0; x < c; x++)
-        if (sh.img.data[((oy + y) * sh.img.width + ox + x) * 4 + 3] > 0) (minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
-    if (maxX < 0) fail(`${id} level ${lvl}: cell ${cell} is empty`);
-    const w = Math.max(SIZE, maxX - minX + 1), h = Math.max(SIZE, maxY - minY + 1);
-    const dx = Math.round(w / 2 - (minX + maxX + 1) / 2), dy = h - 1 - maxY;
-    const out = new PNG({ width: w, height: h });
-    for (let y = minY; y <= maxY; y++)
-      for (let x = minX; x <= maxX; x++) {
-        const s = ((oy + y) * sh.img.width + ox + x) * 4;
-        sh.img.data.copy(out.data, ((y + dy) * w + x + dx) * 4, s, s + 4);
-      }
-    writePng(path.join(outDir, `${id}_${lvl}.png`), out);
-    done.push(`${id}_${lvl}`);
+for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort()) {
+  const name = file.slice(0, -4);
+  if (name !== "lot" && name !== "construction") {
+    const m = /^(.+)_(\d+)$/.exec(name);
+    if (!m || !buildings[m[1]]) fail(`assets-source/buildings/art/${file} doesn't name a building in buildings.json`);
+    const lvl = Number(m[2]);
+    if (!(lvl >= 1 && lvl < buildings[m[1]].levels.length)) fail(`${m[1]} has no level ${lvl}`);
   }
+  const img = readPng(path.join(dir, file));
+  const alpha = (x, y) => img.data[(y * img.width + x) * 4 + 3];
+  let minX = img.width, maxX = -1, minY = img.height, maxY = -1;
+  for (let y = 0; y < img.height; y++)
+    for (let x = 0; x < img.width; x++)
+      if (alpha(x, y) > 0) (minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
+  if (maxX < 0) fail(`${file} is empty`);
+  let bl = img.width, br = -1;
+  for (let x = 0; x < img.width; x++) if (alpha(x, maxY) > 0) (bl = Math.min(bl, x), br = Math.max(br, x));
+  const anchor = (bl + br + 1) / 2; // in source pixels, between columns
+  const half = Math.ceil(Math.max(anchor - minX, maxX + 1 - anchor));
+  const w = half * 2 * SCALE, h = (maxY - minY + 1) * SCALE;
+  const out = new PNG({ width: w, height: h });
+  const left = Math.round((half - anchor) * SCALE);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const sx = Math.floor((x - left) / SCALE), sy = minY + Math.floor(y / SCALE);
+      if (sx < minX || sx > maxX) continue;
+      img.data.copy(out.data, (y * w + x) * 4, (sy * img.width + sx) * 4, (sy * img.width + sx) * 4 + 4);
+    }
+  writePng(path.join(outDir, file), out);
+  done.push(name);
 }
+for (const [id, b] of Object.entries(buildings))
+  for (let l = 1; l < b.levels.length; l++) if (!done.includes(`${id}_${l}`)) console.warn(`[build] buildings: ${id} level ${l} has no art, using the placeholder`);
 writeJson(path.join(GEN_DATA, "building-art.json"), done);
-console.log(`[build] buildings: ${done.length} images from sheets`);
+console.log(`[build] buildings: ${done.length} images`);
