@@ -1,0 +1,9 @@
+{
+  "_readme": "Animated water and lava, by island art. box = [x0, y0, x1, y1] to search, in the art's own pixels (1x, before flipping). kind water: pixels that are light and clearly blue (blue at least minBlueOverRed above red); kind lava: bright orange-red pixels. Bands of light slide down them in a loop (frames x frameMs). Run npm run data after changing this.",
+  "flows": {
+    "meadow_home": { "kind": "water", "box": [88, 135, 120, 291], "minBlueOverRed": 20, "frames": 8, "frameMs": 110 },
+    "lagoon": { "kind": "water", "box": [90, 135, 120, 266], "minBlueOverRed": 20, "frames": 8, "frameMs": 110 },
+    "frost": { "kind": "water", "box": [245, 120, 270, 260], "minBlueOverRed": 45, "frames": 8, "frameMs": 110 },
+    "volcanic": { "kind": "lava", "box": [0, 0, 321, 260], "frames": 10, "frameMs": 170 }
+  }
+}

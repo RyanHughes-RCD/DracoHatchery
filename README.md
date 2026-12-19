@@ -39,8 +39,8 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   a little inside the rim, so buildings and decor don't hang over the edge), lines every
   island up with one shared grid, and draws the grid overlays; commit what it writes. Names, biomes and
   unlock costs are in `src/data/islands.json`.
-- **Waterfalls** are animated from the island art itself: `assets-source/islands/waterfalls.json` marks a box around each
-  painted waterfall, and the build makes a short looping strip of light sliding down its water pixels.
+- **Waterfalls and lava** are animated from the island art itself: `assets-source/islands/flows.json` marks a box
+  around each painted waterfall or lava stream, and the build makes a short looping strip of light sliding down it.
 - **Eggs** are one 1x PNG per element in `assets-source/eggs/` (`<element>.png`); the build scales them 2x. An element
   without one uses `public/art/fx/egg.png`.
 - **HUD icons** are 32 px PNGs in `public/art/ui/` (coin, gold bubble, nest, and the button icons).
