@@ -3,13 +3,13 @@ import type { GameData } from "./data";
 import { createStarterDragon, type Dragon } from "./dragons";
 import { Elements } from "./elements";
 import type { Egg } from "./breeding";
-import { startBuildingLevels, type Build, type Decoration } from "./buildings";
+import { startBuildingLevels, startBuildingSpots, type Build, type Decoration } from "./buildings";
 import type { Expedition } from "./expeditions";
 import type { RefineJob } from "./refining";
 import { START_ISLANDS } from "./map";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface GameState {
   version: number;
@@ -31,6 +31,8 @@ export interface GameState {
   nextEggId: number;
   /** Building levels by id (0 = empty lot). */
   buildings: Record<string, number>;
+  /** Top corner tile of each placed building's 2x2 footprint. Buildings not yet built have none. */
+  buildingSpots: Record<string, [number, number]>;
   builds: Build[];
   nextBuildId: number;
   decorations: Decoration[];
@@ -71,6 +73,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     eggs: [],
     nextEggId: 1,
     buildings: startBuildingLevels(),
+    buildingSpots: startBuildingSpots(),
     builds: [],
     nextBuildId: 1,
     decorations: [],

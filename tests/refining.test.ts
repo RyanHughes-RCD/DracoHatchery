@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BUILDINGS, completeBuilds, startUpgrade } from "../src/core/buildings";
+import { BUILDINGS, canPlaceBuilding, completeBuilds, startUpgrade } from "../src/core/buildings";
+import { IslandMap } from "../src/core/map";
 import { DATA } from "../src/core/data";
 import { EXPEDITION_TYPES } from "../src/core/expeditions";
 import { isItem, item, ITEMS } from "../src/core/items";
@@ -111,7 +112,12 @@ describe("refining jobs", () => {
 
   it("a fresh game can build the Woodcutting Station, make planks, then build the Cookery", () => {
     const s = newGame(DATA, 0, 1);
-    const b = startUpgrade(s, "woodcutting", 0);
+    const map = new IslandMap(s.islands);
+    const open = (id: string) => {
+      const t = map.tiles.find((t) => canPlaceBuilding(s, map, id, t.x, t.y))!;
+      return { x: t.x, y: t.y, map };
+    };
+    const b = startUpgrade(s, "woodcutting", 0, open("woodcutting"));
     completeBuilds(s, b.doneAt);
     let t = b.doneAt;
     for (const id of ["greenwood_log", "greenwood_sticks"]) {
@@ -122,7 +128,7 @@ describe("refining jobs", () => {
     }
     expect(s.inventory.greenwood_plank).toBeGreaterThanOrEqual(4);
     s.gold = 100;
-    const c = startUpgrade(s, "cookery", t);
+    const c = startUpgrade(s, "cookery", t, open("cookery"));
     completeBuilds(s, c.doneAt);
     expect(s.buildings.cookery).toBe(1);
   });
@@ -136,7 +142,7 @@ describe("v6 save migration", () => {
     v.version = 5;
     v.inventory = { pine_log: 4, river_fish: 2, river_shell: 9, copper_ore: 3, amethyst: 1, wild_berries: 5 };
     const out = migrate(v);
-    expect(out.version).toBe(10);
+    expect(out.version).toBe(11);
     expect(out.inventory).toEqual({ greenwood_log: 4, bluegill: 2, copper_ore: 3, rough_amethyst: 1, wild_berries: 5 });
     expect(out.refining).toEqual([]);
     expect(out.nextRefineId).toBe(1);

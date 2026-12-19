@@ -1,7 +1,7 @@
 // Versioned save format: migrations, validation, and text export/import.
 import { DATA } from "./data";
-import { BUILDINGS, lotTile, startBuildingLevels } from "./buildings";
-import { ISLANDS, START_ISLANDS } from "./map";
+import { footprint, startBuildingLevels } from "./buildings";
+import { islandDef, ISLANDS, START_ISLANDS } from "./map";
 import { zeroStats } from "./dragons";
 import { SAVE_VERSION, type GameState } from "./state";
 
@@ -68,7 +68,34 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
   // v9: remember which expedition loot has been found, so the planner can show it. Start from what's in the bag.
   // v10: the first-time tutorial. Existing players have already learned the ropes.
   9: (s) => ({ ...s, version: 10, tutorial: { step: 0, done: true } }),
+  // v11: players place buildings where they like. What's built (or being built) stays on its old lot.
+  10: (s) => {
+    const levels = (s.buildings ?? {}) as Record<string, number>;
+    const building = new Set(Array.isArray(s.builds) ? (s.builds as Record<string, unknown>[]).filter((b) => b.kind === "building").map((b) => b.building as string) : []);
+    const spots: Record<string, [number, number]> = {};
+    for (const [id, [island, lx, ly]] of Object.entries(V10_LOTS)) {
+      if ((levels[id] ?? 0) < 1 && !building.has(id)) continue;
+      const [ax, ay] = islandDef(island).anchor;
+      spots[id] = [ax + lx, ay + ly];
+    }
+    return { ...s, version: 11, buildingSpots: spots };
+  },
   8: (s) => ({ ...s, version: 9, foundItems: Object.keys((s.inventory as Record<string, number>) ?? {}).filter((id) => ((s.inventory as Record<string, number>)[id] ?? 0) > 0) }),
+};
+
+/** Where each building's fixed lot was before v11: island, then the top corner from its middle tile. */
+export const V10_LOTS: Record<string, [string, number, number]> = {
+  gene_pool: ["home", 1, -4],
+  hatchery: ["home", -1, -4],
+  nest: ["home", -3, -3],
+  storehouse: ["home", 3, -2],
+  expedition_gate: ["home", -5, 0],
+  woodcutting: ["home", -4, 3],
+  cookery: ["home", 4, 0],
+  smelter: ["mossy_islet", -2, -4],
+  gem_refinery: ["mossy_islet", 2, -4],
+  leatherworks: ["pine_islet", -2, -4],
+  bonecarver: ["pine_islet", 2, -4],
 };
 
 /** v5 item ids and what they became in v6 (null = no longer in the game). */
@@ -126,16 +153,12 @@ export function migrate(raw: unknown, target = SAVE_VERSION, steps = migrations)
 
 /**
  * Decorations whose tile is no longer open ground (the island grids were pulled in from the rim, or a
- * building lot moved) go back into storage, so nothing stands off the edge or inside a building.
+ * building moved) go back into storage, so nothing stands off the edge or inside a building.
  */
 export function storeStrayDecorations(state: GameState): void {
   const open = new Set<string>();
   for (const i of ISLANDS) if (state.islands.includes(i.id)) for (const [x, y] of i.tiles) open.add(`${x},${y}`);
-  for (const b of BUILDINGS) {
-    if (!state.islands.includes(b.island)) continue;
-    const t = lotTile(b, DATA);
-    for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) open.delete(`${t.x + dx},${t.y + dy}`);
-  }
+  for (const t of Object.values(state.buildingSpots)) for (const [x, y] of footprint(t[0], t[1])) open.delete(`${x},${y}`);
   for (const d of state.decorations) {
     if (!d.tile) continue;
     const k = `${d.tile[0]},${d.tile[1]}`;
@@ -152,6 +175,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
+  if (!s.buildingSpots || typeof s.buildingSpots !== "object") throw new SaveError('Save is missing "buildingSpots".');
   for (const k of ["dragons", "discovered", "islands", "expeditions", "eggs", "builds", "decorations", "refining"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }

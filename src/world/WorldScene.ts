@@ -4,7 +4,7 @@ import { EGG_ART, eggArt, isEggReady } from "../core/breeding";
 import { DATA } from "../core/data";
 import { GoldError } from "../core/economy";
 import { habitats, islandAt, lovesDecoration } from "../core/habitats";
-import { BUILDINGS, buildingArt, buildFor, DECORATIONS, decorationArt, islandBuild, levelOf, lotTile, lotUnlocked, maxLevel, occupiedTiles, unlockableIslands } from "../core/buildings";
+import { BUILDINGS, buildingArt, buildFor, canPlaceBuilding, DECORATIONS, decorationArt, footprint, islandBuild, levelOf, maxLevel, occupiedTiles, spotOf, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
 import { FALLS, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
@@ -48,6 +48,9 @@ export class WorldScene extends Phaser.Scene {
   private opaque = new Map<string, { top: number; left: number; right: number }>();
   /** While placing a decoration, taps go here instead (tile coordinates). */
   placing: ((x: number, y: number) => void) | null = null;
+  /** While placing a building, taps go here instead: the top corner of the 2x2 under the finger. */
+  placingBuilding: ((x: number, y: number) => void) | null = null;
+  private ghost: { id: string; img: Phaser.GameObjects.Image; tiles: Phaser.GameObjects.Graphics } | null = null;
 
   constructor(private store: Store, private events_: WorldEvents) {
     super("world");
@@ -65,7 +68,6 @@ export class WorldScene extends Phaser.Scene {
     for (const ui of ["nest", "coin_bubble"]) this.load.image(`ui:${ui}`, `art/ui/${ui}.png`);
     for (const el of EGG_ART) this.load.image(`egg:${el}`, eggArt(el));
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
-    this.load.image("building:lot", buildingArt("lot", 0));
     this.load.image("building:construction", buildingArt("construction"));
     for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, decorationArt(d.id));
     for (const [id, s] of Object.entries(this.store.data.sprites)) {
@@ -194,29 +196,31 @@ export class WorldScene extends Phaser.Scene {
   /** Buildings, decorations and island signs follow the state. */
   private syncObjects(): void {
     const s = this.store.state;
-    const key = JSON.stringify([s.buildings, s.builds, s.decorations, s.islands]);
+    const key = JSON.stringify([s.buildings, s.buildingSpots, s.builds, s.decorations, s.islands]);
     if (key === this.objectsKey) return;
     this.objectsKey = key;
     this.map.setReserved(occupiedTiles(s, this.store.data));
 
+    // Buildings stand where the player put them; ones not built yet aren't on the map.
     for (const b of BUILDINGS) {
-      // Lots on locked islands appear once the island is unlocked.
-      if (!lotUnlocked(s, b)) {
+      const spot = spotOf(s, b.id);
+      const level = levelOf(s, b.id);
+      const job = buildFor(s, b.id);
+      if (!spot || (level === 0 && !job)) {
         this.buildingSprites.get(b.id)?.destroy();
         this.buildingSprites.delete(b.id);
         continue;
       }
-      const level = levelOf(s, b.id);
-      const tex = buildFor(s, b.id) ? "building:construction" : level === 0 ? "building:lot" : `building:${b.id}_${level}`;
-      const t = lotTile(b, this.store.data);
-      const bottom = tileToWorld(t.x + 2, t.y + 2);
+      const tex = job ? "building:construction" : `building:${b.id}_${level}`;
+      const bottom = tileToWorld(spot[0] + 2, spot[1] + 2);
       let img = this.buildingSprites.get(b.id);
       if (!img) {
-        img = this.add.image(bottom.x, bottom.y + 1, tex).setOrigin(0.5, 1);
-        // Sort by the footprint's middle, so dragons beside it are drawn in front.
-        img.setDepth(tileToWorld(t.x + 1, t.y + 1).y + 8);
+        img = this.add.image(0, 0, tex).setOrigin(0.5, 1);
         this.buildingSprites.set(b.id, img);
       } else if (img.texture.key !== tex) img.setTexture(tex);
+      img.setPosition(bottom.x, bottom.y + 1);
+      // Sort by the footprint's middle, so dragons beside it are drawn in front.
+      img.setDepth(tileToWorld(spot[0] + 1, spot[1] + 1).y + 8);
     }
 
     const placed = new Set<number>();
@@ -352,7 +356,8 @@ export class WorldScene extends Phaser.Scene {
     const s = this.store.state;
     const homes = habitats(s);
     const spots = this.map.roamableTiles();
-    const hatch = lotTile(BUILDINGS.find((b) => b.id === "hatchery")!, this.store.data);
+    const hs = spotOf(s, "hatchery") ?? islandDef("home").anchor;
+    const hatch = { x: hs[0], y: hs[1] };
     for (const d of dragons) {
       const island = homes.get(d.id)?.island ?? "home";
       // Decorations it loves on its island, which it likes to wander over to.
@@ -485,6 +490,58 @@ export class WorldScene extends Phaser.Scene {
     return this.toScreen(p.x, p.y);
   }
 
+  /**
+   * Preview a building at a spot while the player picks one: its tiles in green (fits) or red, and
+   * the building see-through on top. The building's real sprite fades while it's being moved.
+   */
+  showGhost(id: string, x: number, y: number): boolean {
+    const s = this.store.state;
+    const ok = canPlaceBuilding(s, this.map, id, x, y);
+    const level = levelOf(s, id);
+    const tex = level === 0 ? "building:construction" : `building:${id}_${level}`;
+    if (!this.ghost || this.ghost.id !== id) {
+      this.clearGhost();
+      this.ghost = { id, img: this.add.image(0, 0, tex).setOrigin(0.5, 1), tiles: this.add.graphics() };
+      this.buildingSprites.get(id)?.setAlpha(0.35);
+    }
+    const g = this.ghost;
+    g.img.setTexture(tex);
+    const bottom = tileToWorld(x + 2, y + 2);
+    g.img.setPosition(bottom.x, bottom.y + 1).setDepth(5e5 + 1).setAlpha(ok ? 0.75 : 0.5).setTint(ok ? 0xffffff : 0xff8080);
+    g.tiles.clear().setDepth(5e5 + 2);
+    const colour = ok ? 0x7ee07e : 0xff5a5a;
+    const taken = occupiedTiles(s, undefined, id);
+    for (const [tx, ty] of footprint(x, y)) {
+      const t = this.map.tile(tx, ty);
+      const fine = !!t && !t.object && !taken.has(`${tx},${ty}`);
+      const c = fine ? colour : 0xff5a5a;
+      const p = [tileToWorld(tx, ty), tileToWorld(tx + 1, ty), tileToWorld(tx + 1, ty + 1), tileToWorld(tx, ty + 1)];
+      g.tiles.fillStyle(c, 0.3).fillPoints(p, true).lineStyle(1.5, c, 1).strokePoints(p, true);
+    }
+    return ok;
+  }
+
+  clearGhost(): void {
+    if (!this.ghost) return;
+    this.buildingSprites.get(this.ghost.id)?.setAlpha(1);
+    this.ghost.img.destroy();
+    this.ghost.tiles.destroy();
+    this.ghost = null;
+  }
+
+  /** A good first suggestion for a new building: the open 2x2 nearest the middle of the screen. */
+  suggestSpot(id: string): [number, number] | null {
+    const cam = this.cameras.main;
+    const c = worldToTile(cam.midPoint.x, cam.midPoint.y);
+    let best: [number, number] | null = null, bestD = Infinity;
+    for (const t of this.map.tiles) {
+      if (!canPlaceBuilding(this.store.state, this.map, id, t.x, t.y)) continue;
+      const d = (t.x + 1 - c.x) ** 2 + (t.y + 1 - c.y) ** 2;
+      if (d < bestD) (best = [t.x, t.y]), (bestD = d);
+    }
+    return best;
+  }
+
   get baseMap(): IslandMap {
     return this.map;
   }
@@ -518,6 +575,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private tap(wx: number, wy: number): void {
+    if (this.placingBuilding) {
+      // The footprint's middle is the grid corner nearest the finger.
+      const t = worldToTile(wx, wy);
+      this.placingBuilding(Math.round(t.x) - 1, Math.round(t.y) - 1);
+      return;
+    }
     if (this.placing) {
       const t = worldToTile(wx, wy);
       this.placing(Math.floor(t.x), Math.floor(t.y));

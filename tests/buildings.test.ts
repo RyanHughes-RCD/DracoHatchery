@@ -5,12 +5,15 @@ import {
   BuildError,
   DECORATIONS,
   buyDecoration,
-  lotUnlocked,
+  buildingUnlocked,
   canPlaceAt,
+  canPlaceBuilding,
+  footprint,
+  placeBuilding,
   completeBuilds,
   effects,
   levelOf,
-  lotTiles,
+  startSpot,
   maxLevel,
   placeDecoration,
   startUnlockIsland,
@@ -28,6 +31,13 @@ import { migrate } from "../src/core/save";
 import { newGame } from "../src/core/state";
 
 const B = DATA.balance;
+
+/** An open spot for a building on the player's islands (as startUpgrade's `at`). */
+function spotFor(s: ReturnType<typeof newGame>, id: string) {
+  const map = new IslandMap(s.islands);
+  const t = map.tiles.find((t) => canPlaceBuilding(s, map, id, t.x, t.y))!;
+  return { x: t.x, y: t.y, map };
+}
 const E = new Elements(DATA);
 const HOUR = 3_600_000;
 const rich = (seed = 1) => {
@@ -51,16 +61,21 @@ describe("building data", () => {
         expect(b.levels[l]?.minutes, `${b.id} ${l}`).toBeGreaterThan(0);
         for (const id of Object.keys(b.levels[l]?.cost?.items ?? {})) expect(isItem(id), id).toBe(true);
       }
+      // Buildings you start with stand on their island; the rest wait for the player to place them.
+      const spot = startSpot(b);
+      expect(!!spot, b.id).toBe(b.startLevel > 0);
+      expect(s.buildingSpots[b.id] ?? null).toEqual(spot);
+      if (!spot) continue;
       const island = new Set(islandDef(b.island).tiles.map(([x, y]) => `${x},${y}`));
-      for (const [x, y] of lotTiles(b, DATA)) {
+      for (const [x, y] of footprint(spot[0], spot[1])) {
         expect(seen.has(`${x},${y}`), `${b.id} overlaps`).toBe(false);
         expect(island.has(`${x},${y}`), `${b.id} is off ${b.island}`).toBe(true);
         seen.add(`${x},${y}`);
       }
     }
-    // The base buildings, the Woodcutting Station and the Cookery are on the home island; the
-    // other stations wait on islets you unlock.
-    const inClearing = BUILDINGS.filter((b) => lotUnlocked(s, b)).map((b) => b.id).sort();
+    // The base buildings, the Woodcutting Station and the Cookery can be built from the start; the
+    // other stations need islets you unlock.
+    const inClearing = BUILDINGS.filter((b) => buildingUnlocked(s, b)).map((b) => b.id).sort();
     expect(inClearing).toEqual(["cookery", "expedition_gate", "gene_pool", "hatchery", "nest", "storehouse", "woodcutting"]);
     // Every station is built by the player.
     for (const id of ["woodcutting", "cookery", "smelter", "gem_refinery", "leatherworks", "bonecarver"]) expect(levelOf(s, id)).toBe(0);
@@ -105,8 +120,10 @@ describe("upgrades", () => {
   it("refuses when you can't afford it or it's maxed", () => {
     const s = newGame(DATA, 0, 1);
     s.gold = 0;
-    expect(() => startUpgrade(s, "storehouse", 0)).toThrow(/100 gold, 4 Green Wood Plank/);
+    expect(() => startUpgrade(s, "storehouse", 0)).toThrow(/Pick a spot/);
+    expect(() => startUpgrade(s, "storehouse", 0, spotFor(s, "storehouse"))).toThrow(/100 gold, 4 Green Wood Plank/);
     expect(s.builds).toEqual([]);
+    expect(s.buildingSpots.storehouse).toBeUndefined();
     const r = rich();
     r.buildings.gene_pool = 4;
     expect(() => startUpgrade(r, "gene_pool", 0)).toThrow(BuildError);
@@ -148,7 +165,11 @@ describe("islands", () => {
     completeBuilds(s, job.doneAt);
     expect(s.islands).toContain("mossy_islet");
     expect(unlockableIslands(s)).toContain("crystal_ruins");
-    expect(() => startUpgrade(s, "smelter", job.doneAt)).not.toThrow();
+    // The smelter needs Mossy Islet unlocked, but it can then stand on any island you own.
+    const home = new IslandMap(["home"]);
+    const t = home.tiles.find((t) => canPlaceBuilding(s, home, "smelter", t.x, t.y))!;
+    expect(() => startUpgrade(s, "smelter", job.doneAt, { x: t.x, y: t.y, map: new IslandMap(s.islands) })).not.toThrow();
+    expect(s.buildingSpots.smelter).toEqual([t.x, t.y]);
   });
 
   it("every island's price fits under the Storehouse cap and uses real items", () => {
@@ -170,6 +191,54 @@ describe("islands", () => {
   });
 });
 
+describe("placing buildings", () => {
+  it("goes on any open 2x2 of your islands, paying only once it fits", () => {
+    const s = rich();
+    const map = new IslandMap(s.islands);
+    const [hx, hy] = s.buildingSpots.hatchery;
+    // On top of the Hatchery, half off it, or out in the sky: no.
+    expect(canPlaceBuilding(s, map, "storehouse", hx, hy)).toBe(false);
+    expect(canPlaceBuilding(s, map, "storehouse", hx + 1, hy + 1)).toBe(false);
+    expect(canPlaceBuilding(s, map, "storehouse", 0, 0)).toBe(false);
+    const gold = s.gold;
+    expect(() => startUpgrade(s, "storehouse", 0, { x: hx, y: hy, map })).toThrow(/doesn't fit/);
+    expect(s.gold).toBe(gold);
+    const at = spotFor(s, "storehouse");
+    startUpgrade(s, "storehouse", 0, at);
+    expect(s.gold).toBeLessThan(gold);
+    expect(s.buildingSpots.storehouse).toEqual([at.x, at.y]);
+    // A decoration can't go inside it.
+    const d = buyDecoration(s, "lantern");
+    expect(() => placeDecoration(s, d.id, at.x + 1, at.y + 1, map, DATA)).toThrow(/doesn't fit/);
+  });
+
+  it("moves a building, even a step over onto its own old tiles", () => {
+    const s = rich();
+    const map = new IslandMap(s.islands);
+    const [x, y] = s.buildingSpots.nest;
+    const step = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => canPlaceBuilding(s, map, "nest", x + dx, y + dy))!;
+    placeBuilding(s, "nest", x + step[0], y + step[1], map);
+    expect(s.buildingSpots.nest).toEqual([x + step[0], y + step[1]]);
+    expect(() => placeBuilding(s, "nest", ...s.buildingSpots.hatchery, map)).toThrow(/doesn't fit/);
+  });
+
+  it("keeps what v10 saves had built on its old lot", () => {
+    const v = newGame(DATA, 0, 2) as unknown as Record<string, unknown>;
+    delete v.buildingSpots;
+    v.version = 10;
+    v.buildings = { ...(v.buildings as object), woodcutting: 1, smelter: 0 };
+    v.builds = [{ id: 1, kind: "building", building: "cookery", toLevel: 1, startAt: 0, doneAt: 10 }];
+    const out = migrate(v);
+    expect(out.version).toBe(11);
+    const home = islandDef("home").anchor;
+    expect(out.buildingSpots.woodcutting).toEqual([home[0] - 4, home[1] + 3]);
+    expect(out.buildingSpots.cookery).toEqual([home[0] + 4, home[1]]);
+    expect(out.buildingSpots.hatchery).toEqual([home[0] - 1, home[1] - 4]);
+    expect(out.buildingSpots.smelter).toBeUndefined();
+    expect(out.buildingSpots.storehouse).toBeUndefined();
+  });
+});
+
 describe("decorations", () => {
   it("are bought, placed on free island tiles only, and add gold per hour", () => {
     const s = rich();
@@ -177,7 +246,7 @@ describe("decorations", () => {
     const before = goldPerHour(s, B);
     const d = buyDecoration(s, "lantern");
     expect(goldPerHour(s, B)).toBe(before); // not placed yet
-    const [lx, ly] = lotTiles(BUILDINGS[0], DATA)[0];
+    const [lx, ly] = s.buildingSpots[BUILDINGS[0].id]!;
     expect(canPlaceAt(s, map, DATA, lx, ly)).toBe(false);
     expect(canPlaceAt(s, map, DATA, 0, 0)).toBe(false); // open sky
     const free = map.tiles.find((t) => canPlaceAt(s, map, DATA, t.x, t.y))!;
@@ -244,7 +313,7 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(10);
+    expect(out.version).toBe(11);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
@@ -261,7 +330,7 @@ describe("passive gold", () => {
       { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
     ];
     const out = migrate(v);
-    expect(out.version).toBe(10);
+    expect(out.version).toBe(11);
     expect(out.islands).toEqual(["home", "mossy_islet"]);
     expect("clearedPlots" in out).toBe(false);
     expect(out.decorations[0].tile).toBeNull();

@@ -31,7 +31,7 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   spare generated icons for future items.
 - **Buildings and decorations** are drawn at the islands' pixel density (shown at 2x): one PNG per building level in
   `assets-source/buildings/art/` (`<id>_<level>.png`, plus `lot.png` and `construction.png`) and one per decoration
-  in `assets-source/decorations/` (`<id>.png`). The build scales them 2x and stands each on its lot or tile; anything
+  in `assets-source/decorations/` (`<id>.png`). The build scales them 2x and stands each on its 2x2 spot or tile; anything
   without art uses its placeholder in `public/art/`.
 - **Islands** live in `assets-source/islands/`: island art in `art/` (drawn at 2x in the game), and `layout.json`
   with where each island sits, the outline of its flat top and which islands neighbour each other. After changing either, run
@@ -51,7 +51,7 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 Expeditions only bring back raw loot. Refining stations turn it into what the game actually uses:
 planks, ingots, cut gems, leather and trinkets pay for buildings and decorations, and cooked dishes are the
 only dragon food. Every building level costs refined goods of a rarer tier (level 1 common, 2 uncommon,
-3 rare). All six stations are built by the player; four of their lots are on islets you unlock first. The plan, item list, recipes and missing sprites are in `docs/DracoHatchery-Refining-Plan.xlsx`.
+3 rare). All six stations are built by the player, who picks where each goes (any open 2x2 patch on an island they own); four of them need an islet unlocked first. Built buildings can be moved from their sheet. The plan, item list, recipes and missing sprites are in `docs/DracoHatchery-Refining-Plan.xlsx`.
 
 ## Where things are
 
@@ -67,7 +67,7 @@ only dragon food. Every building level costs refined goods of a rarer tier (leve
 | `src/data/sounds.json` | Sound hooks: which sound each game moment plays (a file in `public/audio/` or a small synthesised chiptune sound), volumes, optional music track |
 | `src/data/tutorial.json` | The first-time tutorial's steps: text, what each points at, and the action that moves it on |
 | `src/data/names.json` | Names offered to newly hatched dragons |
-| `src/data/buildings.json` | Buildings and refining stations (island and lot, levels, upgrade costs and times, effects), decorations (cost, gold, biomes that love them) |
+| `src/data/buildings.json` | Buildings and refining stations (the island each needs, starting spots, levels, upgrade costs and times, effects), decorations (cost, gold, biomes that love them) |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |

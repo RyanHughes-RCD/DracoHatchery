@@ -17,11 +17,13 @@ import {
   effects,
   levelOf,
   islandBuild,
-  lotUnlocked,
+  buildingUnlocked,
   maxLevel,
   nextLevel,
+  placeBuilding,
   placeDecoration,
   putAwayDecoration,
+  spotOf,
   startUnlockIsland,
   startUpgrade,
   unlockableIslands,
@@ -59,8 +61,9 @@ function live(store: Store): GameState {
   return { ...store.state, gold: store.goldNow() };
 }
 
+/** A building's picture at a level; one not built yet shows what level 1 will look like. */
 function buildingImg(id: string, level: number): string {
-  return BASE + buildingArt(id, level);
+  return BASE + buildingArt(id, Math.max(level, 1));
 }
 
 function jobName(b: Build): string {
@@ -181,13 +184,13 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
         : !next
           ? "Highest level"
           : level === 0
-            ? !lotUnlocked(s, def) ? `Unlock ${islandDef(def.island).name} first` : canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
+            ? !buildingUnlocked(s, def) ? `Unlock ${islandDef(def.island).name} first` : canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
             : canAfford(s, next.cost ?? {}) ? "Upgrade ready" : `Next: level ${level + 1}`;
       return h(
         "button",
         { class: `type-row ${next && !job && canAfford(s, next.cost ?? {}) ? "ready" : ""}`, onclick: () => (close(), openBuilding(store, world, def.id)) },
         h("img", { class: "pixel building-thumb", src: buildingImg(def.id, level), alt: "", width: 64, height: 64 }),
-        h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, def.name, h("span", { class: "level-tag" }, level === 0 ? "Empty lot" : `Lv ${level}`)), h("div", { class: "trip-status" }, status)),
+        h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, def.name, h("span", { class: "level-tag" }, level === 0 ? "Not built" : `Lv ${level}`)), h("div", { class: "trip-status" }, status)),
       );
     });
 
@@ -265,7 +268,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
   const sig = () => {
     const s = live(store);
     const n = nextLevel(s, id);
-    return JSON.stringify([levelOf(s, id), s.builds.map((b) => b.id), n ? canAfford(s, n.cost ?? {}) : null]);
+    return JSON.stringify([levelOf(s, id), s.builds.map((b) => b.id), n ? canAfford(s, n.cost ?? {}) : null, spotOf(s, id)]);
   };
   liveSheet(store, def.name, sig, (content, close) => {
     const s = live(store);
@@ -284,7 +287,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
     let upgrade: HTMLElement;
     if (job) upgrade = h("div", { class: "stack tight" }, h("h3", {}, `Building level ${job.toLevel}`), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     else if (!next) upgrade = h("p", { class: "hint" }, `${def.name} is at its highest level.`);
-    else if (!lotUnlocked(s, def)) upgrade = h("p", { class: "hint" }, `This lot is on ${islandDef(def.island).name}. Tap that island and unlock it first.`);
+    else if (!buildingUnlocked(s, def)) upgrade = h("p", { class: "hint" }, `Unlock ${islandDef(def.island).name} to build this. Tap that island to see what it takes.`);
     else {
       const afford = canAfford(s, next.cost ?? {});
       const free = builderFree(s);
@@ -303,6 +306,8 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
               class: "btn big",
               disabled: !afford || !free,
               onclick: () => {
+                // A new building needs a spot first: the sheet closes and the player picks one.
+                if (!spotOf(s, id)) return (close(), beginBuildingPlacement(store, world, id, "build"));
                 try {
                   store.update((st) => startUpgrade(st, id, store.now()));
                 } catch (e) {
@@ -313,7 +318,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
                 toast(`Building started! Back at ${clockTime(store.now() + (next.minutes ?? 0) * 60_000)}.`);
               },
             },
-            level === 0 ? `Build · ${durationText(next.minutes ?? 0)}` : `Upgrade · ${durationText(next.minutes ?? 0)}`,
+            level === 0 && !spotOf(s, id) ? "Choose a spot" : level === 0 ? `Build · ${durationText(next.minutes ?? 0)}` : `Upgrade · ${durationText(next.minutes ?? 0)}`,
           ),
         ),
       );
@@ -327,6 +332,9 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
         h("div", { class: "info" }, h("div", { class: "sub" }, h("span", { class: "chip" }, level === 0 ? "Not built" : `Level ${level} of ${maxLevel(def)}`)), h("p", { class: "hint" }, def.description)),
       ),
       ...(action ? [h("button", { class: "btn secondary", onclick: () => (close(), action[1]()) }, action[0])] : []),
+      ...(level > 0 || job
+        ? [h("button", { class: "btn secondary", onclick: () => (close(), beginBuildingPlacement(store, world, id, "move")) }, spotOf(s, id) ? "Move it" : "Place it")]
+        : []),
       h("h3", { class: "section-title" }, next ? "What it does (now → next level)" : "What it does"),
       effectTable(store, id, level),
       upgrade,
@@ -350,7 +358,7 @@ export function openIsland(store: Store, id: string): void {
     const intro = h(
       "p",
       {},
-      `A ${biomeName(isl.biome)} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Its lots: ${here.join(", ")}.` : ""}${fans ? ` ${fans} dragons love it here.` : ""}`,
+      `A ${biomeName(isl.biome)} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Unlocking it lets you build: ${here.join(", ")}.` : ""}${fans ? ` ${fans} dragons love it here.` : ""}`,
     );
     if (s.islands.includes(id)) return content.replaceChildren(intro, h("p", { class: "hint" }, "This island is yours."));
     if (job) return content.replaceChildren(intro, h("h3", {}, "Unlocking"), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
@@ -428,6 +436,8 @@ export function beginPlacement(store: Store, world: WorldScene, id: number): voi
   if (!d) return;
   document.querySelector(".place-banner")?.remove();
   const def = decoration(d.type);
+  world.placingBuilding = null;
+  world.clearGhost();
   const end = () => {
     banner.remove();
     world.placing = null;
@@ -460,6 +470,67 @@ export function beginPlacement(store: Store, world: WorldScene, id: number): voi
     end();
     toast(`${def.name} placed!`);
   };
+}
+
+/**
+ * Pick where a building goes: a preview follows your taps (green fits, red doesn't), and the
+ * banner's button builds it there (paying then) or moves it.
+ */
+export function beginBuildingPlacement(store: Store, world: WorldScene, id: string, mode: "build" | "move"): void {
+  document.querySelector(".place-banner")?.remove();
+  world.placing = null;
+  world.placingBuilding = null;
+  world.clearGhost();
+  const def = building(id);
+  const level = levelOf(store.state, id);
+  let spot: [number, number] | null = mode === "move" ? spotOf(store.state, id) : null;
+  if (!spot) spot = world.suggestSpot(id);
+  const end = () => {
+    banner.remove();
+    world.placingBuilding = null;
+    world.clearGhost();
+  };
+  const minutes = nextLevel(store.state, id)?.minutes ?? 0;
+  const confirm = h(
+    "button",
+    {
+      class: "btn small",
+      onclick: () => {
+        if (!spot) return;
+        const [x, y] = spot;
+        try {
+          if (mode === "build") store.update((st) => startUpgrade(st, id, store.now(), { x, y, map: world.baseMap }));
+          else store.update((st) => placeBuilding(st, id, x, y, world.baseMap));
+        } catch (e) {
+          if (e instanceof BuildError) return toast(e.message, "error", 2200);
+          throw e;
+        }
+        end();
+        if (mode === "build") {
+          sfx("build");
+          toast(`Building started! Back at ${clockTime(store.now() + minutes * 60_000)}.`);
+        } else toast(`${def.name} moved.`);
+      },
+    },
+    mode === "build" ? "Build here" : "Move here",
+  ) as HTMLButtonElement;
+  const banner = h(
+    "div",
+    { class: "place-banner", role: "status" },
+    h("img", { class: "pixel", src: buildingImg(id, Math.max(level, 1)), alt: "", width: 40, height: 40, style: "object-fit: contain" }),
+    h("span", {}, `Tap the ground where the ${def.name} should go.`),
+    h("div", { class: "place-buttons" }, h("button", { class: "btn small secondary", onclick: () => (end(), toast(mode === "build" ? `${def.name} is waiting in Build.` : "Left where it was.")) }, "Cancel"), confirm),
+  );
+  document.getElementById("ui")!.append(banner);
+  const show = () => {
+    confirm.disabled = !spot || !world.showGhost(id, spot[0], spot[1]);
+  };
+  world.placingBuilding = (x, y) => {
+    spot = [x, y];
+    show();
+  };
+  if (spot) show();
+  else confirm.disabled = true;
 }
 
 /** Which dragons love a decoration: a chip per biome (or "Every dragon"). */

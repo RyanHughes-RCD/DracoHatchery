@@ -13,7 +13,7 @@ describe("found loot", () => {
     s.version = 8;
     s.inventory = { acorn: 3, venison: 0 };
     const out = migrate(s);
-    expect(out.version).toBe(10);
+    expect(out.version).toBe(11);
     expect(out.foundItems).toEqual(["acorn"]);
   });
 });

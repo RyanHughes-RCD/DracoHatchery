@@ -1,5 +1,5 @@
 // Refining: an overview of every station, and each station's jobs and recipes.
-import { BUILDINGS, building, buildingArt, buildFor, levelOf, lotUnlocked, maxLevel } from "../core/buildings";
+import { BUILDINGS, building, buildingArt, buildFor, levelOf, buildingUnlocked, maxLevel } from "../core/buildings";
 import { islandDef } from "../core/map";
 import { item, itemIcon, RARITY_COLORS } from "../core/items";
 import {
@@ -31,7 +31,7 @@ const BASE = import.meta.env.BASE_URL;
 export const STATIONS = BUILDINGS.filter((b) => isStation(b.id));
 
 function art(id: string, level: number): string {
-  return BASE + buildingArt(id, level);
+  return BASE + buildingArt(id, Math.max(level, 1));
 }
 
 function shortTime(ms: number): string {
@@ -65,7 +65,7 @@ function jobRow(job: RefineJob): HTMLElement {
 export function openRefining(store: Store, world: WorldScene): void {
   const sig = () => {
     const s = store.state;
-    return JSON.stringify([STATIONS.map((b) => [levelOf(s, b.id), !!buildFor(s, b.id), lotUnlocked(s, b), hasWorkFor(s, b.id)]), s.refining.map((j) => j.id)]);
+    return JSON.stringify([STATIONS.map((b) => [levelOf(s, b.id), !!buildFor(s, b.id), buildingUnlocked(s, b), hasWorkFor(s, b.id)]), s.refining.map((j) => j.id)]);
   };
   liveSheet(store, "Refine", sig, (content, close) => {
     const s = store.state;
@@ -77,9 +77,9 @@ export function openRefining(store: Store, world: WorldScene): void {
         level === 0
           ? buildFor(s, def.id)
             ? h("span", {}, "Being built · ", until(buildFor(s, def.id)!.doneAt))
-            : lotUnlocked(s, def)
+            : buildingUnlocked(s, def)
               ? "Not built yet. Tap to build it."
-              : `Its lot is on ${islandDef(def.island).name}. Unlock that island first.`
+              : `Unlock ${islandDef(def.island).name} to build it.`
           : jobs.length
             ? `${jobs.length} of ${slots} jobs running`
             : hasWorkFor(s, def.id)

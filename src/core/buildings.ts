@@ -37,9 +37,10 @@ export interface BuildingDef {
   id: string;
   name: string;
   description: string;
-  /** Island the lot is on, and the lot's top corner in tiles from that island's middle tile. */
+  /** Island that has to be unlocked before it can be built (it can then go on any island you own). */
   island: string;
-  lot: [number, number];
+  /** Where a building you start with stands in a new game: its top corner in tiles from that island's middle tile. */
+  lot?: [number, number];
   startLevel: number;
   action?: "breed" | "nest" | "explore" | "bag" | "refine";
   /** levels[n] = level n; null where the building can't be at that level. */
@@ -134,35 +135,67 @@ export function effects(state: GameState): Effects {
   return out as Effects;
 }
 
-// ------------------------------------------------------------------ lots and tiles
+// ------------------------------------------------------------------ spots and tiles
 
-/** Top corner tile of a building's 2x2 footprint. */
-export function lotTile(b: BuildingDef, _data?: GameData): { x: number; y: number } {
-  const [ax, ay] = islandDef(b.island).anchor;
-  return { x: ax + b.lot[0], y: ay + b.lot[1] };
-}
-
-export function lotTiles(b: BuildingDef, data: GameData): [number, number][] {
-  const t = lotTile(b, data);
+/** The 2x2 footprint whose top corner is (x, y). */
+export function footprint(x: number, y: number): [number, number][] {
   return [
-    [t.x, t.y],
-    [t.x + 1, t.y],
-    [t.x, t.y + 1],
-    [t.x + 1, t.y + 1],
+    [x, y],
+    [x + 1, y],
+    [x, y + 1],
+    [x + 1, y + 1],
   ];
 }
 
-/** A lot can be built on once its island is unlocked. */
-export function lotUnlocked(state: GameState, b: BuildingDef): boolean {
+/** Where a building you start with stands in a new game (absolute top tile), or null. */
+export function startSpot(b: BuildingDef): [number, number] | null {
+  if (!b.lot || b.startLevel < 1) return null;
+  const [ax, ay] = islandDef(b.island).anchor;
+  return [ax + b.lot[0], ay + b.lot[1]];
+}
+
+export function startBuildingSpots(): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {};
+  for (const b of BUILDINGS) {
+    const t = startSpot(b);
+    if (t) out[b.id] = t;
+  }
+  return out;
+}
+
+/** Top corner tile of a building's footprint, or null until the player has placed it. */
+export function spotOf(state: GameState, id: string): [number, number] | null {
+  return state.buildingSpots[id] ?? null;
+}
+
+/** A building can be built once the island it needs is unlocked. */
+export function buildingUnlocked(state: GameState, b: BuildingDef): boolean {
   return state.islands.includes(b.island);
 }
 
-/** Tiles taken by buildings (built or not) and placed decorations. */
-export function occupiedTiles(state: GameState, data: GameData): Set<string> {
+/** Tiles taken by placed buildings and decorations, leaving out one building (when moving it). */
+export function occupiedTiles(state: GameState, _data?: GameData, except?: string): Set<string> {
   const out = new Set<string>();
-  for (const b of BUILDINGS) for (const [x, y] of lotTiles(b, data)) out.add(`${x},${y}`);
+  for (const [id, t] of Object.entries(state.buildingSpots)) if (id !== except && t) for (const [x, y] of footprint(t[0], t[1])) out.add(`${x},${y}`);
   for (const d of state.decorations) if (d.tile) out.add(`${d.tile[0]},${d.tile[1]}`);
   return out;
+}
+
+/** Can building `id` stand with its top corner at (x, y)? All four tiles open ground on your islands. */
+export function canPlaceBuilding(state: GameState, map: IslandMap, id: string, x: number, y: number): boolean {
+  const taken = occupiedTiles(state, undefined, id);
+  return footprint(x, y).every(([tx, ty]) => {
+    const t = map.tile(tx, ty);
+    return !!t && !t.object && !taken.has(`${tx},${ty}`);
+  });
+}
+
+const NO_ROOM = "It doesn't fit there. Pick an open 2x2 patch on one of your islands.";
+
+/** Move a building (or give an unplaced one its spot). */
+export function placeBuilding(state: GameState, id: string, x: number, y: number, map: IslandMap): void {
+  if (!canPlaceBuilding(state, map, id, x, y)) throw new BuildError(NO_ROOM);
+  state.buildingSpots[id] = [x, y];
 }
 
 // ------------------------------------------------------------------ costs
@@ -211,14 +244,22 @@ export function nextLevel(state: GameState, id: string): LevelDef | null {
   return l < maxLevel(b) ? b.levels[l + 1] : null;
 }
 
-export function startUpgrade(state: GameState, id: string, now: number): Build {
+/**
+ * Start building or upgrading. A building that has no spot yet needs `at`: the top corner tile
+ * the player picked, checked against `map`.
+ */
+export function startUpgrade(state: GameState, id: string, now: number, at?: { x: number; y: number; map: IslandMap }): Build {
   const b = building(id);
   const next = nextLevel(state, id);
   if (!next) throw new BuildError(`${b.name} is already at its highest level.`);
   if (buildFor(state, id)) throw new BuildError(`${b.name} is already being built.`);
-  if (!lotUnlocked(state, b)) throw new BuildError(`Unlock ${islandDef(b.island).name} first.`);
+  if (!buildingUnlocked(state, b)) throw new BuildError(`Unlock ${islandDef(b.island).name} first.`);
   if (!builderFree(state)) throw new BuildError("Your builder is busy. Wait for the current job to finish.");
+  if (at) {
+    if (!canPlaceBuilding(state, at.map, id, at.x, at.y)) throw new BuildError(NO_ROOM);
+  } else if (!spotOf(state, id)) throw new BuildError(`Pick a spot for the ${b.name} first.`);
   pay(state, next.cost ?? {});
+  if (at) state.buildingSpots[id] = [at.x, at.y];
   const build: Build = { id: state.nextBuildId++, kind: "building", building: id, toLevel: levelOf(state, id) + 1, startAt: now, doneAt: now + (next.minutes ?? 0) * 60_000 };
   state.builds.push(build);
   return build;
