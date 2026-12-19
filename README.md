@@ -1,6 +1,6 @@
 # DracoHatchery
 
-A cosy mobile web game: breed dragons, send them on expeditions, and grow a hatchery in an isometric forest.
+A cosy mobile web game: breed dragons, send them on expeditions, and grow a hatchery on a chain of floating sky islands.
 Built with Phaser 3, Vite and TypeScript. Deployed to GitHub Pages on every push to `main`.
 
 **Play:** https://ryanhughes-rcd.github.io/DracoHatchery/ (on iPhone: Share → Add to Home Screen)
@@ -27,8 +27,13 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 - **Item icons** come from one sheet per expedition type in `assets-source/items/` (8×8 grids of 24 or 32 px cells).
   `manifest.json` there maps each item id to `[sheet, cell]` (cells count row by row from 0). Items not mapped use
   their placeholder in `public/art/items/`.
-- **Trees** come from the sheets in `assets-source/trees/`. `manifest.json` there lists the forest trees (with how common
-  each is) and the trees sold as decorations. Each tree is cropped automatically and stands on the base of its trunk.
+- **Trees** come from the sheets in `assets-source/trees/`. `manifest.json` there lists the trees sold as decorations.
+  Each tree is cropped automatically and stands on the base of its trunk.
+- **Islands** live in `assets-source/islands/`: island art in `art/` (drawn at 2x in the game), and `layout.json`
+  with where each island sits, the outline of its flat top and the bridges. After changing either, run
+  `python3 scripts/islands/layout.py` (needs Pillow and numpy). It fits the tile grid onto each flat top, lines every
+  island up with one shared grid, and draws the bridges and grid overlays; commit what it writes. Names, biomes and
+  unlock costs are in `src/data/islands.json`.
 - The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
 
 ## Refining
@@ -36,25 +41,25 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
 Expeditions only bring back raw loot. Refining stations turn it into what the game actually uses:
 planks, ingots, cut gems, leather and trinkets pay for buildings and decorations, and cooked dishes are the
 only dragon food. Every building level costs refined goods of a rarer tier (level 1 common, 2 uncommon,
-3 rare). All six stations are built by the player; four of their lots are out in the forest and appear once
-that plot is cleared. The plan, item list, recipes and missing sprites are in `docs/DracoHatchery-Refining-Plan.xlsx`.
+3 rare). All six stations are built by the player; four of their lots are on islets you unlock first. The plan, item list, recipes and missing sprites are in `docs/DracoHatchery-Refining-Plan.xlsx`.
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| `src/data/balance.json` | Every tunable number (stats, odds, map, camera, timings) |
+| `src/data/balance.json` | Every tunable number (stats, odds, camera, timings) |
 | `src/data/element-affinities.json` | How each element biases dragon stats |
 | `src/data/items.json` | Every item: raw loot (and the station that refines it), refined goods, and food (nutrition, favourite stat) |
 | `src/data/refining.json` | Refining stations (jobs at once, speed per level) and every recipe; recipe tier sets the station level it needs |
 | `src/data/expeditions.json` | The five expedition types: encounter text templates and loot tables |
+| `src/data/islands.json` | The floating islands: names, biomes, which start unlocked, unlock cost and time |
 | `src/data/names.json` | Names offered to newly hatched dragons |
-| `src/data/buildings.json` | Buildings and refining stations (lots, levels, upgrade costs and times, effects), forest plot clearing, decorations |
+| `src/data/buildings.json` | Buildings and refining stations (island and lot, levels, upgrade costs and times, effects), decorations |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |
 | `src/game/` | Live store and IndexedDB persistence |
-| `src/world/` | Phaser rendering: isometric map, camera gestures, wandering dragons |
+| `src/world/` | Phaser rendering: islands, camera gestures, wandering dragons |
 | `src/ui/` | HTML overlay UI |
 | `scripts/` | Build-time converters (spreadsheet, sprites) and the placeholder art generator |
 

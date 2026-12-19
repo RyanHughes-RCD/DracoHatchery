@@ -1,20 +1,18 @@
-// The isometric forest base: ground, trees, buildings, decorations and wandering dragons.
+// The floating islands: island art, bridges, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { isEggReady } from "../core/breeding";
-import { BUILDINGS, buildingArt, buildFor, clearablePlots, DECORATIONS, decorationArt, levelOf, lotCleared, lotTile, maxLevel, occupiedTiles } from "../core/buildings";
+import { BUILDINGS, buildingArt, buildFor, DECORATIONS, decorationArt, islandBuild, levelOf, lotTile, lotUnlocked, maxLevel, occupiedTiles, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
-import { BaseMap, GROUND_TILES, TILE_H, TILE_W, TREE_VARIANTS, tileToWorld, worldToTile } from "../core/map";
+import { BRIDGES, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
 import { createDragonAnims, DragonActor, dragonAnimTextureKey, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
-
-const DECOR = ["bush", "flowers", "rock", "mushroom"];
 
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
   onBuilding: (id: string) => void;
   onDecoration: (id: number) => void;
-  onPlot: (plot: string) => void;
+  onIsland: (id: string) => void;
 }
 
 /** Something tappable in the world, drawn at `depth`. */
@@ -24,7 +22,7 @@ interface Hit {
 }
 
 export class WorldScene extends Phaser.Scene {
-  private map!: BaseMap;
+  private map!: IslandMap;
   private actors = new Map<number, DragonActor>();
   private marker!: Phaser.GameObjects.Image;
   private selectedId: number | null = null;
@@ -33,7 +31,9 @@ export class WorldScene extends Phaser.Scene {
   private builtKey = "";
   private buildingSprites = new Map<string, Phaser.GameObjects.Image>();
   private decorSprites = new Map<number, Phaser.GameObjects.Image>();
-  private signs = new Map<string, Phaser.GameObjects.Image>();
+  private signs = new Map<string, Phaser.GameObjects.Container>();
+  private islandSprites = new Map<string, Phaser.GameObjects.Image>();
+  private gridSprites = new Map<string, Phaser.GameObjects.Image>();
   private eggs: Phaser.GameObjects.Image[] = [];
   private eggsKey = "";
   private objectsKey = "";
@@ -47,9 +47,9 @@ export class WorldScene extends Phaser.Scene {
 
   preload(): void {
     this.load.setPath(import.meta.env.BASE_URL);
-    for (const g of GROUND_TILES) this.load.image(`tile:${g}`, `generated/tiles/${g}.png`);
-    for (const t of TREE_VARIANTS) this.load.image(`tree:${t}`, `generated/trees/${t}.png`);
-    for (const d of DECOR) this.load.image(`decor:${d}`, `art/decor/${d}.png`);
+    for (const a of [...ISLAND_ARTS, "cloud"]) this.load.image(`island:${a}`, `generated/islands/${a}.png`);
+    for (const i of ISLANDS) this.load.image(`grid:${i.id}`, `generated/islands/grid_${i.id}.png`);
+    for (const b of BRIDGES) this.load.image(`bridge:${b.file}`, `generated/islands/bridge_${b.file}.png`);
     for (const fx of ["shadow", "select", "heart", "egg", "plot_sign", "zzz"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
     this.load.image("building:lot", "art/buildings/lot.png");
@@ -72,9 +72,9 @@ export class WorldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setRoundPixels(true);
     cam.setZoom(Phaser.Math.Clamp(Math.round(this.dpr * cfg.startZoom), minZoom, maxZoom));
-    const c = this.map.centre();
-    const cw = tileToWorld(c.x, c.y);
-    cam.centerOn(cw.x, cw.y);
+    const home = islandDef("home");
+    cam.centerOn(home.centre[0], home.centre[1]);
+    this.clouds();
 
     new CameraGestures(this, {
       minZoom,
@@ -97,70 +97,79 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Rebuild ground and trees (after clearing a plot, a reset or an import changes the map). */
+  /** Draw the islands and bridges once; unlocking an island only changes how it looks. */
   private buildWorld(): void {
     for (const o of this.worldObjects) o.destroy();
     this.worldObjects = [];
-    const s = this.store.state;
+    this.islandSprites.clear();
+    this.gridSprites.clear();
+    // Islands sit behind everything that stands on them; lower islands overlap the ones above.
+    for (const i of ISLANDS) {
+      const img = this.add.image(i.x, i.y, `island:${i.art}`).setOrigin(0, 0).setScale(2).setFlipX(i.flip).setDepth(-3e6 + i.y);
+      const grid = this.add.image(i.x, i.y, `grid:${i.id}`).setOrigin(0, 0).setDepth(-2e6 + i.y);
+      this.islandSprites.set(i.id, img);
+      this.gridSprites.set(i.id, grid);
+      this.worldObjects.push(img, grid);
+    }
+    for (const b of BRIDGES) this.worldObjects.push(this.add.image(b.x, b.y, `bridge:${b.file}`).setOrigin(0, 0).setDepth(-1e6));
+
+    const left = Math.min(...ISLANDS.map((i) => i.x)), top = Math.min(...ISLANDS.map((i) => i.y));
+    const right = Math.max(...ISLANDS.map((i) => i.x + i.w)), bottom = Math.max(...ISLANDS.map((i) => i.y + i.h));
+    const pad = 160;
+    this.cameras.main.setBounds(left - pad, top - pad, right - left + pad * 2, bottom - top + pad * 2);
+    this.refreshMap();
+  }
+
+  /** The walkable map and the look of locked islands follow the unlocked islands. */
+  private refreshMap(): void {
     this.builtKey = this.mapKey();
-    this.map = new BaseMap(this.store.data, s.mapSeed, s.clearedPlots);
-    const n = this.map.size;
-
-    // Ground: draw every tile once into a single texture.
-    const left = -n * (TILE_W / 2);
-    const rt = this.add.renderTexture(left, 0, n * TILE_W, n * TILE_H).setOrigin(0, 0).setDepth(-1e6);
-    rt.beginDraw();
-    for (const t of this.map.tiles) {
-      const p = tileToWorld(t.x + 0.5, t.y + 0.5);
-      rt.batchDraw(`tile:${t.ground}`, p.x - left - TILE_W / 2, p.y - TILE_H / 2);
-    }
-    rt.endDraw();
-    this.worldObjects.push(rt);
-
-    // Building lots are kept clear of the little flowers and mushrooms.
-    const lots = new Set<string>();
-    for (const b of BUILDINGS) {
-      const t = lotTile(b, this.store.data);
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) lots.add(`${t.x + dx},${t.y + dy}`);
-    }
-    for (const t of this.map.tiles) {
-      if (!t.object || (t.cleared && lots.has(`${t.x},${t.y}`))) continue;
-      const p = tileToWorld(t.x + 0.5, t.y + 0.5);
-      const key = t.object.kind === "tree" ? `tree:${t.object.variant}` : `decor:${t.object.variant}`;
-      // Small stable jitter so the forest doesn't look like a grid.
-      const jx = ((t.x * 7 + t.y * 13) % 9) - 4, jy = ((t.x * 11 + t.y * 5) % 5) - 2;
-      const img = this.add.image(Math.round(p.x + jx), Math.round(p.y + jy + 6), key).setOrigin(0.5, 1);
-      img.setDepth(img.y);
-      this.worldObjects.push(img);
-    }
-
-    for (const m of [this.buildingSprites, this.decorSprites, this.signs]) {
-      for (const img of m.values()) img.destroy();
-      m.clear();
+    this.map = new IslandMap(this.store.state.islands);
+    for (const i of ISLANDS) {
+      const open = this.store.state.islands.includes(i.id);
+      // Locked islands fade into the sky.
+      this.islandSprites.get(i.id)?.setAlpha(open ? 1 : 0.5);
+      this.gridSprites.get(i.id)?.setVisible(open);
     }
     this.objectsKey = "";
-    this.eggsKey = "";
     this.syncObjects();
+  }
 
-    const pad = 96;
-    this.cameras.main.setBounds(left - pad, -pad, n * TILE_W + pad * 2, n * TILE_H + pad * 2);
+  /** Slow clouds drifting behind the islands. */
+  private clouds(): void {
+    const view = this.cameras.main.getBounds();
+    const rnd = new Phaser.Math.RandomDataGenerator(["clouds"]);
+    for (let n = 0; n < 18; n++) {
+      const scale = rnd.pick([2, 3]);
+      const c = this.add
+        .image(rnd.between(view.x, view.right), rnd.between(view.y, view.bottom), "island:cloud")
+        .setScale(scale)
+        .setAlpha(rnd.realInRange(0.35, 0.7))
+        .setFlipX(rnd.frac() < 0.5)
+        .setDepth(-4e6);
+      const speed = rnd.realInRange(4, 10); // px per second
+      const run = () => {
+        const dist = view.right + 200 - c.x;
+        this.tweens.add({ targets: c, x: view.right + 200, duration: (dist / speed) * 1000, onComplete: () => ((c.x = view.x - 200), run()) });
+      };
+      run();
+    }
   }
 
   private mapKey(): string {
-    return `${this.store.state.mapSeed}|${this.store.state.clearedPlots.join(";")}`;
+    return this.store.state.islands.join(";");
   }
 
-  /** Buildings, decorations and signposts follow the state. */
+  /** Buildings, decorations and island signs follow the state. */
   private syncObjects(): void {
     const s = this.store.state;
-    const key = JSON.stringify([s.buildings, s.builds, s.decorations, s.clearedPlots]);
+    const key = JSON.stringify([s.buildings, s.builds, s.decorations, s.islands]);
     if (key === this.objectsKey) return;
     this.objectsKey = key;
     this.map.setReserved(occupiedTiles(s, this.store.data));
 
     for (const b of BUILDINGS) {
-      // Lots out in the forest appear once their plot is cleared.
-      if (!lotCleared(s, b, this.store.data)) {
+      // Lots on locked islands appear once the island is unlocked.
+      if (!lotUnlocked(s, b)) {
         this.buildingSprites.get(b.id)?.destroy();
         this.buildingSprites.delete(b.id);
         continue;
@@ -193,26 +202,23 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [id, img] of this.decorSprites) if (!placed.has(id)) (img.destroy(), this.decorSprites.delete(id));
 
-    const plots = new Set(clearablePlots(s, this.store.data));
-    for (const [k, img] of this.signs) if (!plots.has(k)) (img.destroy(), this.signs.delete(k));
-    for (const k of plots) {
-      if (this.signs.has(k)) continue;
-      const t = this.signTile(k);
-      const p = tileToWorld(t.x + 0.5, t.y + 0.5);
-      const img = this.add.image(p.x, p.y + 4, "fx:plot_sign").setOrigin(0.5, 1).setDepth(p.y + 20);
-      this.signs.set(k, img);
+    // A sign on every locked island: its price, or how long until the bridge crew is done.
+    const unlockable = new Set(unlockableIslands(s));
+    const signKey = (id: string) => (islandBuild(s, id) ? "busy" : unlockable.has(id) ? "open" : "far");
+    for (const [id, c] of this.signs) if (s.islands.includes(id) || c.getData("key") !== signKey(id)) (c.destroy(), this.signs.delete(id));
+    for (const isl of ISLANDS) {
+      if (s.islands.includes(isl.id) || this.signs.has(isl.id)) continue;
+      const k = signKey(isl.id);
+      const label = k === "busy" ? "Building bridge…" : k === "open" ? `Unlock · ${(isl.cost.gold ?? 0).toLocaleString()} g` : "Locked";
+      const text = this.add.text(0, 0, label, { fontFamily: "Pixelify Sans", fontSize: "22px", color: "#ffe6a0", resolution: 3 }).setOrigin(0.5);
+      const bg = this.add.graphics();
+      const w = Math.ceil(text.width) + 32, ht = 44;
+      bg.fillStyle(0x1e283c, k === "far" ? 0.6 : 0.88).fillRoundedRect(-w / 2, -ht / 2, w, ht, 12);
+      if (k === "open") bg.lineStyle(2, 0xffe6a0, 0.9).strokeRoundedRect(-w / 2, -ht / 2, w, ht, 12);
+      const c = this.add.container(isl.centre[0], isl.centre[1], [bg, text]).setDepth(5e5).setSize(w, ht).setData("key", k);
+      this.signs.set(isl.id, c);
     }
     this.syncEggs(true);
-  }
-
-  /** Where a plot's signpost stands: on its edge facing the clearing. */
-  private signTile(plot: string): { x: number; y: number } {
-    const [px, py] = plot.split(",").map(Number);
-    const size = this.map.plotSize;
-    const cleared = new Set(this.store.state.clearedPlots);
-    const [dx, dy] = [[-1, 0], [0, -1], [1, 0], [0, 1]].find(([a, b]) => cleared.has(`${px + a},${py + b}`)) ?? [0, 0];
-    const edge = (d: number) => (d < 0 ? 0 : d > 0 ? size - 1 : Math.floor(size / 2));
-    return { x: px * size + edge(dx), y: py * size + edge(dy) };
   }
 
   /** Eggs sit at the front of the Hatchery; ready ones wobble. */
@@ -237,7 +243,7 @@ export class WorldScene extends Phaser.Scene {
 
   private onStateChange(): void {
     if (this.mapKey() !== this.builtKey) {
-      this.buildWorld();
+      this.refreshMap();
       for (const a of this.actors.values()) a.destroy();
       this.actors.clear();
     }
@@ -251,7 +257,7 @@ export class WorldScene extends Phaser.Scene {
     return [...dragonsAway(this.store.state, this.store.now())].sort().join(",");
   }
 
-  /** Show every dragon that's home; dragons out on expeditions leave the clearing. */
+  /** Show every dragon that's home; dragons out on expeditions leave the islands. */
   private syncDragons(): void {
     this.lastAwayKey = this.awayKey();
     const away = dragonsAway(this.store.state, this.store.now());
@@ -339,10 +345,10 @@ export class WorldScene extends Phaser.Scene {
     return img ? this.toScreen(img.x - 10, img.y - 70) : null;
   }
 
-  signScreenPoint(plot?: string): { x: number; y: number; plot: string } | null {
-    const entry = plot ? [plot, this.signs.get(plot)] : [...this.signs.entries()][0];
-    const img = entry?.[1] as Phaser.GameObjects.Image | undefined;
-    return img ? { ...this.toScreen(img.x, img.y - 14), plot: entry![0] as string } : null;
+  signScreenPoint(island?: string): { x: number; y: number; island: string } | null {
+    const entry = island ? ([island, this.signs.get(island)] as const) : [...this.signs.entries()][0];
+    const c = entry?.[1];
+    return c ? { ...this.toScreen(c.x, c.y), island: entry![0] } : null;
   }
 
   /** Screen position of the middle of a tile. */
@@ -351,7 +357,7 @@ export class WorldScene extends Phaser.Scene {
     return this.toScreen(p.x, p.y);
   }
 
-  get baseMap(): BaseMap {
+  get baseMap(): IslandMap {
     return this.map;
   }
 
@@ -394,7 +400,13 @@ export class WorldScene extends Phaser.Scene {
     for (const a of this.actors.values()) if (a.hitDistance(wx, wy) !== null) hits.push({ depth: a.sprite.depth, act: () => this.select(a.dragon.id) });
     for (const [id, img] of this.buildingSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onBuilding(id)) });
     for (const [id, img] of this.decorSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy, 2)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onDecoration(id)) });
-    for (const [plot, img] of this.signs) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy, 8)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onPlot(plot)) });
+    for (const [id, c] of this.signs) if (Math.abs(wx - c.x) <= c.width / 2 + 8 && Math.abs(wy - c.y) <= c.height / 2 + 8) hits.push({ depth: c.depth, act: () => (this.select(null), this.events_.onIsland(id)) });
+    // A tap anywhere on a locked island opens it too.
+    if (!hits.length) {
+      const t = worldToTile(wx, wy);
+      const locked = ISLANDS.find((i) => !this.store.state.islands.includes(i.id) && i.tiles.some(([x, y]) => x === Math.floor(t.x) && y === Math.floor(t.y)));
+      if (locked) return (this.select(null), this.events_.onIsland(locked.id));
+    }
     if (!hits.length) return this.select(null);
     hits.sort((a, b) => b.depth - a.depth)[0].act();
   }

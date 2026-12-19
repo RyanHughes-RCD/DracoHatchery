@@ -1,81 +1,96 @@
-// The base map: which tiles are cleared, what grows on each tile. Pure and deterministic
-// from the map seed, so it never needs saving beyond the seed and the cleared plots.
-import treesJson from "../data/generated/trees.json";
-import groundJson from "../data/generated/ground.json";
-import type { GameData } from "./data";
-import { hashSeed, Rng } from "./rng";
+// The floating islands: where each one sits, which tiles it has, and which are open to dragons.
+// All islands share one tile grid (scripts/islands/layout.py lines them up), so a tile is just
+// (x, y) wherever it is. Only unlocked islands have tiles in the map.
+import geometryJson from "../data/generated/islands.json";
+import islandsJson from "../data/islands.json";
+import type { Cost } from "./buildings";
 
-export type TileObject =
-  | { kind: "tree"; variant: string }
-  | { kind: "decor"; variant: string; blocks: boolean }
-  | null;
+export type TileObject = { kind: "decor"; variant: string; blocks: boolean } | null;
 
 export interface Tile {
   x: number;
   y: number;
-  cleared: boolean;
-  ground: string;
+  island: string;
   object: TileObject;
 }
 
-/** Ground tiles for the clearing and the forest floor, from assets-source/ground/manifest.json. */
-export const GROUND_TILES = [...groundJson.clearing, ...groundJson.forest].map((g) => g.id);
-const CLEARING_GROUND = groundJson.clearing.map((g) => g.id), CLEARING_GROUND_W = groundJson.clearing.map((g) => g.weight);
-const FOREST_GROUND = groundJson.forest.map((g) => g.id), FOREST_GROUND_W = groundJson.forest.map((g) => g.weight);
+export interface IslandDef {
+  id: string;
+  name: string;
+  biome: string;
+  cost: Cost;
+  minutes: number;
+  /** Art file (generated/islands/<art>.png), drawn at 2x and mirrored when flip is set. */
+  art: string;
+  flip: boolean;
+  /** Top-left of the island art in world pixels, and its drawn size. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** The island's middle tile; building lots are measured from here. */
+  anchor: [number, number];
+  /** Middle of the flat top in world pixels, for the unlock sign. */
+  centre: [number, number];
+  tiles: [number, number][];
+}
 
-/** Forest trees and how common each is, from assets-source/trees/manifest.json. */
-export const TREE_VARIANTS = treesJson.forest.map((t) => t.id);
-const TREE_WEIGHTS = treesJson.forest.map((t) => t.weight);
-const CLEARING_DECOR = ["flowers", "mushroom"];
-const FOREST_DECOR = ["bush", "rock", "flowers", "mushroom"];
+export interface BridgeDef {
+  a: string;
+  b: string;
+  file: string;
+  x: number;
+  y: number;
+}
 
-export class BaseMap {
-  readonly size: number;
-  readonly plotSize: number;
-  readonly tiles: Tile[];
-  private cleared: Set<string>;
-  /** Tiles taken by buildings, where dragons don't walk. */
+type Geometry = { islands: Record<string, Omit<IslandDef, "id" | "name" | "biome" | "cost" | "minutes">>; bridges: BridgeDef[]; arts: string[] };
+const geometry = geometryJson as unknown as Geometry;
+const defs = islandsJson.islands as Record<string, { name: string; biome: string; cost: Cost; minutes: number }>;
+
+export const ISLANDS: IslandDef[] = Object.entries(geometry.islands).map(([id, g]) => ({ id, ...defs[id], ...g }));
+export const BRIDGES: BridgeDef[] = geometry.bridges;
+export const ISLAND_ARTS: string[] = geometry.arts;
+export const START_ISLANDS: string[] = islandsJson.startUnlocked;
+
+export function islandDef(id: string): IslandDef {
+  const i = ISLANDS.find((x) => x.id === id);
+  if (!i) throw new Error(`Unknown island "${id}"`);
+  return i;
+}
+
+/** Islands joined to this one by a bridge. */
+export function neighbours(id: string): string[] {
+  return BRIDGES.flatMap((b) => (b.a === id ? [b.b] : b.b === id ? [b.a] : []));
+}
+
+const key = (x: number, y: number) => `${x},${y}`;
+
+export class IslandMap {
+  readonly tiles: Tile[] = [];
+  private byKey = new Map<string, Tile>();
+  /** Tiles taken by buildings and decorations, where dragons don't walk. */
   private reserved = new Set<string>();
 
-  constructor(data: GameData, seed: number, clearedPlots: string[]) {
-    const m = data.balance.map;
-    this.size = m.sizeTiles;
-    this.plotSize = m.plotSizeTiles;
-    this.cleared = new Set(clearedPlots);
-    this.tiles = [];
-    for (let y = 0; y < this.size; y++)
-      for (let x = 0; x < this.size; x++) {
-        const rng = new Rng(hashSeed(`${seed}:${x},${y}`));
-        const cleared = this.isClearedTile(x, y);
-        const ground = cleared ? rng.weighted(CLEARING_GROUND, CLEARING_GROUND_W) : rng.weighted(FOREST_GROUND, FOREST_GROUND_W);
-        let object: TileObject = null;
-        const r = rng.next();
-        if (cleared) {
-          if (r < m.decorDensityClearing) object = { kind: "decor", variant: rng.pick(CLEARING_DECOR), blocks: false };
-        } else if (r < m.treeDensity) {
-          object = { kind: "tree", variant: rng.weighted(TREE_VARIANTS, TREE_WEIGHTS) };
-        } else if (r < m.treeDensity + m.decorDensityForest) {
-          const v = rng.pick(FOREST_DECOR);
-          object = { kind: "decor", variant: v, blocks: v === "bush" || v === "rock" };
-        }
-        this.tiles.push({ x, y, cleared, ground, object });
+  constructor(readonly unlocked: string[]) {
+    for (const id of unlocked) {
+      const isl = ISLANDS.find((i) => i.id === id);
+      if (!isl) continue;
+      for (const [x, y] of isl.tiles) {
+        const t: Tile = { x, y, island: id, object: null };
+        this.tiles.push(t);
+        this.byKey.set(key(x, y), t);
       }
-  }
-
-  isClearedTile(x: number, y: number): boolean {
-    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
-    return this.cleared.has(`${Math.floor(x / this.plotSize)},${Math.floor(y / this.plotSize)}`);
+    }
   }
 
   tile(x: number, y: number): Tile | undefined {
-    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return undefined;
-    return this.tiles[y * this.size + x];
+    return this.byKey.get(key(x, y));
   }
 
   /** Tiles dragons may stand on. */
   walkable(x: number, y: number): boolean {
     const t = this.tile(x, y);
-    return !!t && t.cleared && !this.reserved.has(`${x},${y}`) && !(t.object && (t.object.kind === "tree" || t.object.blocks));
+    return !!t && !this.reserved.has(key(x, y)) && !(t.object && t.object.blocks);
   }
 
   /** Tiles taken by buildings and decorations ("x,y"). Replaces the previous set. */
@@ -83,38 +98,34 @@ export class BaseMap {
     this.reserved = new Set(tiles);
   }
 
-  /** The free cleared tile (no decor, not reserved, away from the forest edge) closest to (x, y). */
-  nearestFree(x: number, y: number): Tile {
-    let best: Tile | null = null, bestD = Infinity;
-    for (const t of this.tiles) {
-      if (t.object || !this.roamable(t.x, t.y)) continue; // roamable also skips reserved tiles
-      const d = (t.x - x) ** 2 + (t.y - y) ** 2;
-      if (d < bestD) (best = t), (bestD = d);
-    }
-    if (!best) throw new Error("No free tile in the clearing");
-    return best;
-  }
-
-  /** Walkable tiles not touching the forest edge, where idle dragons like to roam. */
+  /** Walkable tiles away from the island's rim, where idle dragons like to roam. */
   roamable(x: number, y: number): boolean {
-    return this.walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => this.isClearedTile(x + dx, y + dy));
+    const t = this.tile(x, y);
+    return (
+      !!t &&
+      this.walkable(x, y) &&
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => this.tile(x + dx, y + dy)?.island === t.island)
+    );
   }
 
   roamableTiles(): Tile[] {
     return this.tiles.filter((t) => this.roamable(t.x, t.y));
   }
 
-  /** Centre of the cleared area, in tile coordinates. */
-  centre(): { x: number; y: number } {
-    const c = this.tiles.filter((t) => t.cleared);
-    return {
-      x: c.reduce((a, t) => a + t.x, 0) / c.length + 0.5,
-      y: c.reduce((a, t) => a + t.y, 0) / c.length + 0.5,
-    };
+  /** The free roamable tile closest to (x, y). */
+  nearestFree(x: number, y: number): Tile {
+    let best: Tile | null = null, bestD = Infinity;
+    for (const t of this.tiles) {
+      if (t.object || !this.roamable(t.x, t.y)) continue;
+      const d = (t.x - x) ** 2 + (t.y - y) ** 2;
+      if (d < bestD) (best = t), (bestD = d);
+    }
+    if (!best) throw new Error("No free tile on the islands");
+    return best;
   }
 }
 
-// Isometric projection: tile (x, y) -> world pixel at the tile's centre. Tiles are 64x32.
+// Isometric projection: tile (x, y) -> world pixel at the tile's top corner. Tiles are 64x32.
 export const TILE_W = 64;
 export const TILE_H = 32;
 

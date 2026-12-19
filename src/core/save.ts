@@ -1,6 +1,7 @@
 // Versioned save format: migrations, validation, and text export/import.
 import { DATA } from "./data";
 import { startBuildingLevels } from "./buildings";
+import { START_ISLANDS } from "./map";
 import { zeroStats } from "./dragons";
 import { SAVE_VERSION, type GameState } from "./state";
 
@@ -48,6 +49,20 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
     refining: s.refining ?? [],
     nextRefineId: s.nextRefineId ?? 1,
   }),
+  // v7 (floating islands): the forest clearing became islands. Plots are gone, so decorations go back
+  // in storage (their old tiles mean nothing now) and plot clearing jobs are dropped. Players who
+  // had cleared extra plots get the first islet for free.
+  6: (s) => {
+    const plots = Array.isArray(s.clearedPlots) ? s.clearedPlots.length : 0;
+    const { clearedPlots: _, ...rest } = s;
+    return {
+      ...rest,
+      version: 7,
+      islands: plots > 9 ? [...START_ISLANDS, "mossy_islet"] : [...START_ISLANDS],
+      decorations: Array.isArray(s.decorations) ? (s.decorations as Record<string, unknown>[]).map((d) => ({ ...d, tile: null })) : s.decorations,
+      builds: Array.isArray(s.builds) ? (s.builds as Record<string, unknown>[]).filter((b) => b.kind !== "plot") : s.builds,
+    };
+  },
 };
 
 /** v5 item ids and what they became in v6 (null = no longer in the game). */
@@ -109,7 +124,7 @@ function validate(s: AnySave): void {
     ["clockOffsetMs", "number"],
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
-  for (const k of ["dragons", "discovered", "clearedPlots", "expeditions", "eggs", "builds", "decorations", "refining"]) {
+  for (const k of ["dragons", "discovered", "islands", "expeditions", "eggs", "builds", "decorations", "refining"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

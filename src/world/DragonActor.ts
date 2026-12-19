@@ -1,10 +1,10 @@
-// A dragon wandering around the clearing. Purely visual: positions are not saved.
+// A dragon wandering around its island. Purely visual: positions are not saved.
 // Animated dragons (PixelLab) breathe while they stand, lie down to sleep while they rest after
 // breeding, and now and then take a nap. Dragons with only a still sprite just wander.
 import Phaser from "phaser";
 import type { Balance, Bounds, SpriteDef } from "../core/data";
 import type { Dragon } from "../core/dragons";
-import { tileToWorld, worldToTile, type BaseMap } from "../core/map";
+import { tileToWorld, worldToTile, type IslandMap } from "../core/map";
 
 export function dragonTextureKey(element: string): string {
   return `dragon:${element}`;
@@ -51,7 +51,7 @@ export class DragonActor {
     private scene: Phaser.Scene,
     public dragon: Dragon,
     private spriteDef: SpriteDef,
-    private map: BaseMap,
+    private map: IslandMap,
     private cfg: Balance["wander"],
     start: { x: number; y: number },
     private now: () => number,

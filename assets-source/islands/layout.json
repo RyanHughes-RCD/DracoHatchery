@@ -1,0 +1,25 @@
+{
+  "_readme": "Island layout for scripts/islands/layout.py. pos = rough top-left of the island art in world pixels (art is drawn at 2x); the tool nudges each island so its grid lines up with the shared tile grid. plateau = the flat top as a polygon in the art's own pixels (1x, before flipping); holes = ellipses [cx, cy, rx, ry] left out of the grid (ponds). links = rope bridges.",
+  "plateaus": {
+    "meadow_home": { "poly": [[60,15],[200,8],[278,30],[312,80],[264,120],[180,150],[90,142],[28,106],[4,80],[24,42]], "holes": [[133,122,54,28]] },
+    "meadow":      { "poly": [[60,15],[200,8],[278,30],[312,80],[264,120],[180,150],[90,142],[28,106],[4,80],[24,42]], "holes": [] },
+    "grove":       { "poly": [[60,15],[200,8],[278,30],[312,80],[264,120],[180,150],[90,142],[28,106],[4,80],[24,42]], "holes": [] },
+    "volcanic":    { "poly": [[65,28],[150,8],[215,10],[290,42],[312,80],[262,114],[160,144],[58,117],[4,80],[20,48]], "holes": [] },
+    "frost":       { "poly": [[60,28],[180,8],[272,38],[312,80],[268,124],[200,152],[100,142],[28,106],[4,80],[24,42]], "holes": [[218,110,50,24]] },
+    "crystal":     { "poly": [[60,28],[180,8],[272,38],[312,80],[262,120],[200,150],[80,140],[28,106],[4,80],[24,42]], "holes": [] }
+  },
+  "islands": [
+    { "id": "crystal_ruins",  "art": "crystal",     "pos": [-110, 100] },
+    { "id": "mossy_islet",    "art": "meadow",      "pos": [600, 300] },
+    { "id": "home",           "art": "meadow_home", "pos": [0, 600] },
+    { "id": "frost_lagoon",   "art": "frost",       "pos": [520, 900] },
+    { "id": "ember_crag",     "art": "volcanic",    "pos": [-70, 1130] },
+    { "id": "pine_islet",     "art": "grove",       "pos": [640, 1420] },
+    { "id": "amethyst_reach", "art": "crystal",     "pos": [60, 1720], "flip": true },
+    { "id": "frostmere",      "art": "frost",       "pos": [700, 1960], "flip": true }
+  ],
+  "links": [
+    ["crystal_ruins", "mossy_islet"], ["mossy_islet", "home"], ["home", "frost_lagoon"], ["home", "ember_crag"],
+    ["frost_lagoon", "pine_islet"], ["ember_crag", "pine_islet"], ["ember_crag", "amethyst_reach"], ["pine_islet", "frostmere"]
+  ]
+}

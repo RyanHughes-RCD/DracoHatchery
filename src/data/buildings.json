@@ -1,5 +1,5 @@
 {
-  "_readme": "Base buildings. Each has a fixed lot: a 2x2 tile footprint whose top corner is `lot` tiles from the middle of the map. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. Buildings with action \"refine\" are refining stations (see refining.json). An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game. Decorations have a group (decor, tree, magic) for the Build menu; tree art comes from assets-source/trees/.",
+  "_readme": "Base buildings. Each has a fixed lot on an island: a 2x2 tile footprint whose top corner is `lot` tiles from the island's middle tile (see islands.json). Its island has to be unlocked before it can be built. startLevel is the level a new game begins with (0 = empty lot). levels[n] describes level n: what it costs to reach it (gold, items), how long that takes (minutes), and its effects. Buildings with action \"refine\" are refining stations (see refining.json). An effect missing from a level keeps the value from the level below. effectLabels name the effects in the game. Decorations have a group (decor, tree, magic) for the Build menu; tree art comes from assets-source/trees/.",
   "builders": 1,
   "effectLabels": {
     "restMinutes": {
@@ -47,10 +47,8 @@
     "gene_pool": {
       "name": "Gene Pool",
       "description": "Where two dragons pair up. Upgrades shorten how long parents rest.",
-      "lot": [
-        -5,
-        0
-      ],
+      "island": "home",
+      "lot": [2, -5],
       "startLevel": 1,
       "action": "breed",
       "levels": [
@@ -106,10 +104,8 @@
     "hatchery": {
       "name": "Hatchery",
       "description": "Keeps eggs warm. Upgrades hold more eggs and hatch them faster.",
-      "lot": [
-        -5,
-        -5
-      ],
+      "island": "home",
+      "lot": [-1, -5],
       "startLevel": 1,
       "action": "nest",
       "levels": [
@@ -169,10 +165,8 @@
     "nest": {
       "name": "Dragon Nest",
       "description": "Where your dragons sleep. Bigger nests house more dragons, and every dragon earns gold.",
-      "lot": [
-        0,
-        -5
-      ],
+      "island": "home",
+      "lot": [-3, -3],
       "startLevel": 1,
       "levels": [
         null,
@@ -215,10 +209,8 @@
     "storehouse": {
       "name": "Storehouse",
       "description": "Stores gold, and keeps earning it for longer while the app is closed.",
-      "lot": [
-        3,
-        -2
-      ],
+      "island": "home",
+      "lot": [3, -2],
       "startLevel": 0,
       "action": "bag",
       "levels": [
@@ -274,10 +266,8 @@
     "expedition_gate": {
       "name": "Expedition Gate",
       "description": "The path out of the forest. Upgrades send more dragons further.",
-      "lot": [
-        -2,
-        3
-      ],
+      "island": "home",
+      "lot": [-5, 0],
       "startLevel": 1,
       "action": "explore",
       "levels": [
@@ -339,10 +329,8 @@
     "woodcutting": {
       "name": "Woodcutting Station",
       "description": "Saws logs, sticks and bark into planks. Upgrades run more jobs at once, work faster and handle rarer wood.",
-      "lot": [
-        3,
-        1
-      ],
+      "island": "home",
+      "lot": [-4, 3],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -397,10 +385,8 @@
     "cookery": {
       "name": "Cookery",
       "description": "Cooks fish, meat and forage into dishes. Only cooked food can be fed to dragons.",
-      "lot": [
-        1,
-        3
-      ],
+      "island": "home",
+      "lot": [5, 1],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -444,10 +430,8 @@
     "smelter": {
       "name": "Smelting Station",
       "description": "Smelts ore into ingots, and iron with coal into steel.",
-      "lot": [
-        7,
-        -2
-      ],
+      "island": "mossy_islet",
+      "lot": [-2, -4],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -492,10 +476,8 @@
     "gem_refinery": {
       "name": "Gem Refinery",
       "description": "Cuts rough gems into sparkling ones.",
-      "lot": [
-        7,
-        2
-      ],
+      "island": "mossy_islet",
+      "lot": [2, -4],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -542,10 +524,8 @@
     "leatherworks": {
       "name": "Leatherworking Station",
       "description": "Tans pelts and hides into leather.",
-      "lot": [
-        -2,
-        7
-      ],
+      "island": "pine_islet",
+      "lot": [-2, -4],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -591,10 +571,8 @@
     "bonecarver": {
       "name": "Bonecarver",
       "description": "Carves bones, fangs and horns into trinkets, and binds feathers into plumes.",
-      "lot": [
-        2,
-        7
-      ],
+      "island": "pine_islet",
+      "lot": [2, -4],
       "startLevel": 0,
       "action": "refine",
       "levels": [
@@ -635,17 +613,6 @@
           "effects": {}
         }
       ]
-    }
-  },
-  "plots": {
-    "_readme": "Clearing a forest plot next to the clearing. Cost and time grow with every plot already cleared beyond the start: gold = goldBase + goldPerPlot x n, minutes = minutesBase + minutesPerPlot x n. Clearing gives logs.",
-    "goldBase": 80,
-    "goldPerPlot": 60,
-    "minutesBase": 10,
-    "minutesPerPlot": 10,
-    "reward": {
-      "greenwood_log": 6,
-      "agedwood_log": 3
     }
   },
   "decorations": {

@@ -1,0 +1,14 @@
+{
+  "_readme": "Floating islands. Where each one sits, its art and its tiles come from assets-source/islands/ (see scripts/islands/layout.py). startUnlocked islands are open in a new game. Any other island can be unlocked once a bridge joins it to an unlocked island: it costs `cost` and keeps your builder busy for `minutes`. biome is for dragon preferences later (meadow, grove, lagoon, volcanic, crags, frost, dunes, bog, starfall, shrine, shadow).",
+  "startUnlocked": ["home"],
+  "islands": {
+    "home": { "name": "Home Meadow", "biome": "meadow", "cost": {}, "minutes": 0 },
+    "mossy_islet": { "name": "Mossy Islet", "biome": "meadow", "cost": { "gold": 300 }, "minutes": 15 },
+    "ember_crag": { "name": "Ember Crag", "biome": "volcanic", "cost": { "gold": 1200 }, "minutes": 45 },
+    "frost_lagoon": { "name": "Frost Lagoon", "biome": "frost", "cost": { "gold": 2000 }, "minutes": 90 },
+    "pine_islet": { "name": "Pine Islet", "biome": "grove", "cost": { "gold": 3500 }, "minutes": 150 },
+    "crystal_ruins": { "name": "Crystal Ruins", "biome": "shrine", "cost": { "gold": 5000 }, "minutes": 240 },
+    "amethyst_reach": { "name": "Amethyst Reach", "biome": "shrine", "cost": { "gold": 8000 }, "minutes": 360 },
+    "frostmere": { "name": "Frostmere", "biome": "frost", "cost": { "gold": 12000 }, "minutes": 480 }
+  }
+}

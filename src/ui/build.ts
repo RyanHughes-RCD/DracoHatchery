@@ -1,4 +1,4 @@
-// Building: the Build menu, each building's upgrade sheet, clearing forest plots and decorations.
+// Building: the Build menu, each building's upgrade sheet, unlocking islands and decorations.
 import {
   BUILDINGS,
   BuildError,
@@ -15,15 +15,15 @@ import {
   EFFECT_LABELS,
   effects,
   levelOf,
-  lotCleared,
+  islandBuild,
+  lotUnlocked,
   maxLevel,
   nextLevel,
   placeDecoration,
-  plotJob,
-  PLOT_RULES,
   putAwayDecoration,
-  startClearPlot,
+  startUnlockIsland,
   startUpgrade,
+  unlockableIslands,
   type Build,
   type Cost,
   type EffectKey,
@@ -31,6 +31,7 @@ import {
 } from "../core/buildings";
 import { goldCap, goldPerHour } from "../core/economy";
 import { item, itemIcon } from "../core/items";
+import { islandDef, ISLANDS, neighbours } from "../core/map";
 import type { GameState } from "../core/state";
 import type { Store } from "../game/store";
 import type { WorldScene } from "../world/WorldScene";
@@ -61,7 +62,7 @@ function buildingImg(id: string, level: number): string {
 }
 
 function jobName(b: Build): string {
-  return b.kind === "building" ? `${building(b.building).name} → level ${b.toLevel}` : "Clearing a forest plot";
+  return b.kind === "building" ? `${building(b.building).name} → level ${b.toLevel}` : `Building a bridge to ${islandDef(b.island).name}`;
 }
 
 /** Cost chips: gold and items, each marked when you don't have enough. */
@@ -177,7 +178,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
         : !next
           ? "Highest level"
           : level === 0
-            ? !lotCleared(s, def) ? "Clear its forest plot first" : canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
+            ? !lotUnlocked(s, def) ? `Unlock ${islandDef(def.island).name} first` : canAfford(s, next.cost ?? {}) ? "Ready to build" : "Not built yet"
             : canAfford(s, next.cost ?? {}) ? "Upgrade ready" : `Next: level ${level + 1}`;
       return h(
         "button",
@@ -242,8 +243,8 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
       busy ? progress(busy) : h("p", { class: "hint" }, "Your builder is free. Pick something to build or upgrade."),
       h("h3", { class: "section-title" }, "Buildings"),
       h("div", { class: "stack tight" }, ...rows),
-      h("h3", { class: "section-title" }, "Expand the clearing"),
-      h("p", { class: "hint" }, `Tap a signpost at the edge of the forest to clear more land. Next plot: ${plotJob(s, store.data).cost.gold} gold, ${durationText(plotJob(s, store.data).minutes)}. Clearing gives you wood.`),
+      h("h3", { class: "section-title" }, "Islands"),
+      h("p", { class: "hint" }, `You have ${s.islands.length} of ${ISLANDS.length} islands. Tap a faded island to build a bridge to it.`),
       h("h3", { class: "section-title" }, "Decorations"),
       h("p", { class: "hint" }, "Happy dragons earn more gold. Tap a placed decoration to move it or put it away."),
       h("div", { class: "stack tight" }, ...group("decor")),
@@ -280,7 +281,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
     let upgrade: HTMLElement;
     if (job) upgrade = h("div", { class: "stack tight" }, h("h3", {}, `Building level ${job.toLevel}`), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     else if (!next) upgrade = h("p", { class: "hint" }, `${def.name} is at its highest level.`);
-    else if (!lotCleared(s, def)) upgrade = h("p", { class: "hint" }, "This lot is still forest. Tap the signpost at the forest's edge nearby and clear that plot first.");
+    else if (!lotUnlocked(s, def)) upgrade = h("p", { class: "hint" }, `This lot is on ${islandDef(def.island).name}. Tap that island and build a bridge to it first.`);
     else {
       const afford = canAfford(s, next.cost ?? {});
       const free = builderFree(s);
@@ -329,26 +330,34 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
   }, restore);
 }
 
-// ---------------------------------------------------------------- forest plots
+// ---------------------------------------------------------------- islands
 
-export function openPlot(store: Store, plot: string): void {
+export function openIsland(store: Store, id: string): void {
+  const isl = islandDef(id);
   const sig = () => {
     const s = live(store);
-    return JSON.stringify([s.builds.map((b) => b.id), canAfford(s, plotJob(s, store.data).cost), s.clearedPlots.length]);
+    return JSON.stringify([s.builds.map((b) => b.id), canAfford(s, isl.cost), s.islands]);
   };
-  liveSheet(store, "Clear the forest", sig, (content, close) => {
+  liveSheet(store, isl.name, sig, (content, close) => {
     const s = live(store);
-    const job = plotJob(s, store.data);
+    const job = islandBuild(s, id);
+    const here = BUILDINGS.filter((b) => b.island === id).map((b) => b.name);
+    const intro = h("p", {}, `A ${isl.biome} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Its lots: ${here.join(", ")}.` : ""}`);
+    if (s.islands.includes(id)) return content.replaceChildren(intro, h("p", { class: "hint" }, "This island is yours."));
+    if (job) return content.replaceChildren(intro, h("h3", {}, "Building the bridge"), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
+    if (!unlockableIslands(s).includes(id)) {
+      const near = neighbours(id).map((n) => islandDef(n).name).join(" or ");
+      return content.replaceChildren(intro, h("p", { class: "hint" }, `No bridge reaches it yet. Unlock ${near} first.`));
+    }
     const free = builderFree(s);
-    const afford = canAfford(s, job.cost);
-    const wood = Object.entries(PLOT_RULES.reward).map(([id, n]) => `${n} ${item(id).name}`).join(" and ");
+    const afford = canAfford(s, isl.cost);
     content.replaceChildren(
-      h("p", {}, `Clear this patch of forest to give your dragons more room to roam and more space for decorations. You'll get ${wood}.`),
-      costList(store, job.cost),
+      intro,
+      costList(store, isl.cost),
       h(
         "div",
         { class: "action-foot" },
-        h("div", { class: "odds" }, !free ? `Your builder is busy: ${jobName(s.builds[0])}.` : !afford ? "Not enough gold yet." : `Takes ${durationText(job.minutes)}.`),
+        h("div", { class: "odds" }, !free ? `Your builder is busy: ${jobName(s.builds[0])}.` : !afford ? "Not enough gold yet." : `Takes ${durationText(isl.minutes)}.`),
         h(
           "button",
           {
@@ -356,16 +365,16 @@ export function openPlot(store: Store, plot: string): void {
             disabled: !free || !afford,
             onclick: () => {
               try {
-                store.update((st) => startClearPlot(st, plot, store.now(), store.data));
+                store.update((st) => startUnlockIsland(st, id, store.now()));
               } catch (e) {
                 if (e instanceof BuildError) return toast(e.message, "error");
                 throw e;
               }
               close();
-              toast(`Chop chop! Done at ${clockTime(store.now() + job.minutes * 60_000)}.`);
+              toast(`Your builder is off to build the bridge. Done at ${clockTime(store.now() + isl.minutes * 60_000)}.`);
             },
           },
-          `Clear it · ${durationText(job.minutes)}`,
+          `Unlock · ${durationText(isl.minutes)}`,
         ),
       ),
     );

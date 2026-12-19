@@ -45,10 +45,10 @@ html, body {
 }
 body { position: fixed; inset: 0; }
 
-#game { position: fixed; inset: 0; }
+#game { position: fixed; inset: 0; background: linear-gradient(180deg, #5696de 0%, #96ccf0 50%, #d6ecfa 100%); }
 #game canvas { display: block; touch-action: none; image-rendering: pixelated; }
 /* A soft shadow around the edges of the world, like looking into a deep wood. */
-#game::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(4, 12, 7, 0.55) 100%); }
+#game::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20, 50, 100, 0.25) 100%); }
 
 #ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 #ui > * { pointer-events: auto; }

@@ -3,7 +3,7 @@ import { GameClock } from "../src/core/clock";
 import { DATA, STAT_NAMES } from "../src/core/data";
 import { rollStats } from "../src/core/dragons";
 import { Elements } from "../src/core/elements";
-import { BaseMap, tileToWorld, worldToTile } from "../src/core/map";
+import { IslandMap, tileToWorld, worldToTile } from "../src/core/map";
 import { hashSeed, Rng } from "../src/core/rng";
 import { exportText, importText, migrate, SaveError } from "../src/core/save";
 import { newGame, SAVE_VERSION } from "../src/core/state";
@@ -113,13 +113,13 @@ describe("saves", () => {
 });
 
 describe("map", () => {
-  it("is deterministic and starts with a 12x12 clearing", () => {
+  it("starts with the home island, with room to roam away from the rim", () => {
     const s = newGame(DATA, 1000, 11);
-    const a = new BaseMap(DATA, s.mapSeed, s.clearedPlots), b = new BaseMap(DATA, s.mapSeed, s.clearedPlots);
-    expect(a.tiles).toEqual(b.tiles);
-    expect(a.tiles.filter((t) => t.cleared)).toHaveLength(144);
-    expect(a.tiles.some((t) => t.cleared && t.object?.kind === "tree")).toBe(false);
-    expect(a.roamableTiles().length).toBeGreaterThan(80);
+    const a = new IslandMap(s.islands);
+    expect(a.tiles.every((t) => t.island === "home")).toBe(true);
+    expect(a.tiles.length).toBeGreaterThan(80);
+    expect(a.roamableTiles().length).toBeGreaterThan(50);
+    expect(a.roamableTiles().length).toBeLessThan(a.tiles.length);
   });
 
   it("converts between tiles and world pixels", () => {

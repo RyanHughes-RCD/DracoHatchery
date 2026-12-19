@@ -4,26 +4,25 @@ import {
   BUILDINGS,
   BuildError,
   DECORATIONS,
-  lotCleared,
   buyDecoration,
+  lotUnlocked,
   canPlaceAt,
-  clearablePlots,
   completeBuilds,
   effects,
   levelOf,
   lotTiles,
   maxLevel,
   placeDecoration,
-  plotJob,
-  startClearPlot,
+  startUnlockIsland,
   startUpgrade,
+  unlockableIslands,
 } from "../src/core/buildings";
 import { DATA } from "../src/core/data";
 import { goldAt, goldCap, goldPerHour, settleGold, settleOffline } from "../src/core/economy";
 import { Elements } from "../src/core/elements";
 import { startExpedition } from "../src/core/expeditions";
 import { isItem, item } from "../src/core/items";
-import { BaseMap } from "../src/core/map";
+import { IslandMap, islandDef, ISLANDS } from "../src/core/map";
 import { migrate } from "../src/core/save";
 import { newGame } from "../src/core/state";
 
@@ -51,14 +50,16 @@ describe("building data", () => {
         expect(b.levels[l]?.minutes, `${b.id} ${l}`).toBeGreaterThan(0);
         for (const id of Object.keys(b.levels[l]?.cost?.items ?? {})) expect(isItem(id), id).toBe(true);
       }
+      const island = new Set(islandDef(b.island).tiles.map(([x, y]) => `${x},${y}`));
       for (const [x, y] of lotTiles(b, DATA)) {
         expect(seen.has(`${x},${y}`), `${b.id} overlaps`).toBe(false);
+        expect(island.has(`${x},${y}`), `${b.id} is off ${b.island}`).toBe(true);
         seen.add(`${x},${y}`);
       }
     }
-    // The base buildings, the Woodcutting Station and the Cookery are in the starting clearing; the
-    // other stations wait in the forest.
-    const inClearing = BUILDINGS.filter((b) => lotCleared(s, b, DATA)).map((b) => b.id).sort();
+    // The base buildings, the Woodcutting Station and the Cookery are on the home island; the
+    // other stations wait on islets you unlock.
+    const inClearing = BUILDINGS.filter((b) => lotUnlocked(s, b)).map((b) => b.id).sort();
     expect(inClearing).toEqual(["cookery", "expedition_gate", "gene_pool", "hatchery", "nest", "storehouse", "woodcutting"]);
     // Every station is built by the player.
     for (const id of ["woodcutting", "cookery", "smelter", "gem_refinery", "leatherworks", "bonecarver"]) expect(levelOf(s, id)).toBe(0);
@@ -108,8 +109,8 @@ describe("upgrades", () => {
     const r = rich();
     r.buildings.gene_pool = 4;
     expect(() => startUpgrade(r, "gene_pool", 0)).toThrow(BuildError);
-    // Stations out in the forest need their plot cleared first.
-    expect(() => startUpgrade(r, "smelter", 0)).toThrow(/Clear the forest/);
+    // Stations on locked islands need their island first.
+    expect(() => startUpgrade(r, "smelter", 0)).toThrow(/Unlock Mossy Islet/);
   });
 
   it("the gate unlocks epic trips and bigger parties", () => {
@@ -132,33 +133,45 @@ describe("upgrades", () => {
   });
 });
 
-describe("forest plots", () => {
-  it("only plots next to the clearing can be cleared; clearing grows the map and gives wood", () => {
+describe("islands", () => {
+  it("start with home; islands joined by a bridge can be unlocked for gold and builder time", () => {
     const s = rich();
-    const options = clearablePlots(s, DATA);
-    expect(options).toHaveLength(12);
-    expect(() => startClearPlot(s, "0,0", 0, DATA)).toThrow(/can't be cleared/);
-    const first = plotJob(s, DATA);
-    const job = startClearPlot(s, options[0], 0, DATA);
-    expect(clearablePlots(s, DATA)).not.toContain(options[0]);
-    const logs = s.inventory.greenwood_log;
+    expect(s.islands).toEqual(["home"]);
+    const options = unlockableIslands(s);
+    expect(options.sort()).toEqual(["ember_crag", "frost_lagoon", "mossy_islet"]);
+    expect(() => startUnlockIsland(s, "frostmere", 0)).toThrow(/next to Frostmere/);
+    const gold = s.gold;
+    const job = startUnlockIsland(s, "mossy_islet", 0);
+    expect(s.gold).toBe(gold - islandDef("mossy_islet").cost.gold!);
+    expect(unlockableIslands(s)).not.toContain("mossy_islet");
     completeBuilds(s, job.doneAt);
-    expect(s.clearedPlots).toContain(options[0]);
-    expect(s.inventory.greenwood_log).toBe(logs + 6);
-    expect(plotJob(s, DATA).cost.gold).toBeGreaterThan(first.cost.gold!);
+    expect(s.islands).toContain("mossy_islet");
+    expect(unlockableIslands(s)).toContain("crystal_ruins");
+    expect(() => startUpgrade(s, "smelter", job.doneAt)).not.toThrow();
+  });
+
+  it("every island has room and no two islands share a tile", () => {
+    const seen = new Set<string>();
+    for (const i of ISLANDS) {
+      expect(i.tiles.length, i.id).toBeGreaterThan(60);
+      for (const [x, y] of i.tiles) {
+        expect(seen.has(`${x},${y}`), `${i.id} ${x},${y}`).toBe(false);
+        seen.add(`${x},${y}`);
+      }
+    }
   });
 });
 
 describe("decorations", () => {
-  it("are bought, placed on free grass only, and add gold per hour", () => {
+  it("are bought, placed on free island tiles only, and add gold per hour", () => {
     const s = rich();
-    const map = new BaseMap(DATA, s.mapSeed, s.clearedPlots);
+    const map = new IslandMap(s.islands);
     const before = goldPerHour(s, B);
     const d = buyDecoration(s, "lantern");
     expect(goldPerHour(s, B)).toBe(before); // not placed yet
     const [lx, ly] = lotTiles(BUILDINGS[0], DATA)[0];
     expect(canPlaceAt(s, map, DATA, lx, ly)).toBe(false);
-    expect(canPlaceAt(s, map, DATA, 0, 0)).toBe(false); // forest
+    expect(canPlaceAt(s, map, DATA, 0, 0)).toBe(false); // open sky
     const free = map.tiles.find((t) => canPlaceAt(s, map, DATA, t.x, t.y))!;
     placeDecoration(s, d.id, free.x, free.y, map, DATA);
     expect(goldPerHour(s, B)).toBe(before + 2);
@@ -193,9 +206,27 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(6);
+    expect(out.version).toBe(7);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
+  });
+
+  it("migrates a v6 forest save to islands", () => {
+    const v = newGame(DATA, 0, 2) as unknown as Record<string, unknown>;
+    delete v.islands;
+    v.version = 6;
+    v.clearedPlots = Array.from({ length: 12 }, (_, i) => `${i},0`);
+    v.decorations = [{ id: 1, type: "lantern", tile: [20, 20] }];
+    v.builds = [
+      { id: 1, kind: "plot", plot: "3,0", startAt: 0, doneAt: 10 },
+      { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
+    ];
+    const out = migrate(v);
+    expect(out.version).toBe(7);
+    expect(out.islands).toEqual(["home", "mossy_islet"]);
+    expect("clearedPlots" in out).toBe(false);
+    expect(out.decorations[0].tile).toBeNull();
+    expect(out.builds.map((b) => b.id)).toEqual([2]);
   });
 });

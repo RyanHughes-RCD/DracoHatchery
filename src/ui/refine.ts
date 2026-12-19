@@ -1,5 +1,6 @@
 // Refining: an overview of every station, and each station's jobs and recipes.
-import { BUILDINGS, building, buildingArt, buildFor, levelOf, lotCleared, maxLevel } from "../core/buildings";
+import { BUILDINGS, building, buildingArt, buildFor, levelOf, lotUnlocked, maxLevel } from "../core/buildings";
+import { islandDef } from "../core/map";
 import { item, itemIcon, RARITY_COLORS } from "../core/items";
 import {
   craftMs,
@@ -64,7 +65,7 @@ function jobRow(job: RefineJob): HTMLElement {
 export function openRefining(store: Store, world: WorldScene): void {
   const sig = () => {
     const s = store.state;
-    return JSON.stringify([STATIONS.map((b) => [levelOf(s, b.id), !!buildFor(s, b.id), lotCleared(s, b), hasWorkFor(s, b.id)]), s.refining.map((j) => j.id)]);
+    return JSON.stringify([STATIONS.map((b) => [levelOf(s, b.id), !!buildFor(s, b.id), lotUnlocked(s, b), hasWorkFor(s, b.id)]), s.refining.map((j) => j.id)]);
   };
   liveSheet(store, "Refine", sig, (content, close) => {
     const s = store.state;
@@ -76,9 +77,9 @@ export function openRefining(store: Store, world: WorldScene): void {
         level === 0
           ? buildFor(s, def.id)
             ? h("span", {}, "Being built · ", until(buildFor(s, def.id)!.doneAt))
-            : lotCleared(s, def)
+            : lotUnlocked(s, def)
               ? "Not built yet. Tap to build it."
-              : "Its lot is in the forest. Clear that plot first."
+              : `Its lot is on ${islandDef(def.island).name}. Unlock that island first.`
           : jobs.length
             ? `${jobs.length} of ${slots} jobs running`
             : hasWorkFor(s, def.id)

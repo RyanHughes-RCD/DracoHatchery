@@ -6,9 +6,10 @@ import type { Egg } from "./breeding";
 import { startBuildingLevels, type Build, type Decoration } from "./buildings";
 import type { Expedition } from "./expeditions";
 import type { RefineJob } from "./refining";
+import { START_ISLANDS } from "./map";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface GameState {
   version: number;
@@ -17,8 +18,8 @@ export interface GameState {
   /** Debug time skip, added to the real clock. */
   clockOffsetMs: number;
   mapSeed: number;
-  /** Cleared forest plots, as "px,py" plot coordinates. */
-  clearedPlots: string[];
+  /** Unlocked islands, by id. */
+  islands: string[];
   gold: number;
   inventory: Record<string, number>;
   dragons: Dragon[];
@@ -41,16 +42,6 @@ export interface GameState {
   nextRefineId: number;
 }
 
-export function startPlots(data: GameData): string[] {
-  const { sizeTiles, plotSizeTiles, startPlotRadius } = data.balance.map;
-  const plots = Math.floor(sizeTiles / plotSizeTiles);
-  const c = Math.floor(plots / 2);
-  const out: string[] = [];
-  for (let y = c - startPlotRadius; y <= c + startPlotRadius; y++)
-    for (let x = c - startPlotRadius; x <= c + startPlotRadius; x++) out.push(`${x},${y}`);
-  return out;
-}
-
 export function newGame(data: GameData, now: number, seed = randomSeed()): GameState {
   const rng = new Rng(seed);
   const elements = new Elements(data);
@@ -63,7 +54,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     savedAt: now,
     clockOffsetMs: 0,
     mapSeed: rng.int(2 ** 31),
-    clearedPlots: startPlots(data),
+    islands: [...START_ISLANDS],
     gold: data.balance.start.gold,
     inventory: { ...data.balance.start.inventory },
     dragons,

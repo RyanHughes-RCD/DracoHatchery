@@ -5,7 +5,7 @@ import Phaser from "phaser";
 import { registerSW } from "virtual:pwa-register";
 import { Store } from "./game/store";
 import { Hud, debugEnabled } from "./ui/hud";
-import { openBuilding, openDecoration, openPlot } from "./ui/build";
+import { openBuilding, openDecoration, openIsland } from "./ui/build";
 import { openStation } from "./ui/refine";
 import { isStation } from "./core/refining";
 import { levelOf } from "./core/buildings";
@@ -26,7 +26,7 @@ world = new WorldScene(store, {
   onSelect: (id) => hud.showDragon(id),
   onBuilding: (id) => (isStation(id) && levelOf(store.state, id) > 0 ? openStation(store, world, id) : openBuilding(store, world, id)),
   onDecoration: (id) => openDecoration(store, world, id),
-  onPlot: (plot) => openPlot(store, plot),
+  onIsland: (id) => openIsland(store, id),
 });
 
 const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -34,7 +34,7 @@ const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(wind
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
-  backgroundColor: "#142219",
+  transparent: true, // the sky is a CSS gradient behind the canvas
   pixelArt: true,
   roundPixels: true,
   banner: false,

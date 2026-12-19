@@ -1,11 +1,11 @@
-// Base buildings, their upgrades, clearing forest plots and decorations.
+// Base buildings, their upgrades, unlocking islands and decorations.
 // Everything here is plain data in the save plus timers on the game clock.
 import buildingsJson from "../data/buildings.json";
 import treesJson from "../data/generated/trees.json";
 import buildingArtJson from "../data/generated/building-art.json";
-import { DATA, type GameData } from "./data";
+import type { GameData } from "./data";
 import { item } from "./items";
-import type { BaseMap } from "./map";
+import { islandDef, ISLANDS, neighbours, type IslandMap } from "./map";
 import type { GameState } from "./state";
 
 export interface Cost {
@@ -37,6 +37,8 @@ export interface BuildingDef {
   id: string;
   name: string;
   description: string;
+  /** Island the lot is on, and the lot's top corner in tiles from that island's middle tile. */
+  island: string;
   lot: [number, number];
   startLevel: number;
   action?: "breed" | "nest" | "explore" | "bag" | "refine";
@@ -55,7 +57,7 @@ export interface DecorationDef {
 
 export type Build =
   | { id: number; kind: "building"; building: string; toLevel: number; startAt: number; doneAt: number }
-  | { id: number; kind: "plot"; plot: string; startAt: number; doneAt: number };
+  | { id: number; kind: "island"; island: string; startAt: number; doneAt: number };
 
 export interface Decoration {
   id: number;
@@ -70,13 +72,11 @@ const json = buildingsJson as unknown as {
   builders: number;
   effectLabels: Record<EffectKey, { label: string; unit: string }>;
   buildings: Record<string, Omit<BuildingDef, "id">>;
-  plots: { goldBase: number; goldPerPlot: number; minutesBase: number; minutesPerPlot: number; reward: Record<string, number> };
   decorations: Record<string, Omit<DecorationDef, "id">>;
 };
 
 export const BUILDERS = json.builders;
 export const EFFECT_LABELS = json.effectLabels;
-export const PLOT_RULES = json.plots;
 export const BUILDINGS: BuildingDef[] = Object.entries(json.buildings).map(([id, b]) => ({ id, ...b }));
 export const DECORATIONS: DecorationDef[] = Object.entries(json.decorations).map(([id, d]) => ({ id, ...d }));
 
@@ -134,15 +134,10 @@ export function effects(state: GameState): Effects {
 
 // ------------------------------------------------------------------ lots and tiles
 
-/** Middle of the map in tiles; lots are measured from here. */
-export function mapMiddle(data: GameData): number {
-  return Math.floor(data.balance.map.sizeTiles / 2);
-}
-
 /** Top corner tile of a building's 2x2 footprint. */
-export function lotTile(b: BuildingDef, data: GameData): { x: number; y: number } {
-  const m = mapMiddle(data);
-  return { x: m + b.lot[0], y: m + b.lot[1] };
+export function lotTile(b: BuildingDef, _data?: GameData): { x: number; y: number } {
+  const [ax, ay] = islandDef(b.island).anchor;
+  return { x: ax + b.lot[0], y: ay + b.lot[1] };
 }
 
 export function lotTiles(b: BuildingDef, data: GameData): [number, number][] {
@@ -155,10 +150,9 @@ export function lotTiles(b: BuildingDef, data: GameData): [number, number][] {
   ];
 }
 
-/** A lot can be built on once all its tiles are cleared (some lots sit in forest plots). */
-export function lotCleared(state: GameState, b: BuildingDef, data: GameData = DATA): boolean {
-  const size = data.balance.map.plotSizeTiles;
-  return lotTiles(b, data).every(([x, y]) => state.clearedPlots.includes(`${Math.floor(x / size)},${Math.floor(y / size)}`));
+/** A lot can be built on once its island is unlocked. */
+export function lotUnlocked(state: GameState, b: BuildingDef): boolean {
+  return state.islands.includes(b.island);
 }
 
 /** Tiles taken by buildings (built or not) and placed decorations. */
@@ -220,7 +214,7 @@ export function startUpgrade(state: GameState, id: string, now: number): Build {
   const next = nextLevel(state, id);
   if (!next) throw new BuildError(`${b.name} is already at its highest level.`);
   if (buildFor(state, id)) throw new BuildError(`${b.name} is already being built.`);
-  if (!lotCleared(state, b)) throw new BuildError(`Clear the forest there first.`);
+  if (!lotUnlocked(state, b)) throw new BuildError(`Unlock ${islandDef(b.island).name} first.`);
   if (!builderFree(state)) throw new BuildError("Your builder is busy. Wait for the current job to finish.");
   pay(state, next.cost ?? {});
   const build: Build = { id: state.nextBuildId++, kind: "building", building: id, toLevel: levelOf(state, id) + 1, startAt: now, doneAt: now + (next.minutes ?? 0) * 60_000 };
@@ -233,48 +227,30 @@ export function completeBuilds(state: GameState, now: number): Build[] {
   const done = state.builds.filter((b) => b.doneAt <= now).sort((a, b) => a.doneAt - b.doneAt);
   for (const b of done) {
     if (b.kind === "building") state.buildings[b.building] = Math.max(levelOf(state, b.building), b.toLevel);
-    else {
-      if (!state.clearedPlots.includes(b.plot)) state.clearedPlots.push(b.plot);
-      for (const [id, n] of Object.entries(PLOT_RULES.reward)) state.inventory[id] = (state.inventory[id] ?? 0) + n;
-    }
+    else if (!state.islands.includes(b.island)) state.islands.push(b.island);
   }
   state.builds = state.builds.filter((b) => b.doneAt > now);
   return done;
 }
 
-// ------------------------------------------------------------------ forest plots
+// ------------------------------------------------------------------ islands
 
-function plotsPerSide(data: GameData): number {
-  return Math.floor(data.balance.map.sizeTiles / data.balance.map.plotSizeTiles);
+export function islandBuild(state: GameState, id: string): Extract<Build, { kind: "island" }> | undefined {
+  return state.builds.find((b): b is Extract<Build, { kind: "island" }> => b.kind === "island" && b.island === id);
 }
 
-/** Uncleared plots next to the clearing (and not already being cleared). */
-export function clearablePlots(state: GameState, data: GameData): string[] {
-  const n = plotsPerSide(data);
-  const cleared = new Set(state.clearedPlots);
-  const busy = new Set(state.builds.flatMap((b) => (b.kind === "plot" ? [b.plot] : [])));
-  const out: string[] = [];
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const k = `${x},${y}`;
-      if (cleared.has(k) || busy.has(k)) continue;
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cleared.has(`${x + dx},${y + dy}`))) out.push(k);
-    }
-  return out;
+/** Locked islands a bridge joins to an unlocked one (and not already being unlocked). */
+export function unlockableIslands(state: GameState): string[] {
+  return ISLANDS.filter((i) => !state.islands.includes(i.id) && !islandBuild(state, i.id) && neighbours(i.id).some((n) => state.islands.includes(n))).map((i) => i.id);
 }
 
-export function plotJob(state: GameState, data: GameData): { cost: Cost; minutes: number } {
-  const startCount = (2 * data.balance.map.startPlotRadius + 1) ** 2;
-  const n = Math.max(0, state.clearedPlots.length - startCount);
-  return { cost: { gold: PLOT_RULES.goldBase + PLOT_RULES.goldPerPlot * n }, minutes: PLOT_RULES.minutesBase + PLOT_RULES.minutesPerPlot * n };
-}
-
-export function startClearPlot(state: GameState, plot: string, now: number, data: GameData): Build {
-  if (!clearablePlots(state, data).includes(plot)) throw new BuildError("That part of the forest can't be cleared yet.");
+export function startUnlockIsland(state: GameState, id: string, now: number): Build {
+  const isl = islandDef(id);
+  if (state.islands.includes(id)) throw new BuildError(`${isl.name} is already yours.`);
+  if (!unlockableIslands(state).includes(id)) throw new BuildError(`Unlock an island next to ${isl.name} first.`);
   if (!builderFree(state)) throw new BuildError("Your builder is busy. Wait for the current job to finish.");
-  const job = plotJob(state, data);
-  pay(state, job.cost);
-  const build: Build = { id: state.nextBuildId++, kind: "plot", plot, startAt: now, doneAt: now + job.minutes * 60_000 };
+  pay(state, isl.cost);
+  const build: Build = { id: state.nextBuildId++, kind: "island", island: id, startAt: now, doneAt: now + isl.minutes * 60_000 };
   state.builds.push(build);
   return build;
 }
@@ -289,20 +265,20 @@ export function buyDecoration(state: GameState, type: string): Decoration {
   return d;
 }
 
-export function canPlaceAt(state: GameState, map: BaseMap, data: GameData, x: number, y: number): boolean {
+export function canPlaceAt(state: GameState, map: IslandMap, data: GameData, x: number, y: number): boolean {
   const t = map.tile(x, y);
-  if (!t || !t.cleared || t.object) return false;
+  if (!t || t.object) return false;
   return !occupiedTiles(state, data).has(`${x},${y}`);
 }
 
-export function placeDecoration(state: GameState, id: number, x: number, y: number, map: BaseMap, data: GameData): void {
+export function placeDecoration(state: GameState, id: number, x: number, y: number, map: IslandMap, data: GameData): void {
   const d = state.decorations.find((v) => v.id === id);
   if (!d) throw new BuildError("That decoration is gone.");
   const was = d.tile;
   d.tile = null; // so it doesn't block its own old spot
   if (!canPlaceAt(state, map, data, x, y)) {
     d.tile = was;
-    throw new BuildError("It doesn't fit there. Pick an empty patch of grass.");
+    throw new BuildError("It doesn't fit there. Pick an empty tile on one of your islands.");
   }
   d.tile = [x, y];
 }
