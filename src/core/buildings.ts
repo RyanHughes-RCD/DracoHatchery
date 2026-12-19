@@ -53,6 +53,8 @@ export interface DecorationDef {
   group: "decor" | "tree" | "magic";
   cost: Cost;
   goldPerHour: number;
+  /** Island biomes whose dragons love it (habitats.json). */
+  biomes: string[];
 }
 
 export type Build =

@@ -445,3 +445,24 @@ input[type="text"] {
 .recipe-actions { display: flex; align-items: center; gap: 8px; }
 .recipe-actions .hint { flex: 1; margin: 0; }
 .more-recipes summary { font-size: 17px; font-weight: 600; padding: 8px 0; cursor: pointer; }
+
+/* Dragon moods (core/habitats) and the biomes decorations are loved in. */
+.mood-box { padding: 10px 12px; border-radius: 12px; border: 3px solid var(--line); background: var(--paper-2); display: grid; gap: 4px; }
+.mood-box.mood-happy { border-color: var(--mint); }
+.mood-box.mood-delighted { border-color: var(--gold); background: var(--gold-soft); }
+.mood-box strong { color: var(--accent); }
+.mood-box.mood-delighted strong { color: var(--gold); }
+.mood-perk { color: var(--ink-soft); font-size: 15px; }
+.loved-by { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.loved-by .chip { font-size: 13px; padding: 1px 8px; }
+.chip.biome-meadow { background: #8fcf6a; color: #183010; }
+.chip.biome-grove { background: #4f9a5c; color: #0d2414; }
+.chip.biome-lagoon { background: #5fc3d8; color: #0b2a33; }
+.chip.biome-volcanic { background: #e0703c; color: #2e0d04; }
+.chip.biome-crags { background: #a8a39a; color: #24221e; }
+.chip.biome-frost { background: #bfe3f2; color: #13303d; }
+.chip.biome-dunes { background: #e8c879; color: #3a2b08; }
+.chip.biome-bog { background: #7f8a4a; color: #1b1f08; }
+.chip.biome-starfall { background: #6d6fd8; color: #0e0f33; }
+.chip.biome-shrine { background: #f0e2a8; color: #3a300c; }
+.chip.biome-shadow { background: #7a5a9e; color: #f1e8ff; }

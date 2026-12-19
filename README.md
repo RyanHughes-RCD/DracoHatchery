@@ -33,7 +33,8 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   without art uses its placeholder in `public/art/`.
 - **Islands** live in `assets-source/islands/`: island art in `art/` (drawn at 2x in the game), and `layout.json`
   with where each island sits, the outline of its flat top and the bridges. After changing either, run
-  `python3 scripts/islands/layout.py` (needs Pillow and numpy). It fits the tile grid onto each flat top, lines every
+  `python3 scripts/islands/layout.py` (needs Pillow, numpy and scipy). It fits the tile grid onto each flat top (kept
+  a little inside the rim, so buildings and decor don't hang over the edge), lines every
   island up with one shared grid, and draws the bridges and grid overlays; commit what it writes. Names, biomes and
   unlock costs are in `src/data/islands.json`.
 - The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
@@ -55,8 +56,9 @@ only dragon food. Every building level costs refined goods of a rarer tier (leve
 | `src/data/refining.json` | Refining stations (jobs at once, speed per level) and every recipe; recipe tier sets the station level it needs |
 | `src/data/expeditions.json` | The five expedition types: encounter text templates and loot tables |
 | `src/data/islands.json` | The floating islands: names, biomes, which start unlocked, unlock cost and time |
+| `src/data/habitats.json` | Each element's favourite biome, comfort from biomes and loved decorations, and the moods (gold and rest bonuses) it gives |
 | `src/data/names.json` | Names offered to newly hatched dragons |
-| `src/data/buildings.json` | Buildings and refining stations (island and lot, levels, upgrade costs and times, effects), decorations |
+| `src/data/buildings.json` | Buildings and refining stations (island and lot, levels, upgrade costs and times, effects), decorations (cost, gold, biomes that love them) |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |
 | `public/icons/` | App icons |
 | `src/core/` | Game rules, no Phaser: state, saves, map, stats, RNG, clock |

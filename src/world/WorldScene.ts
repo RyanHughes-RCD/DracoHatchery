@@ -1,6 +1,7 @@
 // The floating islands: island art, bridges, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { isEggReady } from "../core/breeding";
+import { habitats, islandAt, lovesDecoration } from "../core/habitats";
 import { BUILDINGS, buildingArt, buildFor, DECORATIONS, decorationArt, islandBuild, levelOf, lotTile, lotUnlocked, maxLevel, occupiedTiles, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
 import { BRIDGES, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
@@ -264,19 +265,36 @@ export class WorldScene extends Phaser.Scene {
     const dragons = this.store.state.dragons.filter((d) => !away.has(d.id));
     const ids = new Set(dragons.map((d) => d.id));
     for (const [id, a] of this.actors) if (!ids.has(id)) (a.destroy(), this.actors.delete(id));
+    const s = this.store.state;
+    const homes = habitats(s);
     const spots = this.map.roamableTiles();
     const hatch = lotTile(BUILDINGS.find((b) => b.id === "hatchery")!, this.store.data);
     for (const d of dragons) {
-      const existing = this.actors.get(d.id);
-      if (existing) {
-        existing.dragon = d;
+      const island = homes.get(d.id)?.island ?? "home";
+      // Decorations it loves on its island, which it likes to wander over to.
+      const goals = s.decorations.flatMap((x) =>
+        x.tile && islandAt(x.tile[0], x.tile[1]) === island && lovesDecoration(d.element, x.type) ? [{ x: x.tile[0], y: x.tile[1] }] : [],
+      );
+      let actor = this.actors.get(d.id);
+      // A dragon that found a better island moves there.
+      if (actor && actor.island !== island) {
+        actor.destroy();
+        this.actors.delete(d.id);
+        actor = undefined;
+      }
+      if (actor) {
+        actor.dragon = d;
+        actor.goals = goals;
         continue;
       }
-      // A dragon that just hatched starts in front of the Hatchery.
-      const newborn = d.parentIds.length > 0 && this.store.now() - d.bornAt < 5000;
-      const spot = newborn ? this.map.nearestFree(hatch.x + 3, hatch.y + 2) : Phaser.Utils.Array.GetRandom(spots);
+      // A dragon that just hatched starts in front of the Hatchery (then heads off to its island).
+      const newborn = d.parentIds.length > 0 && this.store.now() - d.bornAt < 5000 && island === "home";
+      const mine = spots.filter((t) => t.island === island);
+      const spot = newborn ? this.map.nearestFree(hatch.x + 3, hatch.y + 2) : Phaser.Utils.Array.GetRandom(mine.length ? mine : spots);
       const sprite = this.store.data.sprites[d.element];
-      this.actors.set(d.id, new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot, () => this.store.now()));
+      actor = new DragonActor(this, d, sprite, this.map, this.store.data.balance.wander, spot, () => this.store.now(), island);
+      actor.goals = goals;
+      this.actors.set(d.id, actor);
     }
     if (this.selectedId !== null && !this.actors.has(this.selectedId)) this.select(null);
   }

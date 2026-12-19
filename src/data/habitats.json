@@ -1,0 +1,24 @@
+{
+  "_readme": "Where dragons like to live. Every element has one favourite biome (each element appears in exactly one list below). A dragon's comfort on an island = biomeComfort if the island is its favourite biome, plus 1 per decoration on that island that lists its favourite biome (decorations' biomes are in buildings.json), counting at most decorComfortMax. Each dragon settles on the unlocked island where its comfort is highest (ties go to the island with the fewest dragons settled so far, then home). Its mood is the highest mood whose minComfort it reaches: goldMultiplier scales the gold it earns (balance.gold.perDragonPerHour), restMultiplier scales how long it rests after breeding. While wandering, a dragon heads for a decoration it loves with chance seekChance.",
+  "biomeComfort": 2,
+  "decorComfortMax": 4,
+  "seekChance": 0.35,
+  "moods": [
+    { "id": "content", "name": "Content", "minComfort": 0, "goldMultiplier": 1, "restMultiplier": 1 },
+    { "id": "happy", "name": "Happy", "minComfort": 2, "goldMultiplier": 1.5, "restMultiplier": 0.85 },
+    { "id": "delighted", "name": "Delighted", "minComfort": 4, "goldMultiplier": 2, "restMultiplier": 0.7 }
+  ],
+  "biomes": {
+    "meadow": { "name": "Meadow", "elements": ["earth", "life", "plant", "beast", "wild", "fae"] },
+    "grove": { "name": "Grove", "elements": ["wood", "spiritwood", "dream", "blood"] },
+    "lagoon": { "name": "Lagoon", "elements": ["water", "mist", "steam", "song"] },
+    "volcanic": { "name": "Volcanic", "elements": ["fire", "magma", "ash", "lightning", "abyssal"] },
+    "crags": { "name": "Crags", "elements": ["stone", "metal", "crystal", "rune", "gravity", "order"] },
+    "frost": { "name": "Frost", "elements": ["ice", "air", "sky", "frostfire", "storm"] },
+    "dunes": { "name": "Dunes", "elements": ["sand", "sun", "glass", "alchemy", "time"] },
+    "bog": { "name": "Bog", "elements": ["mud", "poison", "death", "necromancy", "curse", "bone"] },
+    "starfall": { "name": "Starfall", "elements": ["star", "moon", "space", "void", "celestial", "aether", "fate", "starlight"] },
+    "shrine": { "name": "Shrine", "elements": ["light", "holy", "divinity", "soul", "spirit", "dawn", "magic", "arcane", "mind"] },
+    "shadow": { "name": "Shadow", "elements": ["shadow", "unholy", "eldritch", "chaos", "dusk", "illusion"] }
+  }
+}

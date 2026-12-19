@@ -6,6 +6,7 @@ import type { Balance, StatName, Stats } from "./data";
 import { rollStats, zeroStats, type Dragon } from "./dragons";
 import type { Elements } from "./elements";
 import { dragonsAway } from "./expeditions";
+import { habitats } from "./habitats";
 import { Rng } from "./rng";
 import type { GameState } from "./state";
 
@@ -144,9 +145,9 @@ export function breed(
     seed,
   };
   state.eggs.push(egg);
-  const rest = now + eff.restMinutes * 60_000;
-  a.restUntil = rest;
-  b.restUntil = rest;
+  // Happy dragons bounce back sooner.
+  const homes = habitats(state);
+  for (const p of [a, b]) p.restUntil = now + eff.restMinutes * 60_000 * (homes.get(p.id)?.mood.restMultiplier ?? 1);
   return egg;
 }
 

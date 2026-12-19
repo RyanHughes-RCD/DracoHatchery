@@ -6,12 +6,13 @@ Fits a grid of 64x32 tiles onto each island's flat top, nudges each island so ev
 with one shared tile grid, and draws the rope bridges and the dotted grid overlays. Writes
 assets-source/islands/geometry.json, assets-source/islands/bridges/*.png and
 assets-source/islands/grids/*.png, which npm run data then copies into the game.
-Needs Pillow and numpy. Slow (a minute or so per island art); fits are cached per art.
+Needs Pillow, numpy and scipy. Slow (a minute or so per island art); fits are cached per art.
 """
 import json, math, os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
+from scipy import ndimage
 import gridfit
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -19,6 +20,9 @@ SRC = os.path.join(ROOT, "assets-source", "islands")
 L = json.load(open(os.path.join(SRC, "layout.json")))
 CACHE = os.path.join(SRC, ".fits-cache.json")
 cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+# Keep the grid this far (world px, an ellipse rx x ry) inside the plateau's rim, so building slabs and
+# decorations, which are drawn a little wider than their tiles, stay on the island.
+RIM = (16, 8)
 
 def art(name, flip):
     im = Image.open(os.path.join(SRC, "art", name + ".png")).convert("RGBA")
@@ -35,12 +39,15 @@ def poly2x(name, w2, flip):
     return pts, holes
 
 def fit(name, flip):
-    key = f"{name}:{int(flip)}"
+    key = f"{name}:{int(flip)}:{RIM[0]}x{RIM[1]}"
     if key not in cache:
         im = art(name, flip); pts, holes = poly2x(name, im.width, flip)
         m = Image.new("L", im.size, 0); d = ImageDraw.Draw(m); d.polygon(pts, fill=255)
         for cx, cy, rx, ry in holes: d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=0)
-        ox, oy, cells = gridfit.fit_cells(np.array(m) > 0)
+        rx, ry = RIM
+        yy, xx = np.mgrid[-ry:ry + 1, -rx:rx + 1]
+        mask = ndimage.binary_erosion(np.array(m) > 0, structure=(xx / rx) ** 2 + (yy / ry) ** 2 <= 1)
+        ox, oy, cells = gridfit.fit_cells(mask)
         cache[key] = [ox, oy, cells]; json.dump(cache, open(CACHE, "w"))
         print(f"fitted {key}: {len(cells)} tiles", flush=True)
     return cache[key]

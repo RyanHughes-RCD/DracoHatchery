@@ -1,6 +1,8 @@
 // Dragon details: radar chart, stats with feeding progress, feeding, renaming.
 import type { StatName } from "../core/data";
+import type { Dragon } from "../core/dragons";
 import { feed, FeedError, nutritionFor, renameDragon, xpToNext } from "../core/feeding";
+import { moodNotes } from "../core/habitats";
 import { FOODS, item, itemIcon } from "../core/items";
 import type { Store } from "../game/store";
 import { h, openSheet, toast } from "./dom";
@@ -82,6 +84,7 @@ export function openDragonSheet(store: Store, dragonId: number): void {
 
     content.replaceChildren(
       header,
+      moodBox(store, d) ?? "",
       h("div", { class: "radar-wrap" }, chart),
       h("div", { class: "stat-list" }, ...rows),
       h("h3", { class: "feed-title" }, `Feed ${statLabel(selected)}`),
@@ -127,4 +130,17 @@ export function openDragonSheet(store: Store, dragonId: number): void {
 
   unsubscribe = store.subscribe(render);
   render();
+}
+
+/** How the dragon feels where it lives, what that gives, and how to cheer it up. */
+function moodBox(store: Store, d: Dragon): HTMLElement | null {
+  const n = moodNotes(store.state, d);
+  if (!n) return null;
+  return h(
+    "div",
+    { class: `mood-box mood-${n.mood.id}` },
+    h("div", {}, h("strong", {}, n.mood.name), ` ${n.where}`),
+    h("div", { class: "mood-perk" }, n.perk),
+    h("div", { class: "hint" }, n.tip),
+  );
 }

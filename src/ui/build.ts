@@ -1,4 +1,5 @@
 // Building: the Build menu, each building's upgrade sheet, unlocking islands and decorations.
+import { biomeFansText, biomeName, HABITATS } from "../core/habitats";
 import {
   BUILDINGS,
   BuildError,
@@ -194,7 +195,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
         "div",
         { class: "trip-row deco-row" },
         h("img", { class: "pixel deco-thumb", src: BASE + decorationArt(d.id), alt: "", width: 48, height: 48 }),
-        h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, d.name), h("div", { class: "trip-status" }, `+${d.goldPerHour} gold/h when placed`), costList(store, d.cost)),
+        h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, d.name), h("div", { class: "trip-status" }, `+${d.goldPerHour} gold/h when placed`), lovedBy(s, d.biomes), costList(store, d.cost)),
         h(
           "div",
           { class: "deco-actions" },
@@ -342,7 +343,12 @@ export function openIsland(store: Store, id: string): void {
     const s = live(store);
     const job = islandBuild(s, id);
     const here = BUILDINGS.filter((b) => b.island === id).map((b) => b.name);
-    const intro = h("p", {}, `A ${isl.biome} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Its lots: ${here.join(", ")}.` : ""}`);
+    const fans = biomeFansText(s, isl.biome);
+    const intro = h(
+      "p",
+      {},
+      `A ${biomeName(isl.biome)} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Its lots: ${here.join(", ")}.` : ""}${fans ? ` ${fans} dragons love it here.` : ""}`,
+    );
     if (s.islands.includes(id)) return content.replaceChildren(intro, h("p", { class: "hint" }, "This island is yours."));
     if (job) return content.replaceChildren(intro, h("h3", {}, "Building the bridge"), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     if (!unlockableIslands(s).includes(id)) {
@@ -450,4 +456,18 @@ export function beginPlacement(store: Store, world: WorldScene, id: number): voi
     end();
     toast(`${def.name} placed!`);
   };
+}
+
+/** Which dragons love a decoration: a chip per biome (or "Every dragon"). */
+function lovedBy(s: GameState, biomes: string[]): HTMLElement | null {
+  if (!biomes.length) return null;
+  if (biomes.length === Object.keys(HABITATS.biomes).length) return h("div", { class: "loved-by" }, h("span", { class: "chip" }, "Every dragon"));
+  return h(
+    "div",
+    { class: "loved-by" },
+    ...biomes.map((b) => {
+      const fans = biomeFansText(s, b);
+      return h("span", { class: `chip biome-${b}`, title: fans ? `${fans} dragons love it` : "" }, biomeName(b));
+    }),
+  );
 }

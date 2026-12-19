@@ -192,7 +192,7 @@ describe("passive gold", () => {
     const s = newGame(DATA, 0, 1);
     s.gold = 0;
     const rate = goldPerHour(s, B);
-    expect(rate).toBe(20 + 4 * 6);
+    expect(rate).toBe(20 + 4 * (5 + 1.5)); // the Earth starter is happy on the home meadow
     expect(goldAt(s, HOUR, B)).toBeCloseTo(rate);
     settleGold(s, 100 * HOUR, B);
     expect(s.gold).toBe(goldCap(s));

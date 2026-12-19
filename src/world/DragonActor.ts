@@ -1,6 +1,7 @@
 // A dragon wandering around its island. Purely visual: positions are not saved.
 // Animated dragons (PixelLab) breathe while they stand, lie down to sleep while they rest after
 // breeding, and now and then take a nap. Dragons with only a still sprite just wander.
+import { HABITATS } from "../core/habitats";
 import Phaser from "phaser";
 import type { Balance, Bounds, SpriteDef } from "../core/data";
 import type { Dragon } from "../core/dragons";
@@ -46,6 +47,8 @@ export class DragonActor {
   private zzzIn = 0;
   private readonly key: string;
   private readonly frame: number;
+  /** Tiles of decorations the dragon loves on its island; it drifts towards them now and then. */
+  goals: { x: number; y: number }[] = [];
 
   constructor(
     private scene: Phaser.Scene,
@@ -55,6 +58,8 @@ export class DragonActor {
     private cfg: Balance["wander"],
     start: { x: number; y: number },
     private now: () => number,
+    /** Island the dragon lives on (see core/habitats). */
+    readonly island: string,
   ) {
     const p = tileToWorld(start.x + 0.5, start.y + 0.5);
     this.x = p.x;
@@ -211,18 +216,26 @@ export class DragonActor {
   private pickTarget(): void {
     const here = this.currentTile();
     const r = this.cfg.stepTilesMax;
-    for (let tries = 0; tries < 12; tries++) {
+    // Sometimes head for a decoration it loves: of the steps it could take, the one that gets closest.
+    const goal = this.goals.length && Math.random() < HABITATS.seekChance ? Phaser.Utils.Array.GetRandom(this.goals) : null;
+    let best: { x: number; y: number } | null = null, bestD = Infinity;
+    for (let tries = 0; tries < (goal ? 24 : 12); tries++) {
       const tx = here.x + Phaser.Math.Between(-r, r), ty = here.y + Phaser.Math.Between(-r, r);
       if ((tx !== here.x || ty !== here.y) && this.map.roamable(tx, ty) && this.lineWalkable(here, { x: tx, y: ty })) {
-        // Aim for a random point inside the tile so dragons don't line up on tile centres.
-        this.target = tileToWorld(tx + Phaser.Math.FloatBetween(0.25, 0.75), ty + Phaser.Math.FloatBetween(0.25, 0.75));
-        this.mode = "walk";
-        // Walk in the standing pose; the hop does the rest.
-        if (this.spriteDef.anim) this.sprite.stop().setFrame(this.spriteDef.anim.idle[0]);
-        return;
+        const d = goal ? (tx - goal.x) ** 2 + (ty - goal.y) ** 2 : 0;
+        if (d < bestD) (best = { x: tx, y: ty }), (bestD = d);
+        if (!goal) break;
       }
     }
-    this.idleFor = this.cfg.idleSecMin;
+    if (!best) {
+      this.idleFor = this.cfg.idleSecMin;
+      return;
+    }
+    // Aim for a random point inside the tile so dragons don't line up on tile centres.
+    this.target = tileToWorld(best.x + Phaser.Math.FloatBetween(0.25, 0.75), best.y + Phaser.Math.FloatBetween(0.25, 0.75));
+    this.mode = "walk";
+    // Walk in the standing pose; the hop does the rest.
+    if (this.spriteDef.anim) this.sprite.stop().setFrame(this.spriteDef.anim.idle[0]);
   }
 
   private lineWalkable(a: { x: number; y: number }, b: { x: number; y: number }): boolean {

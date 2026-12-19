@@ -1,6 +1,7 @@
 // Passive gold: earned continuously, capped by the Storehouse, and only partly while the app is closed.
 import { decoration, effects } from "./buildings";
 import type { Balance } from "./data";
+import { habitats } from "./habitats";
 import type { GameState } from "./state";
 
 const HOUR = 3_600_000;
@@ -8,7 +9,9 @@ const HOUR = 3_600_000;
 export function goldPerHour(state: GameState, balance: Balance): number {
   const e = effects(state);
   const decor = state.decorations.reduce((sum, d) => sum + (d.tile ? decoration(d.type).goldPerHour : 0), 0);
-  return e.goldPerHour + balance.gold.perDragonPerHour * state.dragons.length + decor;
+  let dragons = 0;
+  for (const h of habitats(state).values()) dragons += h.mood.goldMultiplier;
+  return e.goldPerHour + balance.gold.perDragonPerHour * dragons + decor;
 }
 
 export function goldCap(state: GameState): number {

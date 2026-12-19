@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GameClock } from "../src/core/clock";
+import { occupiedTiles } from "../src/core/buildings";
 import { DATA, STAT_NAMES } from "../src/core/data";
 import { rollStats } from "../src/core/dragons";
 import { Elements } from "../src/core/elements";
@@ -113,12 +114,13 @@ describe("saves", () => {
 });
 
 describe("map", () => {
-  it("starts with the home island, with room to roam away from the rim", () => {
+  it("starts with the home island, with room to roam around the buildings", () => {
     const s = newGame(DATA, 1000, 11);
     const a = new IslandMap(s.islands);
     expect(a.tiles.every((t) => t.island === "home")).toBe(true);
-    expect(a.tiles.length).toBeGreaterThan(80);
-    expect(a.roamableTiles().length).toBeGreaterThan(50);
+    expect(a.tiles.length).toBeGreaterThan(70);
+    a.setReserved(occupiedTiles(s, DATA));
+    expect(a.roamableTiles().length).toBeGreaterThan(40);
     expect(a.roamableTiles().length).toBeLessThan(a.tiles.length);
   });
 

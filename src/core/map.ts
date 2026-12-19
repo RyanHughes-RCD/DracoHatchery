@@ -98,14 +98,9 @@ export class IslandMap {
     this.reserved = new Set(tiles);
   }
 
-  /** Walkable tiles away from the island's rim, where idle dragons like to roam. */
+  /** Tiles idle dragons roam: any walkable tile (the grids already keep clear of the islands' rims). */
   roamable(x: number, y: number): boolean {
-    const t = this.tile(x, y);
-    return (
-      !!t &&
-      this.walkable(x, y) &&
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => this.tile(x + dx, y + dy)?.island === t.island)
-    );
+    return this.walkable(x, y);
   }
 
   roamableTiles(): Tile[] {

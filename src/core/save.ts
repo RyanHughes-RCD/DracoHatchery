@@ -1,7 +1,7 @@
 // Versioned save format: migrations, validation, and text export/import.
 import { DATA } from "./data";
-import { startBuildingLevels } from "./buildings";
-import { START_ISLANDS } from "./map";
+import { BUILDINGS, lotTile, startBuildingLevels } from "./buildings";
+import { ISLANDS, START_ISLANDS } from "./map";
 import { zeroStats } from "./dragons";
 import { SAVE_VERSION, type GameState } from "./state";
 
@@ -113,7 +113,29 @@ export function migrate(raw: unknown, target = SAVE_VERSION, steps = migrations)
     save = step(save);
   }
   validate(save);
-  return save as unknown as GameState;
+  const state = save as unknown as GameState;
+  storeStrayDecorations(state);
+  return state;
+}
+
+/**
+ * Decorations whose tile is no longer open ground (the island grids were pulled in from the rim, or a
+ * building lot moved) go back into storage, so nothing stands off the edge or inside a building.
+ */
+export function storeStrayDecorations(state: GameState): void {
+  const open = new Set<string>();
+  for (const i of ISLANDS) if (state.islands.includes(i.id)) for (const [x, y] of i.tiles) open.add(`${x},${y}`);
+  for (const b of BUILDINGS) {
+    if (!state.islands.includes(b.island)) continue;
+    const t = lotTile(b, DATA);
+    for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) open.delete(`${t.x + dx},${t.y + dy}`);
+  }
+  for (const d of state.decorations) {
+    if (!d.tile) continue;
+    const k = `${d.tile[0]},${d.tile[1]}`;
+    if (open.has(k)) open.delete(k);
+    else d.tile = null;
+  }
 }
 
 function validate(s: AnySave): void {
