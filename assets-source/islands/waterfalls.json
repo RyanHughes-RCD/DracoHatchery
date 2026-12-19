@@ -1,0 +1,10 @@
+{
+  "_readme": "Animated waterfalls, by island art. box = [x0, y0, x1, y1] around the falling water, in the art's own pixels (1x, before flipping). Pixels in the box that are light and clearly blue (blue at least minBlueOverRed above red) count as water; streaks of light slide down them in a loop. frames x frameMs is one loop. Run npm run data after changing this.",
+  "frames": 8,
+  "frameMs": 110,
+  "falls": {
+    "meadow_home": { "box": [88, 135, 120, 291], "minBlueOverRed": 20 },
+    "lagoon": { "box": [90, 135, 120, 266], "minBlueOverRed": 20 },
+    "frost": { "box": [245, 120, 270, 260], "minBlueOverRed": 45 }
+  }
+}

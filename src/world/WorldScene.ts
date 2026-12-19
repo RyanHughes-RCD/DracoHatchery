@@ -1,4 +1,4 @@
-// The floating islands: island art, bridges, buildings, decorations and wandering dragons.
+// The floating islands: island art, waterfalls, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
 import { EGG_ART, eggArt, isEggReady } from "../core/breeding";
 import { DATA } from "../core/data";
@@ -6,7 +6,7 @@ import { GoldError } from "../core/economy";
 import { habitats, islandAt, lovesDecoration } from "../core/habitats";
 import { BUILDINGS, buildingArt, buildFor, DECORATIONS, decorationArt, islandBuild, levelOf, lotTile, lotUnlocked, maxLevel, occupiedTiles, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
-import { BRIDGES, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
+import { FALLS, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
 import { createDragonAnims, DragonActor, dragonAnimTextureKey, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
@@ -38,6 +38,7 @@ export class WorldScene extends Phaser.Scene {
   private decorSprites = new Map<number, Phaser.GameObjects.Image>();
   private signs = new Map<string, Phaser.GameObjects.Container>();
   private islandSprites = new Map<string, Phaser.GameObjects.Image>();
+  private fallSprites = new Map<string, Phaser.GameObjects.Sprite>();
   private gridSprites = new Map<string, Phaser.GameObjects.Image>();
   private eggs: Phaser.GameObjects.Image[] = [];
   private eggsKey = "";
@@ -59,7 +60,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.setPath(import.meta.env.BASE_URL);
     for (const a of [...ISLAND_ARTS, "cloud"]) this.load.image(`island:${a}`, `generated/islands/${a}.png`);
     for (const i of ISLANDS) this.load.image(`grid:${i.id}`, `generated/islands/grid_${i.id}.png`);
-    for (const b of BRIDGES) this.load.image(`bridge:${b.file}`, `generated/islands/bridge_${b.file}.png`);
+    for (const [art, f] of Object.entries(FALLS)) this.load.spritesheet(`falls:${art}`, `generated/islands/falls_${art}.png`, { frameWidth: f.w, frameHeight: f.h });
     for (const fx of ["shadow", "select", "heart", "egg", "plot_sign", "zzz"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
     for (const ui of ["nest", "coin_bubble"]) this.load.image(`ui:${ui}`, `art/ui/${ui}.png`);
     for (const el of EGG_ART) this.load.image(`egg:${el}`, eggArt(el));
@@ -115,11 +116,12 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Draw the islands and bridges once; unlocking an island only changes how it looks. */
+  /** Draw the islands once; unlocking an island only changes how it looks. */
   private buildWorld(): void {
     for (const o of this.worldObjects) o.destroy();
     this.worldObjects = [];
     this.islandSprites.clear();
+    this.fallSprites.clear();
     this.gridSprites.clear();
     // Islands sit behind everything that stands on them; lower islands overlap the ones above.
     for (const i of ISLANDS) {
@@ -128,8 +130,19 @@ export class WorldScene extends Phaser.Scene {
       this.islandSprites.set(i.id, img);
       this.gridSprites.set(i.id, grid);
       this.worldObjects.push(img, grid);
+      // Flowing water over the painted waterfall, mirrored with the island.
+      const f = FALLS[i.art];
+      if (f) {
+        const key = `falls:${i.art}`;
+        if (!this.anims.exists(key))
+          this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: f.frames - 1 }), frameRate: 1000 / f.frameMs, repeat: -1 });
+        const fx = i.flip ? i.x + (f.artWidth - f.x - f.w) * 2 : i.x + f.x * 2;
+        const falls = this.add.sprite(fx, i.y + f.y * 2, key).setOrigin(0, 0).setScale(2).setFlipX(i.flip).setDepth(img.depth + 0.5);
+        falls.play(key);
+        this.fallSprites.set(i.id, falls);
+        this.worldObjects.push(falls);
+      }
     }
-    for (const b of BRIDGES) this.worldObjects.push(this.add.image(b.x, b.y, `bridge:${b.file}`).setOrigin(0, 0).setDepth(-1e6));
 
     const left = Math.min(...ISLANDS.map((i) => i.x)), top = Math.min(...ISLANDS.map((i) => i.y));
     const right = Math.max(...ISLANDS.map((i) => i.x + i.w)), bottom = Math.max(...ISLANDS.map((i) => i.y + i.h));
@@ -146,6 +159,7 @@ export class WorldScene extends Phaser.Scene {
       const open = this.store.state.islands.includes(i.id);
       // Locked islands fade into the sky.
       this.islandSprites.get(i.id)?.setAlpha(open ? 1 : 0.5);
+      this.fallSprites.get(i.id)?.setAlpha(open ? 1 : 0.5);
       this.gridSprites.get(i.id)?.setVisible(open);
     }
     this.objectsKey = "";
@@ -220,14 +234,14 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [id, img] of this.decorSprites) if (!placed.has(id)) (img.destroy(), this.decorSprites.delete(id));
 
-    // A sign on every locked island: its price, or how long until the bridge crew is done.
+    // A sign on every locked island: its price, or that the builder is working on it.
     const unlockable = new Set(unlockableIslands(s));
     const signKey = (id: string) => (islandBuild(s, id) ? "busy" : unlockable.has(id) ? "open" : "far");
     for (const [id, c] of this.signs) if (s.islands.includes(id) || c.getData("key") !== signKey(id)) (c.destroy(), this.signs.delete(id));
     for (const isl of ISLANDS) {
       if (s.islands.includes(isl.id) || this.signs.has(isl.id)) continue;
       const k = signKey(isl.id);
-      const label = k === "busy" ? "Building bridge…" : k === "open" ? `Unlock · ${(isl.cost.gold ?? 0).toLocaleString()} g${isl.cost.items ? " + items" : ""}` : "Locked";
+      const label = k === "busy" ? "Unlocking…" : k === "open" ? `Unlock · ${(isl.cost.gold ?? 0).toLocaleString()} g${isl.cost.items ? " + items" : ""}` : "Locked";
       const text = this.add.text(0, 0, label, { fontFamily: "Pixelify Sans", fontSize: "22px", color: "#ffe6a0", resolution: 3 }).setOrigin(0.5);
       const bg = this.add.graphics();
       const w = Math.ceil(text.width) + 32, ht = 44;

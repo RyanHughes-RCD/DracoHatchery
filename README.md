@@ -34,11 +34,13 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   in `assets-source/decorations/` (`<id>.png`). The build scales them 2x and stands each on its lot or tile; anything
   without art uses its placeholder in `public/art/`.
 - **Islands** live in `assets-source/islands/`: island art in `art/` (drawn at 2x in the game), and `layout.json`
-  with where each island sits, the outline of its flat top and the bridges. After changing either, run
+  with where each island sits, the outline of its flat top and which islands neighbour each other. After changing either, run
   `python3 scripts/islands/layout.py` (needs Pillow, numpy and scipy). It fits the tile grid onto each flat top (kept
   a little inside the rim, so buildings and decor don't hang over the edge), lines every
-  island up with one shared grid, and draws the bridges and grid overlays; commit what it writes. Names, biomes and
+  island up with one shared grid, and draws the grid overlays; commit what it writes. Names, biomes and
   unlock costs are in `src/data/islands.json`.
+- **Waterfalls** are animated from the island art itself: `assets-source/islands/waterfalls.json` marks a box around each
+  painted waterfall, and the build makes a short looping strip of light sliding down its water pixels.
 - **Eggs** are one 1x PNG per element in `assets-source/eggs/` (`<element>.png`); the build scales them 2x. An element
   without one uses `public/art/fx/egg.png`.
 - **HUD icons** are 32 px PNGs in `public/art/ui/` (coin, gold bubble, nest, and the button icons).

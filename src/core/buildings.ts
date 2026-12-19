@@ -241,7 +241,7 @@ export function islandBuild(state: GameState, id: string): Extract<Build, { kind
   return state.builds.find((b): b is Extract<Build, { kind: "island" }> => b.kind === "island" && b.island === id);
 }
 
-/** Locked islands a bridge joins to an unlocked one (and not already being unlocked). */
+/** Locked islands next to an unlocked one (and not already being unlocked). */
 export function unlockableIslands(state: GameState): string[] {
   return ISLANDS.filter((i) => !state.islands.includes(i.id) && !islandBuild(state, i.id) && neighbours(i.id).some((n) => state.islands.includes(n))).map((i) => i.id);
 }

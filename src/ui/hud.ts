@@ -82,7 +82,7 @@ export class Hud {
       if (e.type !== "built") return;
       const b = e.build;
       if (b.kind === "building") toast(b.toLevel === 1 ? `${building(b.building).name} is built!` : `${building(b.building).name} reached level ${b.toLevel}!`, "info", 3500);
-      else toast(`The bridge to ${islandDef(b.island).name} is finished!`, "info", 3500);
+      else toast(`${islandDef(b.island).name} is unlocked!`, "info", 3500);
     });
     // Expeditions that finished while the app was closed don't get a "they're back" toast twice.
     const now = store.now();

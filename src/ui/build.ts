@@ -64,7 +64,7 @@ function buildingImg(id: string, level: number): string {
 }
 
 function jobName(b: Build): string {
-  return b.kind === "building" ? `${building(b.building).name} → level ${b.toLevel}` : `Building a bridge to ${islandDef(b.island).name}`;
+  return b.kind === "building" ? `${building(b.building).name} → level ${b.toLevel}` : `Unlocking ${islandDef(b.island).name}`;
 }
 
 /** Cost chips: gold and items, each marked when you don't have enough. */
@@ -247,7 +247,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
       h("h3", { class: "section-title" }, "Buildings"),
       h("div", { class: "stack tight" }, ...rows),
       h("h3", { class: "section-title" }, "Islands"),
-      h("p", { class: "hint" }, `You have ${s.islands.length} of ${ISLANDS.length} islands. Tap a faded island to build a bridge to it.`),
+      h("p", { class: "hint" }, `You have ${s.islands.length} of ${ISLANDS.length} islands. Tap a faded island to unlock it.`),
       h("h3", { class: "section-title" }, "Decorations"),
       h("p", { class: "hint" }, "Happy dragons earn more gold. Tap a placed decoration to move it or put it away."),
       h("div", { class: "stack tight" }, ...group("decor")),
@@ -284,7 +284,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
     let upgrade: HTMLElement;
     if (job) upgrade = h("div", { class: "stack tight" }, h("h3", {}, `Building level ${job.toLevel}`), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     else if (!next) upgrade = h("p", { class: "hint" }, `${def.name} is at its highest level.`);
-    else if (!lotUnlocked(s, def)) upgrade = h("p", { class: "hint" }, `This lot is on ${islandDef(def.island).name}. Tap that island and build a bridge to it first.`);
+    else if (!lotUnlocked(s, def)) upgrade = h("p", { class: "hint" }, `This lot is on ${islandDef(def.island).name}. Tap that island and unlock it first.`);
     else {
       const afford = canAfford(s, next.cost ?? {});
       const free = builderFree(s);
@@ -353,10 +353,10 @@ export function openIsland(store: Store, id: string): void {
       `A ${biomeName(isl.biome)} island with room for ${isl.tiles.length} tiles of buildings, decorations and roaming dragons.${here.length ? ` Its lots: ${here.join(", ")}.` : ""}${fans ? ` ${fans} dragons love it here.` : ""}`,
     );
     if (s.islands.includes(id)) return content.replaceChildren(intro, h("p", { class: "hint" }, "This island is yours."));
-    if (job) return content.replaceChildren(intro, h("h3", {}, "Building the bridge"), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
+    if (job) return content.replaceChildren(intro, h("h3", {}, "Unlocking"), progress(job), h("p", { class: "hint" }, `Done at ${clockTime(job.doneAt)}.`));
     if (!unlockableIslands(s).includes(id)) {
       const near = neighbours(id).map((n) => islandDef(n).name).join(" or ");
-      return content.replaceChildren(intro, h("p", { class: "hint" }, `No bridge reaches it yet. Unlock ${near} first.`));
+      return content.replaceChildren(intro, h("p", { class: "hint" }, `It's too far out for now. Unlock ${near} first.`));
     }
     const free = builderFree(s);
     const afford = canAfford(s, isl.cost);
@@ -381,7 +381,7 @@ export function openIsland(store: Store, id: string): void {
               }
               sfx("build");
               close();
-              toast(`Your builder is off to build the bridge. Done at ${clockTime(store.now() + isl.minutes * 60_000)}.`);
+              toast(`Your builder is off to settle it. Done at ${clockTime(store.now() + isl.minutes * 60_000)}.`);
             },
           },
           `Unlock · ${durationText(isl.minutes)}`,

@@ -1,5 +1,5 @@
 {
-  "_readme": "Floating islands. Where each one sits, its art and its tiles come from assets-source/islands/ (see scripts/islands/layout.py). startUnlocked islands are open in a new game. Any other island can be unlocked once a bridge joins it to an unlocked island: it costs `cost` (gold, and refined items for the farther ones) and keeps your builder busy for `minutes`. Keep gold at or under the Storehouse's top goldCap (5000). biome is for dragon preferences later (meadow, grove, lagoon, volcanic, crags, frost, dunes, bog, starfall, shrine, shadow).",
+  "_readme": "Floating islands. Where each one sits, its art and its tiles come from assets-source/islands/ (see scripts/islands/layout.py). startUnlocked islands are open in a new game. Any other island can be unlocked once it neighbours an unlocked island (the links in assets-source/islands/layout.json; dragons hop between islands, there are no bridges to draw): it costs `cost` (gold, and refined items for the farther ones) and keeps your builder busy for `minutes`. Keep gold at or under the Storehouse's top goldCap (5000). biome is for dragon preferences later (meadow, grove, lagoon, volcanic, crags, frost, dunes, bog, starfall, shrine, shadow).",
   "startUnlocked": ["home"],
   "islands": {
     "home": { "name": "Home Meadow", "biome": "meadow", "cost": {}, "minutes": 0 },

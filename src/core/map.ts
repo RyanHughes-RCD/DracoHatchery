@@ -43,12 +43,30 @@ export interface BridgeDef {
   y: number;
 }
 
-type Geometry = { islands: Record<string, Omit<IslandDef, "id" | "name" | "biome" | "cost" | "minutes">>; bridges: BridgeDef[]; arts: string[] };
+/** An animated waterfall on an island art: a strip of `frames` frames, each w x h, at (x, y) in the art's 1x pixels. */
+export interface FallDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  frames: number;
+  frameMs: number;
+  artWidth: number;
+}
+
+type Geometry = {
+  islands: Record<string, Omit<IslandDef, "id" | "name" | "biome" | "cost" | "minutes">>;
+  bridges: BridgeDef[];
+  arts: string[];
+  falls: Record<string, FallDef>;
+};
 const geometry = geometryJson as unknown as Geometry;
 const defs = islandsJson.islands as Record<string, { name: string; biome: string; cost: Cost; minutes: number }>;
 
 export const ISLANDS: IslandDef[] = Object.entries(geometry.islands).map(([id, g]) => ({ id, ...defs[id], ...g }));
+/** Which islands neighbour which (an island unlocks once a neighbour is open). Not drawn. */
 export const BRIDGES: BridgeDef[] = geometry.bridges;
+export const FALLS: Record<string, FallDef> = geometry.falls ?? {};
 export const ISLAND_ARTS: string[] = geometry.arts;
 export const START_ISLANDS: string[] = islandsJson.startUnlocked;
 
