@@ -113,6 +113,7 @@ describe("expeditions", () => {
     expect(got).toEqual(expected);
     for (const [id, n] of Object.entries(got)) expect(s.inventory[id]).toBe((before[id] ?? 0) + n);
     expect(s.expeditions).toHaveLength(0);
+    expect(new Set(s.foundItems)).toEqual(new Set(Object.keys(got)));
     expect(() => claimExpedition(s, e.id, endAt(e), B)).toThrow(ExpeditionError);
   });
 

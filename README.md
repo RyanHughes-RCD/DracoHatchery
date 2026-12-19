@@ -26,7 +26,8 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   - If a sprite faces right, add it to `facingOverrides` in `manifest.json`.
 - **Item icons** come from one sheet per expedition type in `assets-source/items/` (8×8 grids of 24 or 32 px cells).
   `manifest.json` there maps each item id to `[sheet, cell]` (cells count row by row from 0). Items not mapped use
-  their placeholder in `public/art/items/`.
+  `assets-source/items/single/<id>.png` if it exists, else their placeholder in `public/art/items/`. `extras/` holds
+  spare generated icons for future items.
 - **Buildings and decorations** are drawn at the islands' pixel density (shown at 2x): one PNG per building level in
   `assets-source/buildings/art/` (`<id>_<level>.png`, plus `lot.png` and `construction.png`) and one per decoration
   in `assets-source/decorations/` (`<id>.png`). The build scales them 2x and stands each on its lot or tile; anything

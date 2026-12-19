@@ -1,5 +1,5 @@
 {
-  "_readme": "Item icon sheets, one per expedition type. Each sheet is a grid of square cells (cellSize px), counted row by row from 0 at the top left. `icons` maps an item id from src/data/items.json to [sheet, cell]. Icons keep the sheet's cell size. Items not listed here use their placeholder from public/art/items/. To use the gathering sheet, add it under sheets and map its items under icons.",
+  "_readme": "Item icon sheets, one per expedition type. Each sheet is a grid of square cells (cellSize px), counted row by row from 0 at the top left. `icons` maps an item id from src/data/items.json to [sheet, cell]. Icons keep the sheet's cell size. Items not listed here use assets-source/items/single/<id>.png (any square size, 32 px for the current ones) if it exists, else their placeholder from public/art/items/. extras/ holds unused generated icons for future items. To use the gathering sheet, add it under sheets and map its items under icons.",
   "sheets": {
     "logging": {
       "file": "logging.png",

@@ -207,7 +207,10 @@ export function claimExpedition(state: GameState, expId: number, now: number, ba
   const e = state.expeditions[idx];
   if (!isComplete(e, now)) throw new ExpeditionError("The dragons aren't back yet.");
   const loot = totalLoot(resolveEncounters(e, balance));
-  for (const [id, n] of Object.entries(loot)) state.inventory[id] = (state.inventory[id] ?? 0) + n;
+  for (const [id, n] of Object.entries(loot)) {
+    state.inventory[id] = (state.inventory[id] ?? 0) + n;
+    if (!state.foundItems.includes(id)) state.foundItems.push(id);
+  }
   state.expeditions.splice(idx, 1);
   return loot;
 }

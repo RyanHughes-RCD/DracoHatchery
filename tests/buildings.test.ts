@@ -242,7 +242,7 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(8);
+    expect(out.version).toBe(9);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
@@ -259,7 +259,7 @@ describe("passive gold", () => {
       { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
     ];
     const out = migrate(v);
-    expect(out.version).toBe(8);
+    expect(out.version).toBe(9);
     expect(out.islands).toEqual(["home", "mossy_islet"]);
     expect("clearedPlots" in out).toBe(false);
     expect(out.decorations[0].tile).toBeNull();

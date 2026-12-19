@@ -1,6 +1,6 @@
 // Cuts the item icon sheets (assets-source/items/) into one PNG per item in
 // public/generated/items/<id>.png, at the sheet's own cell size (24 or 32 px). Items without a
-// sheet icon get their 16px placeholder. The game always shows item icons in a 32 or 64 point box,
+// sheet icon use assets-source/items/single/<id>.png if there is one, else their 16px placeholder. The game always shows item icons in a 32 or 64 point box,
 // which is a whole number of screen pixels per art pixel on a 3x phone for 16, 24 and 32 px art.
 import fs from "node:fs";
 import path from "node:path";
@@ -34,6 +34,7 @@ const ids = new Set(items.map((i) => i.id));
 for (const id of Object.keys(manifest.icons)) if (!ids.has(id)) fail(`assets-source/items/manifest.json maps "${id}", which isn't in items.json`);
 
 let fromSheets = 0;
+let fromSingles = 0;
 for (const it of items) {
   const ref = manifest.icons[it.id];
   let icon;
@@ -45,6 +46,9 @@ for (const it of items) {
     const sx = (cell % sh.columns) * sh.cellSize, sy = Math.floor(cell / sh.columns) * sh.cellSize;
     icon = crop(sh.img, sx, sy, sh.cellSize, sh.cellSize);
     fromSheets++;
+  } else if (fs.existsSync(path.join(dir, "single", `${it.id}.png`))) {
+    icon = readPng(path.join(dir, "single", `${it.id}.png`));
+    fromSingles++;
   } else {
     const ph = path.join(ROOT, "public", "art", "items", `${it.id}.png`);
     if (!fs.existsSync(ph)) fail(`Item "${it.id}" has no sheet icon and no placeholder (run npm run placeholders)`);
@@ -52,4 +56,4 @@ for (const it of items) {
   }
   writePng(path.join(outDir, `${it.id}.png`), icon);
 }
-console.log(`[build] items: ${fromSheets} icons from sheets, ${items.length - fromSheets} placeholders, written to public/generated/items/`);
+console.log(`[build] items: ${fromSheets} icons from sheets, ${fromSingles} single icons, ${items.length - fromSheets - fromSingles} placeholders, written to public/generated/items/`);

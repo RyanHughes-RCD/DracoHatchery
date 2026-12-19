@@ -34,6 +34,37 @@ function minutes(store: Store, encounters: number): string {
   return m >= 60 ? `${m / 60} h` : `${m} min`;
 }
 
+const RARITY_ORDER: Rarity[] = ["common", "uncommon", "rare", "epic"];
+
+/** An expedition type's loot, commonest first. */
+function lootOf(typeId: string): string[] {
+  const ids = [...new Set(expeditionType(typeId).loot.map((l) => l.item))];
+  return ids.sort((a, b) => RARITY_ORDER.indexOf(item(a).rarity) - RARITY_ORDER.indexOf(item(b).rarity));
+}
+
+/** Loot icons for a trip: what you've found in colour, the rest as dark mystery shapes. */
+function lootStrip(store: Store, typeId: string, size: number): HTMLElement {
+  const found = new Set(store.state.foundItems);
+  return h(
+    "div",
+    { class: "loot-strip" },
+    ...lootOf(typeId).map((id) => {
+      const it = item(id);
+      const known = found.has(id);
+      return h(
+        "button",
+        {
+          class: `loot-chip ${known ? it.rarity : "unknown"}`,
+          style: `--rarity:${RARITY_COLORS[it.rarity]}`,
+          "aria-label": known ? it.name : "Not found yet",
+          onclick: (ev: Event) => (ev.stopPropagation(), toast(known ? `${it.name} (${it.rarity})` : `Not found yet: a ${it.rarity} find.`)),
+        },
+        h("img", { class: "pixel", src: BASE + itemIcon(id), alt: "", width: size, height: size }),
+      );
+    }),
+  );
+}
+
 export function portrait(store: Store, element: string, size = 40): HTMLImageElement {
   return h("img", { class: "pixel mini-portrait", src: BASE + store.data.sprites[element].file, alt: "", width: size, height: size });
 }
@@ -72,7 +103,13 @@ export function openExpeditions(store: Store): void {
         "button",
         { class: "type-row", disabled: full, onclick: () => (close(), openPlanner(store, t.id)) },
         h("img", { class: "pixel stat-icon", src: statIcon(t.stat), alt: "", width: 28, height: 28 }),
-        h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, `${t.name} · ${t.place}`), h("div", { class: "trip-status" }, t.description)),
+        h(
+          "div",
+          { class: "trip-info" },
+          h("div", { class: "trip-title" }, `${t.name} · ${t.place}`),
+          h("div", { class: "trip-status" }, t.description),
+          h("div", { class: "trip-status found-count" }, `Found ${lootOf(t.id).filter((id) => store.state.foundItems.includes(id)).length} of ${lootOf(t.id).length} kinds of loot`),
+        ),
       ),
     );
     content.replaceChildren(
@@ -157,6 +194,8 @@ function openPlanner(store: Store, typeId: string): void {
 
     content.replaceChildren(
       h("p", {}, `${t.description} Uses each dragon's ${t.stat} stat.`),
+      h("h3", {}, "What they might find"),
+      lootStrip(store, t.id, 32),
       h("h3", {}, "How long?"),
       lengths,
       h("p", { class: "hint" }, `${length.encounters} encounters, one every ${cfg.encounterMinutes} minutes.`),
@@ -254,6 +293,7 @@ export function openReveal(store: Store, expId: number): void {
   const order: Rarity[] = ["epic", "rare", "uncommon", "common"];
   loot.sort((a, b) => order.indexOf(item(a[0]).rarity) - order.indexOf(item(b[0]).rarity) || b[1] - a[1]);
 
+  const fresh = new Set(loot.map(([id]) => id).filter((id) => !store.state.foundItems.includes(id)));
   const cells = loot.map(([id, n], i) => {
     const it = item(id);
     return h(
@@ -263,6 +303,7 @@ export function openReveal(store: Store, expId: number): void {
       h("div", { class: "loot-name" }, it.name),
       h("div", { class: "loot-qty" }, `×${n}`),
       it.rarity === "rare" || it.rarity === "epic" ? h("div", { class: "loot-rarity" }, it.rarity) : null,
+      fresh.has(id) ? h("div", { class: "loot-new" }, "New!") : null,
     );
   });
 

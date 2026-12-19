@@ -9,7 +9,7 @@ import type { RefineJob } from "./refining";
 import { START_ISLANDS } from "./map";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface GameState {
   version: number;
@@ -39,6 +39,8 @@ export interface GameState {
   goldAccruedAt: number;
   /** Gold waiting in each island's bubble, to be tapped and banked. */
   pendingGold: Record<string, number>;
+  /** Expedition loot the player has ever brought home, by item id (in the order first found). */
+  foundItems: string[];
   /** Refining jobs running at the stations. */
   refining: RefineJob[];
   nextRefineId: number;
@@ -73,6 +75,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     nextDecorationId: 1,
     goldAccruedAt: now,
     pendingGold: {},
+    foundItems: [],
     refining: [],
     nextRefineId: 1,
   };

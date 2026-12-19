@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { DATA } from "../src/core/data";
+import { migrate } from "../src/core/save";
+import { newGame } from "../src/core/state";
+
+describe("found loot", () => {
+  it("a new game has found nothing", () => {
+    expect(newGame(DATA, 0, 1).foundItems).toEqual([]);
+  });
+  it("migrating a v8 save counts what's already in the bag as found", () => {
+    const s = newGame(DATA, 0, 1) as unknown as Record<string, unknown>;
+    delete s.foundItems;
+    s.version = 8;
+    s.inventory = { acorn: 3, venison: 0 };
+    const out = migrate(s);
+    expect(out.version).toBe(9);
+    expect(out.foundItems).toEqual(["acorn"]);
+  });
+});
