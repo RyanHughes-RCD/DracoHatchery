@@ -196,78 +196,81 @@
     {
       "id": "crystal_ruins",
       "art": "crystal",
-      "pos": [-110, 100]
+      "pos": [-20, 80]
     },
     {
       "id": "mossy_islet",
       "art": "meadow",
-      "pos": [600, 300]
+      "pos": [650, 240]
     },
     {
       "id": "home",
       "art": "meadow_home",
-      "pos": [0, 600]
+      "pos": [720, 790]
     },
     {
       "id": "frost_lagoon",
       "art": "frost",
-      "pos": [520, 900]
+      "pos": [1310, 10]
     },
     {
       "id": "ember_crag",
       "art": "volcanic",
-      "pos": [-70, 1130]
+      "pos": [530, 1390]
     },
     {
       "id": "pine_islet",
       "art": "grove",
-      "pos": [640, 1420]
+      "pos": [1290, 600]
     },
     {
       "id": "starfall_reach",
       "art": "starfall",
-      "pos": [60, 1720]
+      "pos": [70, 700]
     },
     {
       "id": "azure_lagoon",
       "art": "lagoon",
-      "pos": [700, 1960]
+      "pos": [1220, 1180]
     },
     {
       "id": "grey_crags",
       "art": "crags",
-      "pos": [-60, 2230]
+      "pos": [-70, 1250]
     },
     {
       "id": "sunscorch_dunes",
       "art": "dunes",
-      "pos": [560, 2480]
+      "pos": [1960, 260]
     },
     {
       "id": "mirebog",
       "art": "bog",
-      "pos": [20, 2760]
+      "pos": [1880, 880]
     },
     {
       "id": "shadow_hollow",
       "art": "shadow",
-      "pos": [640, 3020]
+      "pos": [1880, 1470]
     }
   ],
   "links": [
-    ["crystal_ruins", "mossy_islet"],
-    ["mossy_islet", "home"],
-    ["home", "frost_lagoon"],
+    ["home", "mossy_islet"],
     ["home", "ember_crag"],
-    ["frost_lagoon", "pine_islet"],
-    ["ember_crag", "pine_islet"],
-    ["ember_crag", "starfall_reach"],
-    ["pine_islet", "azure_lagoon"],
+    ["home", "pine_islet"],
+    ["home", "starfall_reach"],
+    ["mossy_islet", "crystal_ruins"],
+    ["mossy_islet", "frost_lagoon"],
+    ["crystal_ruins", "starfall_reach"],
     ["starfall_reach", "grey_crags"],
-    ["azure_lagoon", "sunscorch_dunes"],
-    ["grey_crags", "sunscorch_dunes"],
-    ["grey_crags", "mirebog"],
-    ["sunscorch_dunes", "shadow_hollow"],
+    ["ember_crag", "grey_crags"],
+    ["frost_lagoon", "pine_islet"],
+    ["pine_islet", "azure_lagoon"],
+    ["ember_crag", "azure_lagoon"],
+    ["frost_lagoon", "sunscorch_dunes"],
+    ["pine_islet", "mirebog"],
+    ["azure_lagoon", "shadow_hollow"],
+    ["sunscorch_dunes", "mirebog"],
     ["mirebog", "shadow_hollow"]
   ]
 }

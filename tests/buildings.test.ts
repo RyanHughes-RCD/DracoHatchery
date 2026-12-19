@@ -138,7 +138,7 @@ describe("islands", () => {
     const s = rich();
     expect(s.islands).toEqual(["home"]);
     const options = unlockableIslands(s);
-    expect(options.sort()).toEqual(["ember_crag", "frost_lagoon", "mossy_islet"]);
+    expect(options.sort()).toEqual(["ember_crag", "mossy_islet", "pine_islet", "starfall_reach"]);
     expect(() => startUnlockIsland(s, "shadow_hollow", 0)).toThrow(/next to Shadow Hollow/);
     const gold = s.gold;
     const job = startUnlockIsland(s, "mossy_islet", 0);
