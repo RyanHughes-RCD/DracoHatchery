@@ -24,38 +24,38 @@ Gold time uses a typical income for that stage (level 2: 60/h, level 3: 120/h, l
 
 | Building | To level | Gold | Gold time | Items | Gather | Refine | Build |
 |---|---|---|---|---|---|---|---|
-| Gene Pool | 2 | 300 | 5.0 h | 3 Wyrmwood Plank, 2 Cut Topaz | 2.3 h (logging) | 5 min | 30 min |
+| Gene Pool | 2 | 300 | 5.0 h | 3 Wyrmwood Plank, 2 Cut Topaz, 2 Cut Amethyst | 2.3 h (logging) | 6 min | 30 min |
 | Gene Pool | 3 | 1200 | 10.0 h | 3 Runewood Plank, 2 Cut Emerald, 2 Gold Ingot | 4.0 h (logging) | 14 min | 120 min |
 | Gene Pool | 4 | 4000 | 20.0 h | 3 Prismwood Plank, 2 Cut Diamond, 2 Starmetal Ingot | 11.1 h (mining) | 28 min | 360 min |
-| Hatchery | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 3 Plume | 3.2 h (hunting) | 7 min | 30 min |
-| Hatchery | 3 | 1000 | 8.3 h | 4 Ironwood Plank, 2 Cut Opal, 1 Horn Trophy | 4.7 h (logging) | 14 min | 120 min |
+| Hatchery | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 3 Plume, 2 Carved Bone | 4.8 h (hunting) | 8 min | 30 min |
+| Hatchery | 3 | 1000 | 8.3 h | 4 Ironwood Plank, 2 Cut Opal, 1 Horn Trophy, 3 Leather | 4.7 h (logging) | 16 min | 120 min |
 | Hatchery | 4 | 3500 | 17.5 h | 4 Prismwood Plank, 2 Cut Diamond, 2 Scale Leather | 12.5 h (logging) | 32 min | 360 min |
-| Dragon Nest | 2 | 200 | 3.3 h | 5 Wyrmwood Plank, 2 Fang Necklace | 3.8 h (logging) | 7 min | 20 min |
-| Dragon Nest | 3 | 900 | 7.5 h | 5 Ironwood Plank, 2 Mithril Ingot | 5.8 h (logging) | 14 min | 90 min |
+| Dragon Nest | 2 | 200 | 3.3 h | 5 Wyrmwood Plank, 2 Fang Necklace, 2 Leather | 3.8 h (logging) | 8 min | 20 min |
+| Dragon Nest | 3 | 900 | 7.5 h | 5 Ironwood Plank, 2 Mithril Ingot, 2 Cut Opal | 5.8 h (logging) | 18 min | 90 min |
 | Storehouse | 1 | 100 | 1.7 h | 4 Green Wood Plank | 1.3 h (logging) | 2 min | 10 min |
-| Storehouse | 2 | 500 | 8.3 h | 4 Wyrmwood Plank, 3 Steel Ingot | 3.1 h (logging) | 7 min | 45 min |
-| Storehouse | 3 | 1500 | 12.5 h | 4 Ironwood Plank, 4 Gold Ingot | 4.7 h (logging) | 16 min | 180 min |
-| Expedition Gate | 2 | 300 | 5.0 h | 4 Wyrmwood Plank, 3 Steel Ingot | 3.1 h (logging) | 7 min | 40 min |
-| Expedition Gate | 3 | 1200 | 10.0 h | 4 Runewood Plank, 2 Mithril Ingot, 2 Horn Trophy | 5.3 h (logging) | 16 min | 120 min |
+| Storehouse | 2 | 500 | 8.3 h | 4 Wyrmwood Plank, 3 Steel Ingot, 3 Copper Ingot | 3.1 h (logging) | 9 min | 45 min |
+| Storehouse | 3 | 1500 | 12.5 h | 4 Ironwood Plank, 4 Gold Ingot, 3 Cut Ruby | 5.5 h (mining) | 19 min | 180 min |
+| Expedition Gate | 2 | 300 | 5.0 h | 4 Wyrmwood Plank, 3 Steel Ingot, 3 Leather | 3.1 h (logging) | 9 min | 40 min |
+| Expedition Gate | 3 | 1200 | 10.0 h | 4 Runewood Plank, 2 Mithril Ingot, 2 Horn Trophy, 4 Leather | 5.3 h (logging) | 18 min | 120 min |
 | Woodcutting Station | 1 | 40 | 40 min | 6 Green Wood Log | 38 min (logging) | 0 min | 2 min |
-| Woodcutting Station | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 2 Steel Ingot | 3.1 h (logging) | 6 min | 30 min |
-| Woodcutting Station | 3 | 900 | 7.5 h | 6 Ironwood Plank, 3 Gold Ingot | 7.0 h (logging) | 18 min | 120 min |
+| Woodcutting Station | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 2 Steel Ingot, 2 Iron Ingot | 3.1 h (logging) | 7 min | 30 min |
+| Woodcutting Station | 3 | 900 | 7.5 h | 6 Ironwood Plank, 3 Gold Ingot, 4 Carved Bone | 7.0 h (logging) | 20 min | 120 min |
 | Woodcutting Station | 4 | 3000 | 15.0 h | 6 Prismwood Plank, 3 Starmetal Ingot | 18.8 h (logging) | 36 min | 360 min |
 | Cookery | 1 | 50 | 50 min | 4 Green Wood Plank | 1.3 h (logging) | 2 min | 5 min |
-| Cookery | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 2 Silver Ingot | 3.1 h (logging) | 6 min | 30 min |
-| Cookery | 3 | 900 | 7.5 h | 4 Runewood Plank, 2 Gold Ingot | 5.3 h (logging) | 12 min | 120 min |
+| Cookery | 2 | 250 | 4.2 h | 4 Wyrmwood Plank, 2 Silver Ingot, 2 Iron Ingot | 3.1 h (logging) | 7 min | 30 min |
+| Cookery | 3 | 900 | 7.5 h | 4 Runewood Plank, 2 Gold Ingot, 2 Cut Ruby | 5.3 h (logging) | 14 min | 120 min |
 | Smelting Station | 1 | 120 | 2.0 h | 6 Green Wood Plank, 2 Aged Wood Plank | 2.5 h (logging) | 4 min | 10 min |
-| Smelting Station | 2 | 350 | 5.8 h | 4 Wyrmwood Plank, 2 Steel Ingot | 3.1 h (logging) | 6 min | 40 min |
-| Smelting Station | 3 | 1000 | 8.3 h | 4 Ironwood Plank, 3 Gold Ingot | 4.7 h (logging) | 14 min | 120 min |
+| Smelting Station | 2 | 350 | 5.8 h | 4 Wyrmwood Plank, 2 Steel Ingot, 4 Copper Ingot | 3.1 h (logging) | 8 min | 40 min |
+| Smelting Station | 3 | 1000 | 8.3 h | 4 Ironwood Plank, 3 Gold Ingot, 1 Cut Opal | 4.7 h (logging) | 16 min | 120 min |
 | Gem Refinery | 1 | 150 | 2.5 h | 4 Aged Wood Plank, 3 Copper Ingot | 1.2 h (logging) | 4 min | 15 min |
-| Gem Refinery | 2 | 350 | 5.8 h | 3 Wyrmwood Plank, 2 Silver Ingot, 2 Cut Topaz | 2.4 h (mining) | 7 min | 40 min |
-| Gem Refinery | 3 | 1100 | 9.2 h | 3 Runewood Plank, 2 Mithril Ingot, 2 Cut Sapphire | 4.1 h (mining) | 14 min | 150 min |
-| Leatherworking Station | 1 | 100 | 1.7 h | 5 Green Wood Plank, 2 Aged Wood Plank | 2.2 h (logging) | 4 min | 10 min |
-| Leatherworking Station | 2 | 300 | 5.0 h | 4 Wyrmwood Plank, 2 Steel Ingot | 3.1 h (logging) | 6 min | 40 min |
+| Gem Refinery | 2 | 350 | 5.8 h | 3 Wyrmwood Plank, 2 Silver Ingot, 2 Cut Topaz, 3 Cut Amethyst | 3.2 h (mining) | 9 min | 40 min |
+| Gem Refinery | 3 | 1100 | 9.2 h | 3 Runewood Plank, 2 Mithril Ingot, 2 Cut Sapphire, 2 Cut Opal | 6.0 h (mining) | 18 min | 150 min |
+| Leatherworking Station | 1 | 100 | 1.7 h | 5 Green Wood Plank, 2 Aged Wood Plank, 2 Copper Ingot | 2.2 h (logging) | 5 min | 10 min |
+| Leatherworking Station | 2 | 300 | 5.0 h | 4 Wyrmwood Plank, 2 Steel Ingot, 3 Carved Bone | 3.1 h (logging) | 8 min | 40 min |
 | Leatherworking Station | 3 | 1000 | 8.3 h | 4 Ironwood Plank, 2 Gold Ingot, 1 Cut Emerald | 4.7 h (logging) | 14 min | 120 min |
-| Bonecarver | 1 | 120 | 2.0 h | 4 Aged Wood Plank, 2 Leather | 1.2 h (logging) | 3 min | 10 min |
-| Bonecarver | 2 | 300 | 5.0 h | 3 Wyrmwood Plank, 2 Silver Ingot | 2.3 h (logging) | 5 min | 40 min |
-| Bonecarver | 3 | 1000 | 8.3 h | 3 Runewood Plank, 2 Mithril Ingot | 4.0 h (logging) | 10 min | 120 min |
+| Bonecarver | 1 | 120 | 2.0 h | 4 Aged Wood Plank, 2 Leather, 2 Iron Ingot | 1.2 h (logging) | 4 min | 10 min |
+| Bonecarver | 2 | 300 | 5.0 h | 3 Wyrmwood Plank, 2 Silver Ingot, 4 Carved Bone | 3.1 h (hunting) | 7 min | 40 min |
+| Bonecarver | 3 | 1000 | 8.3 h | 3 Runewood Plank, 2 Mithril Ingot, 2 Cut Ruby | 4.0 h (logging) | 12 min | 120 min |
 
 ## Islands
 
@@ -81,13 +81,13 @@ Payback is how long its own gold/h takes to earn back its gold cost (materials n
 |---|---|---|---|---|
 | Lantern post | 60 | 2 Glow Moss | 2 | 30.0 h |
 | Flower bed | 40 | 3 Moonpetal | 1 | 40.0 h |
-| Stepping stones | 30 | 1 Cut Quartz | 1 | 30.0 h |
+| Stepping stones | 30 | 1 Cut Quartz, 1 Carved Bone | 1 | 30.0 h |
 | Lily pond | 150 | 2 Cut Amethyst, 2 Aged Wood Plank | 4 | 37.5 h |
-| Bench | 90 | 3 Green Wood Plank, 1 Spider Silk | 2 | 45.0 h |
+| Bench | 90 | 3 Green Wood Plank, 1 Spider Silk, 1 Iron Ingot | 2 | 45.0 h |
 | Dragon statue | 400 | 3 Silver Ingot, 2 Cut Ruby | 11 | 36.4 h |
 | Crystal fountain | 1200 | 2 Prismwood Plank, 2 Starmetal Ingot, 1 Cut Diamond | 33 | 36.4 h |
 | Campfire | 50 | 2 Green Wood Plank | 1 | 2.1 d |
-| Stargazer telescope | 300 | 2 Silver Ingot, 1 Cut Quartz | 8 | 37.5 h |
+| Stargazer telescope | 300 | 2 Silver Ingot, 1 Cut Quartz, 2 Copper Ingot | 8 | 37.5 h |
 | Rune obelisk | 300 | 2 Iron Ingot, 1 Cut Topaz | 8 | 37.5 h |
 | Cherry blossom tree | 180 | 2 Wyrmwood Plank | 5 | 36.0 h |
 | Weeping cherry | 180 | 2 Wyrmwood Plank | 5 | 36.0 h |
@@ -100,7 +100,7 @@ Payback is how long its own gold/h takes to earn back its gold cost (materials n
 | Apple tree | 180 | 2 Wyrmwood Plank | 5 | 36.0 h |
 | Bonsai | 180 | 2 Wyrmwood Plank | 5 | 36.0 h |
 | Bare winter tree | 180 | 2 Wyrmwood Plank | 5 | 36.0 h |
-| Spooky old tree | 400 | 2 Ironwood Plank, 1 Cut Emerald | 11 | 36.4 h |
+| Spooky old tree | 400 | 2 Ironwood Plank, 1 Cut Emerald, 2 Carved Bone | 11 | 36.4 h |
 | Ancient mossy tree | 400 | 2 Ironwood Plank, 1 Cut Emerald | 11 | 36.4 h |
 | Fairy tree | 400 | 2 Ironwood Plank, 1 Cut Emerald | 11 | 36.4 h |
 | Starlight tree | 900 | 2 Prismwood Plank, 1 Cut Diamond | 25 | 36.0 h |

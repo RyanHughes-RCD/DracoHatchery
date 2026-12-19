@@ -63,7 +63,8 @@
             "gold": 300,
             "items": {
               "wyrmwood_plank": 3,
-              "cut_topaz": 2
+              "cut_topaz": 2,
+              "cut_amethyst": 2
             }
           },
           "minutes": 30,
@@ -121,7 +122,8 @@
             "gold": 250,
             "items": {
               "wyrmwood_plank": 4,
-              "plume": 3
+              "plume": 3,
+              "carved_bone": 2
             }
           },
           "minutes": 30,
@@ -136,7 +138,8 @@
             "items": {
               "ironwood_plank": 4,
               "cut_opal": 2,
-              "horn_trophy": 1
+              "horn_trophy": 1,
+              "leather": 3
             }
           },
           "minutes": 120,
@@ -181,7 +184,8 @@
             "gold": 200,
             "items": {
               "wyrmwood_plank": 5,
-              "fang_necklace": 2
+              "fang_necklace": 2,
+              "leather": 2
             }
           },
           "minutes": 20,
@@ -195,7 +199,8 @@
             "gold": 900,
             "items": {
               "ironwood_plank": 5,
-              "mithril_ingot": 2
+              "mithril_ingot": 2,
+              "cut_opal": 2
             }
           },
           "minutes": 90,
@@ -237,7 +242,8 @@
             "gold": 500,
             "items": {
               "wyrmwood_plank": 4,
-              "steel_ingot": 3
+              "steel_ingot": 3,
+              "copper_ingot": 3
             }
           },
           "minutes": 45,
@@ -251,7 +257,8 @@
             "gold": 1500,
             "items": {
               "ironwood_plank": 4,
-              "gold_ingot": 4
+              "gold_ingot": 4,
+              "cut_ruby": 3
             }
           },
           "minutes": 180,
@@ -283,7 +290,8 @@
             "gold": 300,
             "items": {
               "wyrmwood_plank": 4,
-              "steel_ingot": 3
+              "steel_ingot": 3,
+              "leather": 3
             }
           },
           "minutes": 40,
@@ -299,7 +307,8 @@
             "items": {
               "runewood_plank": 4,
               "mithril_ingot": 2,
-              "horn_trophy": 2
+              "horn_trophy": 2,
+              "leather": 4
             }
           },
           "minutes": 120,
@@ -336,7 +345,8 @@
             "gold": 250,
             "items": {
               "wyrmwood_plank": 4,
-              "steel_ingot": 2
+              "steel_ingot": 2,
+              "iron_ingot": 2
             }
           },
           "minutes": 30,
@@ -347,7 +357,8 @@
             "gold": 900,
             "items": {
               "ironwood_plank": 6,
-              "gold_ingot": 3
+              "gold_ingot": 3,
+              "carved_bone": 4
             }
           },
           "minutes": 120,
@@ -391,7 +402,8 @@
             "gold": 250,
             "items": {
               "wyrmwood_plank": 4,
-              "silver_ingot": 2
+              "silver_ingot": 2,
+              "iron_ingot": 2
             }
           },
           "minutes": 30,
@@ -402,7 +414,8 @@
             "gold": 900,
             "items": {
               "runewood_plank": 4,
-              "gold_ingot": 2
+              "gold_ingot": 2,
+              "cut_ruby": 2
             }
           },
           "minutes": 120,
@@ -436,7 +449,8 @@
             "gold": 350,
             "items": {
               "wyrmwood_plank": 4,
-              "steel_ingot": 2
+              "steel_ingot": 2,
+              "copper_ingot": 4
             }
           },
           "minutes": 40,
@@ -447,7 +461,8 @@
             "gold": 1000,
             "items": {
               "ironwood_plank": 4,
-              "gold_ingot": 3
+              "gold_ingot": 3,
+              "cut_opal": 1
             }
           },
           "minutes": 120,
@@ -482,7 +497,8 @@
             "items": {
               "wyrmwood_plank": 3,
               "silver_ingot": 2,
-              "cut_topaz": 2
+              "cut_topaz": 2,
+              "cut_amethyst": 3
             }
           },
           "minutes": 40,
@@ -494,7 +510,8 @@
             "items": {
               "runewood_plank": 3,
               "mithril_ingot": 2,
-              "cut_sapphire": 2
+              "cut_sapphire": 2,
+              "cut_opal": 2
             }
           },
           "minutes": 150,
@@ -517,7 +534,8 @@
             "gold": 100,
             "items": {
               "greenwood_plank": 5,
-              "agedwood_plank": 2
+              "agedwood_plank": 2,
+              "copper_ingot": 2
             }
           },
           "minutes": 10,
@@ -528,7 +546,8 @@
             "gold": 300,
             "items": {
               "wyrmwood_plank": 4,
-              "steel_ingot": 2
+              "steel_ingot": 2,
+              "carved_bone": 3
             }
           },
           "minutes": 40,
@@ -563,7 +582,8 @@
             "gold": 120,
             "items": {
               "agedwood_plank": 4,
-              "leather": 2
+              "leather": 2,
+              "iron_ingot": 2
             }
           },
           "minutes": 10,
@@ -574,7 +594,8 @@
             "gold": 300,
             "items": {
               "wyrmwood_plank": 3,
-              "silver_ingot": 2
+              "silver_ingot": 2,
+              "carved_bone": 4
             }
           },
           "minutes": 40,
@@ -585,7 +606,8 @@
             "gold": 1000,
             "items": {
               "runewood_plank": 3,
-              "mithril_ingot": 2
+              "mithril_ingot": 2,
+              "cut_ruby": 2
             }
           },
           "minutes": 120,
@@ -624,7 +646,8 @@
       "cost": {
         "gold": 30,
         "items": {
-          "cut_quartz": 1
+          "cut_quartz": 1,
+          "carved_bone": 1
         }
       },
       "goldPerHour": 1,
@@ -650,7 +673,8 @@
         "gold": 90,
         "items": {
           "greenwood_plank": 3,
-          "spider_silk": 1
+          "spider_silk": 1,
+          "iron_ingot": 1
         }
       },
       "goldPerHour": 2,
@@ -703,7 +727,8 @@
         "gold": 300,
         "items": {
           "silver_ingot": 2,
-          "cut_quartz": 1
+          "cut_quartz": 1,
+          "copper_ingot": 2
         }
       },
       "goldPerHour": 8,
@@ -861,7 +886,8 @@
         "gold": 400,
         "items": {
           "ironwood_plank": 2,
-          "cut_emerald": 1
+          "cut_emerald": 1,
+          "carved_bone": 2
         }
       },
       "goldPerHour": 11,
