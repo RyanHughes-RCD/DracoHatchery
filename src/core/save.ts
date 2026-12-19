@@ -63,6 +63,8 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
       builds: Array.isArray(s.builds) ? (s.builds as Record<string, unknown>[]).filter((b) => b.kind !== "plot") : s.builds,
     };
   },
+  // v8: passive gold collects in island bubbles you tap. Gold already banked stays banked.
+  7: (s) => ({ ...s, version: 8, pendingGold: {} }),
 };
 
 /** v5 item ids and what they became in v6 (null = no longer in the game). */

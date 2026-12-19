@@ -6,6 +6,7 @@ import {
   breedBlocker,
   breedingOutcomes,
   BreedingError,
+  eggArt,
   hatchEgg,
   hatcheryBlocker,
   hatchMs,
@@ -20,7 +21,6 @@ import { portrait } from "./expeditions";
 import { clockTime, liveSheet, until } from "./live";
 
 const BASE = import.meta.env.BASE_URL;
-const EGG_ICON = `${BASE}art/fx/egg.png`;
 
 function durationText(ms: number): string {
   const m = Math.round(ms / 60_000);
@@ -34,9 +34,11 @@ function elementLabel(store: Store, id: string): string {
   return store.state.discovered.includes(id) ? store.elements.get(id).name : "???";
 }
 
+/** "Steam egg (Fire × Water)": eggs show what they'll hatch into, like their shell does. */
 function eggTitle(store: Store, egg: Egg): string {
   const [a, b] = egg.parentElements.map((e) => store.elements.get(e).name);
-  return a === b ? `${a} egg` : `${a} × ${b} egg`;
+  const el = store.elements.get(egg.element).name;
+  return a === b ? `${el} egg` : `${el} egg (${a} × ${b})`;
 }
 
 export function openGenePool(store: Store): void {
@@ -186,7 +188,7 @@ function nestSection(store: Store, now: number): HTMLElement {
     return h(
       "div",
       { class: `trip-row egg-row ${ready ? "done" : ""}` },
-      h("img", { class: `pixel egg-icon ${ready ? "wobble" : ""}`, src: EGG_ICON, alt: "", width: 32, height: 40 }),
+      h("img", { class: `pixel egg-icon ${ready ? "wobble" : ""}`, src: BASE + eggArt(egg.element), alt: "" }),
       h(
         "div",
         { class: "trip-info" },
@@ -225,7 +227,7 @@ export function openHatch(store: Store, eggId: number): void {
   const eggBtn = h(
     "button",
     { class: "hatch-egg", "aria-label": "Tap the egg to hatch it", onclick: () => crack() },
-    h("img", { class: "pixel wobble", src: EGG_ICON, alt: "", width: 96, height: 120 }),
+    h("img", { class: "pixel wobble hatch-egg-img", src: BASE + eggArt(egg.element), alt: "" }),
   );
   inner.append(h("h2", {}, "Something's moving…"), eggBtn, h("p", { class: "reveal-sum" }, "Tap the egg!"));
 

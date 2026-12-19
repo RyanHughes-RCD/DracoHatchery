@@ -2,7 +2,7 @@
 import { completeBuilds, type Build } from "../core/buildings";
 import { completeRefining, type RefineJob } from "../core/refining";
 import { GameClock } from "../core/clock";
-import { goldAt, settleGold, settleOffline } from "../core/economy";
+import { collectGold, goldAt, pendingAt, settleGold, settleOffline } from "../core/economy";
 import { DATA } from "../core/data";
 import { Elements } from "../core/elements";
 import { migrate } from "../core/save";
@@ -86,9 +86,21 @@ export class Store {
     for (const job of refined) this.emitEvent({ type: "refined", job });
   }
 
-  /** Gold right now, including what's been earned since it was last banked. */
+  /** Banked gold right now (what you can spend). */
   goldNow(): number {
     return goldAt(this.state, this.now(), DATA.balance);
+  }
+
+  /** Gold waiting in each island's bubble right now. */
+  bubbles(): Map<string, number> {
+    return pendingAt(this.state, this.now(), DATA.balance);
+  }
+
+  /** Tap an island's gold bubble. Returns the gold banked (throws GoldError if the Storehouse is full). */
+  collect(island: string): number {
+    let got = 0;
+    this.update((s) => (got = collectGold(s, island, this.now(), DATA.balance)));
+    return got;
   }
 
   /** The app came back from the background: that time counts as closed. */

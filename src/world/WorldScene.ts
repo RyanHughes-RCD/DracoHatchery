@@ -1,6 +1,8 @@
 // The floating islands: island art, bridges, buildings, decorations and wandering dragons.
 import Phaser from "phaser";
-import { isEggReady } from "../core/breeding";
+import { EGG_ART, eggArt, isEggReady } from "../core/breeding";
+import { DATA } from "../core/data";
+import { GoldError } from "../core/economy";
 import { habitats, islandAt, lovesDecoration } from "../core/habitats";
 import { BUILDINGS, buildingArt, buildFor, DECORATIONS, decorationArt, islandBuild, levelOf, lotTile, lotUnlocked, maxLevel, occupiedTiles, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
@@ -8,6 +10,7 @@ import { BRIDGES, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, world
 import type { Store } from "../game/store";
 import { createDragonAnims, DragonActor, dragonAnimTextureKey, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
+import { toast } from "../ui/dom";
 
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
@@ -37,6 +40,8 @@ export class WorldScene extends Phaser.Scene {
   private gridSprites = new Map<string, Phaser.GameObjects.Image>();
   private eggs: Phaser.GameObjects.Image[] = [];
   private eggsKey = "";
+  private bubbleSprites = new Map<string, Phaser.GameObjects.Image>();
+  private bubblesKey = "";
   private objectsKey = "";
   private opaque = new Map<string, { top: number; left: number; right: number }>();
   /** While placing a decoration, taps go here instead (tile coordinates). */
@@ -52,6 +57,8 @@ export class WorldScene extends Phaser.Scene {
     for (const i of ISLANDS) this.load.image(`grid:${i.id}`, `generated/islands/grid_${i.id}.png`);
     for (const b of BRIDGES) this.load.image(`bridge:${b.file}`, `generated/islands/bridge_${b.file}.png`);
     for (const fx of ["shadow", "select", "heart", "egg", "plot_sign", "zzz"]) this.load.image(`fx:${fx}`, `art/fx/${fx}.png`);
+    for (const ui of ["nest", "coin_bubble"]) this.load.image(`ui:${ui}`, `art/ui/${ui}.png`);
+    for (const el of EGG_ART) this.load.image(`egg:${el}`, eggArt(el));
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
     this.load.image("building:lot", buildingArt("lot", 0));
     this.load.image("building:construction", buildingArt("construction"));
@@ -91,6 +98,7 @@ export class WorldScene extends Phaser.Scene {
     this.store.onTick(() => {
       if (this.awayKey() !== this.lastAwayKey) this.syncDragons();
       this.syncEggs();
+      this.syncBubbles();
     });
     this.store.onEvent((e) => {
       if (e.type === "fed" || e.type === "hatched") this.hearts(e.dragonId);
@@ -220,6 +228,7 @@ export class WorldScene extends Phaser.Scene {
       this.signs.set(isl.id, c);
     }
     this.syncEggs(true);
+    this.syncBubbles(true);
   }
 
   /** Eggs sit at the front of the Hatchery; ready ones wobble. */
@@ -233,13 +242,63 @@ export class WorldScene extends Phaser.Scene {
     for (const e of this.eggs) (this.tweens.killTweensOf(e), e.destroy());
     this.eggs = [];
     const list = this.store.state.eggs;
+    // Each egg sits in its own little nest just outside the Hatchery lot's front-left edge, in a row.
     list.forEach((egg, i) => {
-      const x = Math.round(hatchery.x + 30 + (i - (list.length - 1) / 2) * 14);
-      const img = this.add.image(x, hatchery.y - 10, "fx:egg").setOrigin(0.5, 1).setDepth(hatchery.depth + 1);
+      const x = Math.round(hatchery.x - 24 - 28 * i);
+      const y = Math.round(hatchery.y + 10 - 14 * i);
+      const depth = y;
+      const nest = this.add.image(x, y, "ui:nest").setOrigin(0.5, 0.78).setScale(1.25).setDepth(depth);
+      const tex = this.textures.exists(`egg:${egg.element}`) ? `egg:${egg.element}` : "fx:egg";
+      const img = this.add.image(x, y - 2, tex).setOrigin(0.5, 1).setScale(0.6).setDepth(depth + 0.001);
       if (isEggReady(egg, now))
         this.tweens.add({ targets: img, angle: { from: -8, to: 8 }, duration: 160, yoyo: true, repeat: -1, repeatDelay: 700, delay: i * 250, ease: "Sine.easeInOut" });
-      this.eggs.push(img);
+      this.eggs.push(nest, img);
     });
+  }
+
+  /** Where an island's gold bubble floats: over the Dragon Nest at home, else above the island's middle. */
+  private bubbleSpot(island: string): [number, number] {
+    const nest = island === "home" ? this.buildingSprites.get("nest") : undefined;
+    if (nest) return [nest.x, nest.y - nest.displayHeight - 6];
+    const c = islandDef(island).centre;
+    return [c[0], c[1] - 70];
+  }
+
+  /** A coin bubble bobs over every island with gold waiting; tap it to bank the gold. */
+  private syncBubbles(force = false): void {
+    const show = DATA.balance.gold.bubbleShowAt;
+    const pending = this.store.bubbles();
+    const ids = this.store.state.islands.filter((id) => (pending.get(id) ?? 0) >= show);
+    const key = ids.join(",");
+    if (key === this.bubblesKey && !force) return;
+    this.bubblesKey = key;
+    for (const b of this.bubbleSprites.values()) (this.tweens.killTweensOf(b), b.destroy());
+    this.bubbleSprites.clear();
+    ids.forEach((id, i) => {
+      const [x, y] = this.bubbleSpot(id);
+      const b = this.add.image(Math.round(x), Math.round(y), "ui:coin_bubble").setOrigin(0.5, 1).setScale(2).setDepth(5e5 + 1);
+      this.tweens.add({ targets: b, y: b.y - 6, duration: 900, yoyo: true, repeat: -1, ease: "Sine.easeInOut", delay: i * 170 });
+      this.bubbleSprites.set(id, b);
+    });
+  }
+
+  private collectBubble(island: string): void {
+    const b = this.bubbleSprites.get(island);
+    let got = 0;
+    try {
+      got = this.store.collect(island);
+    } catch (e) {
+      if (e instanceof GoldError) return toast(e.message, "error", 3200);
+      throw e;
+    }
+    if (!got || !b) return;
+    const t = this.add
+      .text(b.x, b.y - b.displayHeight, `+${got}`, { fontFamily: "monospace", fontSize: `${Math.round(22 * this.dpr) / this.dpr}px`, fontStyle: "bold", color: "#ffe17a", stroke: "#4a2a00", strokeThickness: 5 })
+      .setOrigin(0.5, 1)
+      .setResolution(this.dpr * 2)
+      .setDepth(5e5 + 2);
+    this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, duration: 1100, ease: "Cubic.easeOut", onComplete: () => t.destroy() });
+    this.syncBubbles(true);
   }
 
   private onStateChange(): void {
@@ -251,6 +310,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncObjects();
     this.syncDragons();
     this.syncEggs();
+    this.syncBubbles();
   }
 
   private lastAwayKey = "";
@@ -415,6 +475,10 @@ export class WorldScene extends Phaser.Scene {
     }
     // Everything under the finger; the one drawn in front wins.
     const hits: Hit[] = [];
+    for (const [id, b] of this.bubbleSprites) {
+      const r = b.displayWidth / 2 + 10;
+      if (Math.abs(wx - b.x) <= r && wy <= b.y + 10 && wy >= b.y - b.displayHeight - 10) hits.push({ depth: b.depth, act: () => this.collectBubble(id) });
+    }
     for (const a of this.actors.values()) if (a.hitDistance(wx, wy) !== null) hits.push({ depth: a.sprite.depth, act: () => this.select(a.dragon.id) });
     for (const [id, img] of this.buildingSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onBuilding(id)) });
     for (const [id, img] of this.decorSprites) if (this.opaqueBounds(img.texture.key).contains(img, wx, wy, 2)) hits.push({ depth: img.depth, act: () => (this.select(null), this.events_.onDecoration(id)) });

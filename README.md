@@ -37,6 +37,9 @@ Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for
   a little inside the rim, so buildings and decor don't hang over the edge), lines every
   island up with one shared grid, and draws the bridges and grid overlays; commit what it writes. Names, biomes and
   unlock costs are in `src/data/islands.json`.
+- **Eggs** are one 1x PNG per element in `assets-source/eggs/` (`<element>.png`); the build scales them 2x. An element
+  without one uses `public/art/fx/egg.png`.
+- **HUD icons** are 32 px PNGs in `public/art/ui/` (coin, gold bubble, nest, and the button icons).
 - The build stops with a clear message if an element has no sprite, a sprite or recipe names an unknown element, or an item icon points at a missing sheet or cell.
 
 ## Refining
@@ -50,7 +53,7 @@ only dragon food. Every building level costs refined goods of a rarer tier (leve
 
 | Path | What |
 | --- | --- |
-| `src/data/balance.json` | Every tunable number (stats, odds, camera, timings) |
+| `src/data/balance.json` | Every tunable number (stats, odds, camera, timings, passive gold and gold bubbles) |
 | `src/data/element-affinities.json` | How each element biases dragon stats |
 | `src/data/items.json` | Every item: raw loot (and the station that refines it), refined goods, and food (nutrition, favourite stat) |
 | `src/data/refining.json` | Refining stations (jobs at once, speed per level) and every recipe; recipe tier sets the station level it needs |

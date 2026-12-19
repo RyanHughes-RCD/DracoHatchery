@@ -366,7 +366,8 @@ input[type="text"] {
 .outcome-chance { font-size: 20px; font-weight: 600; }
 .egg-row .trip-status { display: flex; flex-direction: column; gap: 4px; }
 .egg-row .bar { display: block; }
-.egg-icon { width: 32px; height: 40px; flex: none; }
+.egg-icon { width: 32px; height: 40px; flex: none; object-fit: contain; }
+.hatch-egg-img { width: 96px; height: 120px; object-fit: contain; }
 .wobble { animation: wobble 0.9s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-9deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
 .reveal-inner.hatch { align-items: center; text-align: center; }
@@ -466,3 +467,14 @@ input[type="text"] {
 .chip.biome-starfall { background: #6d6fd8; color: #0e0f33; }
 .chip.biome-shrine { background: #f0e2a8; color: #3a300c; }
 .chip.biome-shadow { background: #7a5a9e; color: #f1e8ff; }
+
+/* ---------- HUD art (pixel icons) ---------- */
+.ui-icon { width: 32px; height: 32px; flex: none; image-rendering: pixelated; pointer-events: none; }
+.gold-pill { gap: 6px; padding-left: 6px; }
+.gold-stack { display: flex; flex-direction: column; align-items: stretch; gap: 3px; line-height: 1; }
+.gold-cap { display: block; height: 6px; min-width: 56px; border-radius: 3px; background: var(--paper-2); box-shadow: inset 0 0 0 2px var(--gold-ink); overflow: hidden; }
+.gold-cap .fill { display: block; height: 100%; width: 0; background: var(--gold); transition: width 0.4s; }
+.icon-pill { flex-direction: column; gap: 0; padding: 2px 8px 4px; min-width: 56px; font-size: 13px; line-height: 1; }
+.topbar .pill-row, .topbar nav { gap: 6px; }
+.fab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding-top: 4px; padding-bottom: 6px; }
+.bottom-bar .fab { font-size: 15px; min-height: 66px; }

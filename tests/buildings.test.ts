@@ -18,7 +18,8 @@ import {
   unlockableIslands,
 } from "../src/core/buildings";
 import { DATA } from "../src/core/data";
-import { goldAt, goldCap, goldPerHour, settleGold, settleOffline } from "../src/core/economy";
+import { habitats } from "../src/core/habitats";
+import { bubbleCap, collectGold, goldAt, goldCap, GoldError, goldPerHour, islandRates, pendingAt, settleGold, settleOffline } from "../src/core/economy";
 import { Elements } from "../src/core/elements";
 import { startExpedition } from "../src/core/expeditions";
 import { isItem, item } from "../src/core/items";
@@ -188,23 +189,51 @@ describe("decorations", () => {
 });
 
 describe("passive gold", () => {
-  it("earns per hour from the nest and dragons, up to the storehouse cap", () => {
+  it("fills each island's bubble from its nest, dragons and decor, up to the bubble's cap", () => {
     const s = newGame(DATA, 0, 1);
     s.gold = 0;
     const rate = goldPerHour(s, B);
     expect(rate).toBe(20 + 4 * (5 + 1.5)); // the Earth starter is happy on the home meadow
-    expect(goldAt(s, HOUR, B)).toBeCloseTo(rate);
+    expect(islandRates(s, B).get("home")).toBe(rate);
+    expect(pendingAt(s, HOUR, B).get("home")).toBeCloseTo(rate);
+    expect(goldAt(s, HOUR, B)).toBe(0); // nothing is banked until you tap
     settleGold(s, 100 * HOUR, B);
-    expect(s.gold).toBe(goldCap(s));
+    expect(s.pendingGold.home).toBe(bubbleCap(rate, B));
     expect(s.goldAccruedAt).toBe(100 * HOUR);
+  });
+
+  it("banks a tapped bubble up to the storehouse cap, leaving the rest", () => {
+    const s = newGame(DATA, 0, 1);
+    s.gold = goldCap(s) - 10;
+    settleGold(s, 2 * HOUR, B);
+    const before = s.pendingGold.home;
+    expect(collectGold(s, "home", 2 * HOUR, B)).toBe(10);
+    expect(s.gold).toBe(goldCap(s));
+    expect(s.pendingGold.home).toBeCloseTo(before - 10);
+    expect(() => collectGold(s, "home", 2 * HOUR, B)).toThrow(GoldError);
+  });
+
+  it("gives other islands their own bubble from the dragons and decor there", () => {
+    const s = newGame(DATA, 0, 1);
+    s.islands.push("ember_crag");
+    const r = islandRates(s, B);
+    let expected = 0;
+    for (const h of habitats(s).values()) if (h.island === "ember_crag") expected += 4 * h.mood.goldMultiplier;
+    expect(expected).toBeGreaterThanOrEqual(6); // at least the Fire starter, happy there
+    expect(r.get("ember_crag")).toBe(expected);
+    expect(goldPerHour(s, B)).toBeCloseTo(r.get("home")! + expected);
   });
 
   it("only counts the storehouse's offline hours while the app is closed", () => {
     const s = newGame(DATA, 0, 1);
-    s.gold = 0;
-    s.buildings.storehouse = 3; // big cap, 12 h offline
-    settleOffline(s, 48 * HOUR, B);
-    expect(s.gold).toBeCloseTo(goldPerHour(s, B) * 12);
+    s.buildings.storehouse = 3; // 12 h offline
+    settleOffline(s, 3 * HOUR, B);
+    expect(s.pendingGold.home).toBeCloseTo(goldPerHour(s, B) * 3);
+    s.pendingGold.home = 0;
+    s.goldAccruedAt = 0;
+    const big = { ...B, gold: { ...B.gold, bubbleCapHours: 100 } };
+    settleOffline(s, 48 * HOUR, big);
+    expect(s.pendingGold.home).toBeCloseTo(goldPerHour(s, B) * 12);
   });
 
   it("migrates a v4 save, counting gold from its last save", () => {
@@ -213,7 +242,7 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(7);
+    expect(out.version).toBe(8);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
@@ -230,7 +259,7 @@ describe("passive gold", () => {
       { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
     ];
     const out = migrate(v);
-    expect(out.version).toBe(7);
+    expect(out.version).toBe(8);
     expect(out.islands).toEqual(["home", "mossy_islet"]);
     expect("clearedPlots" in out).toBe(false);
     expect(out.decorations[0].tile).toBeNull();

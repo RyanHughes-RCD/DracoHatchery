@@ -143,7 +143,10 @@
     "autosaveDebounceMs": 400
   },
   "gold": {
-    "_readme": "Passive gold per hour = the Dragon Nest's goldPerHour + perDragonPerHour x dragons you own + every placed decoration's goldPerHour. It stops at the Storehouse's goldCap. Time the app was closed counts up to the Storehouse's offlineHours.",
-    "perDragonPerHour": 4
+    "_readme": "Passive gold collects in a bubble on each unlocked island, which you tap to bank it. An island earns perDragonPerHour x each dragon living there (x its mood's goldMultiplier, see habitats.json) + the goldPerHour of decorations placed on it; home also earns the Dragon Nest's goldPerHour. A bubble holds bubbleCapHours of its island's earnings (at least bubbleMinCap) and shows once it holds bubbleShowAt gold. Banked gold can't go over the Storehouse's goldCap; what doesn't fit stays in the bubble. Time the app was closed counts up to the Storehouse's offlineHours.",
+    "perDragonPerHour": 4,
+    "bubbleCapHours": 6,
+    "bubbleMinCap": 20,
+    "bubbleShowAt": 1
   }
 }

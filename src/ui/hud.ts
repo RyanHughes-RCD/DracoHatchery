@@ -21,16 +21,17 @@ declare const __BUILD_INFO__: string;
 
 export class Hud {
   private goldEl = h("span", { class: "gold-amount" }, "0");
+  private goldFill = h("span", { class: "fill" });
   private card: HTMLElement | null = null;
   private exploreBadge = h("span", { class: "badge-dot", hidden: true });
-  private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, "Explore", this.exploreBadge);
+  private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, uiIcon("explore"), h("span", {}, "Explore"), this.exploreBadge);
   private knownDone = new Set<number>();
   private poolBadge = h("span", { class: "badge-dot", hidden: true });
-  private poolBtn = h("button", { class: "fab pool", onclick: () => openGenePool(this.store) }, "Gene Pool", this.poolBadge);
+  private poolBtn = h("button", { class: "fab pool", onclick: () => openGenePool(this.store) }, uiIcon("gene_pool"), h("span", {}, "Gene Pool"), this.poolBadge);
   private buildBadge = h("span", { class: "badge-dot", hidden: true });
-  private buildBtn = h("button", { class: "fab build", onclick: () => openBuildMenu(this.store, this.world()) }, "Build", this.buildBadge);
+  private buildBtn = h("button", { class: "fab build", onclick: () => openBuildMenu(this.store, this.world()) }, uiIcon("build"), h("span", {}, "Build"), this.buildBadge);
   private refineBadge = h("span", { class: "badge-dot", hidden: true });
-  private refineBtn = h("button", { class: "fab refine", onclick: () => openRefining(this.store, this.world()) }, "Refine", this.refineBadge);
+  private refineBtn = h("button", { class: "fab refine", onclick: () => openRefining(this.store, this.world()) }, uiIcon("refine"), h("span", {}, "Refine"), this.refineBadge);
   private bottomBar = h("nav", { class: "bottom-bar" }, this.poolBtn, this.buildBtn, this.refineBtn, this.exploreBtn);
   private goldBtn!: HTMLButtonElement;
   private knownReadyEggs = new Set<number>();
@@ -43,14 +44,21 @@ export class Hud {
     private world: () => WorldScene,
   ) {
     const ui = document.getElementById("ui")!;
-    const goldBtn = h("button", { class: "pill gold-pill", "aria-label": "Gold" }, h("span", { class: "coin" }), this.goldEl);
+    const goldBtn = h("button", { class: "pill gold-pill", "aria-label": "Gold" }, uiIcon("coin"), h("span", { class: "gold-stack" }, this.goldEl, h("span", { class: "gold-cap" }, this.goldFill)));
     this.goldBtn = goldBtn;
     const longPressed = onLongPress(goldBtn, 900, () => this.openDebug());
     goldBtn.addEventListener("click", () => {
       if (longPressed()) return;
       const s = this.store.state;
       const gold = Math.floor(this.store.goldNow()), cap = goldCap(s);
-      toast(gold >= cap ? `${gold} gold: your Storehouse is full! Spend some or upgrade it.` : `${gold} of ${cap} gold · +${goldPerHour(s, this.store.data.balance)} an hour`, "info", 3200);
+      const rate = Math.round(goldPerHour(s, this.store.data.balance));
+      toast(
+        gold >= cap
+          ? `${gold} gold: your Storehouse is full! Spend some or upgrade it.`
+          : `${gold} of ${cap} gold. Your islands make ${rate} an hour: tap their gold bubbles to collect it.`,
+        "info",
+        3600,
+      );
     });
 
     const bar = h(
@@ -60,9 +68,9 @@ export class Hud {
       h(
         "div",
         { class: "row tight" },
-        h("button", { class: "pill", onclick: () => openBook(this.store) }, "Book"),
-        h("button", { class: "pill", onclick: () => openBag(this.store) }, "Bag"),
-        h("button", { class: "pill", onclick: () => this.openMenu() }, "Menu"),
+        h("button", { class: "pill icon-pill", "aria-label": "Book", onclick: () => openBook(this.store) }, uiIcon("book"), h("span", {}, "Book")),
+        h("button", { class: "pill icon-pill", "aria-label": "Bag", onclick: () => openBag(this.store) }, uiIcon("bag"), h("span", {}, "Bag")),
+        h("button", { class: "pill icon-pill", "aria-label": "Menu", onclick: () => this.openMenu() }, uiIcon("menu"), h("span", {}, "Menu")),
       ),
     );
     ui.append(bar, this.bottomBar);
@@ -108,6 +116,7 @@ export class Hud {
     const gold = Math.floor(this.store.goldNow());
     const full = gold >= goldCap(this.store.state);
     if (this.goldEl.textContent !== String(gold)) this.goldEl.textContent = String(gold);
+    this.goldFill.style.width = `${Math.min(100, (gold / goldCap(this.store.state)) * 100).toFixed(1)}%`;
     this.goldBtn.classList.toggle("full", full);
   }
 
@@ -362,4 +371,9 @@ function formatDuration(ms: number): string {
   if (m < 60) return `${m} min`;
   const hrs = Math.floor(m / 60), rest = m % 60;
   return rest ? `${hrs} h ${rest} min` : `${hrs} h`;
+}
+
+/** A 32 px pixel-art icon from public/art/ui/. */
+function uiIcon(name: string): HTMLElement {
+  return h("img", { class: "pixel ui-icon", src: `${import.meta.env.BASE_URL}art/ui/${name}.png`, alt: "", width: 32, height: 32 });
 }

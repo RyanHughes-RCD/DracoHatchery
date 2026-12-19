@@ -1,5 +1,6 @@
 // Breeding in the Gene Pool: element odds, eggs, and hatching.
 // The baby is rolled once, when the egg is laid, from a stored seed, so reloading can't change it.
+import eggsJson from "../data/generated/eggs.json";
 import namesJson from "../data/names.json";
 import { effects, pay } from "./buildings";
 import type { Balance, StatName, Stats } from "./data";
@@ -16,7 +17,7 @@ export interface Egg {
   id: number;
   parentIds: [number, number];
   parentElements: [string, string];
-  /** What hatches. Hidden from the player until it does. */
+  /** What hatches. Its egg sprite shows the element; its stats stay hidden until it hatches. */
   element: string;
   stats: Stats;
   generation: number;
@@ -179,4 +180,11 @@ export function hatchEgg(state: GameState, eggId: number, name: string, now: num
   const discovered = !state.discovered.includes(egg.element);
   if (discovered) state.discovered.push(egg.element);
   return { dragon, discovered };
+}
+
+export const EGG_ART = new Set<string>(eggsJson);
+
+/** Image for an element's egg (falls back to the plain egg). */
+export function eggArt(element: string): string {
+  return EGG_ART.has(element) ? `generated/eggs/${element}.png` : "art/fx/egg.png";
 }
