@@ -175,11 +175,13 @@ line();
 const els = new Elements(DATA);
 line("## Breeding");
 line();
-line("| Pair | Cost | Hatch (level-1 Hatchery) |");
-line("|---|---|---|");
+line(`Hatching (level-1 Hatchery): ${fmtH(hatchMs(true, B) / 3_600_000)} for the first egg of a new kind, ${fmtH(hatchMs(false, B) / 3_600_000)} for a kind you already have.`);
+line();
+line("| Pair | Cost |");
+line("|---|---|");
 for (const [a, b] of [["fire", "water"], ["fire", "earth"], ["water", "air"], ["light", "shadow"]]) {
   const o = breedingOutcomes(els, a, b, B);
-  line(`| ${a} + ${b} | ${breedCost(els, o, B)} gold | ${fmtH(hatchMs(els, o, B) / 3_600_000)} |`);
+  line(`| ${a} + ${b} | ${breedCost(els, o, B)} gold |`);
 }
 line();
 

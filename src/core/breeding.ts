@@ -56,11 +56,11 @@ function topTier(elements: Elements, outcomes: Outcome[]): number {
 }
 
 /**
- * Hatch time depends only on the pair (the highest tier it could make), so it gives nothing away.
- * `speed` is the Hatchery's hatchSpeed in percent.
+ * Hatch time: the first egg of a kind you've never hatched takes hatchMinutesNew, a kind you already
+ * have takes hatchMinutesRepeat. `speed` is the Hatchery's hatchSpeed in percent.
  */
-export function hatchMs(elements: Elements, outcomes: Outcome[], balance: Balance, speed = 100): number {
-  const minutes = balance.breeding.hatchMinutesBase + balance.breeding.hatchMinutesPerTier * topTier(elements, outcomes);
+export function hatchMs(isNew: boolean, balance: Balance, speed = 100): number {
+  const minutes = isNew ? balance.breeding.hatchMinutesNew : balance.breeding.hatchMinutesRepeat;
   return Math.round(minutes * 60_000 * (speed / 100));
 }
 
@@ -142,7 +142,7 @@ export function breed(
     generation: Math.max(a.generation, b.generation) + 1,
     name: rng.pick(free.length ? free : DRAGON_NAMES),
     laidAt: now,
-    hatchAt: now + hatchMs(elements, outcomes, balance, eff.hatchSpeed),
+    hatchAt: now + hatchMs(!state.discovered.includes(element), balance, eff.hatchSpeed),
     seed,
   };
   state.eggs.push(egg);

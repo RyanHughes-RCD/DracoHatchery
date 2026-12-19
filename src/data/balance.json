@@ -104,18 +104,18 @@
     }
   },
   "breeding": {
-    "_readme": "Odds of the baby's element: with a recipe for the pair, parentA / parentB / combined; without one, parentA / parentB. Two dragons of the same element always make that element. The egg hatches after (hatchMinutesBase + hatchMinutesPerTier x the highest tier the baby could be), scaled by the Hatchery's hatchSpeed. Laying an egg costs goldCostBase + goldCostPerTier x that same tier. Each baby stat = inheritShare x the parents' average + (1 - inheritShare) x a fresh roll for its element. Egg and dragon limits and the parents' rest time come from buildings.json.",
+    "_readme": "Odds of the baby's element: with a recipe for the pair, parentA / parentB / combined; without one, parentA / parentB. Two dragons of the same element always make that element. An egg of a kind you've never hatched takes hatchMinutesNew; a kind you already have takes hatchMinutesRepeat. Both are scaled by the Hatchery's hatchSpeed. Laying an egg costs goldCostBase + goldCostPerTier x that same tier. Each baby stat = inheritShare x the parents' average + (1 - inheritShare) x a fresh roll for its element. Egg and dragon limits and the parents' rest time come from buildings.json.",
     "recipe": {
-      "parentA": 0.4,
-      "parentB": 0.4,
-      "combined": 0.2
+      "parentA": 0.25,
+      "parentB": 0.25,
+      "combined": 0.5
     },
     "noRecipe": {
       "parentA": 0.5,
       "parentB": 0.5
     },
-    "hatchMinutesBase": 10,
-    "hatchMinutesPerTier": 10,
+    "hatchMinutesNew": 360,
+    "hatchMinutesRepeat": 180,
     "inheritShare": 0.5,
     "goldCostBase": 10,
     "goldCostPerTier": 15

@@ -142,12 +142,14 @@ Payback is how long its own gold/h takes to earn back its gold cost (materials n
 
 ## Breeding
 
-| Pair | Cost | Hatch (level-1 Hatchery) |
-|---|---|---|
-| fire + water | 25 gold | 20 min |
-| fire + earth | 25 gold | 20 min |
-| water + air | 25 gold | 20 min |
-| light + shadow | 25 gold | 20 min |
+Hatching (level-1 Hatchery): 6.0 h for the first egg of a new kind, 3.0 h for a kind you already have.
+
+| Pair | Cost |
+|---|---|
+| fire + water | 25 gold |
+| fire + earth | 25 gold |
+| water + air | 25 gold |
+| light + shadow | 25 gold |
 
 ## Feeding
 

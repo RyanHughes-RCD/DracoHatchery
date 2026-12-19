@@ -119,7 +119,8 @@ export function openGenePool(store: Store): void {
     const eff = effects(s);
     if (a && c) {
       const outcomes = breedingOutcomes(store.elements, a.element, c.element, b);
-      const ms = hatchMs(store.elements, outcomes, b, eff.hatchSpeed);
+      const repeatMs = hatchMs(false, b, eff.hatchSpeed), newMs = hatchMs(true, b, eff.hatchSpeed);
+      const mayBeNew = outcomes.some((o) => !s.discovered.includes(o.element));
       const cost = breedCost(store.elements, outcomes, b);
       preview = h(
         "div",
@@ -144,7 +145,7 @@ export function openGenePool(store: Store): void {
       foot = h(
         "div",
         { class: "planner-foot" },
-        h("div", { class: "odds" }, full ?? `Hatches in ${durationText(ms)} · parents rest ${eff.restMinutes} min`),
+        h("div", { class: "odds" }, full ?? `Hatches in ${durationText(repeatMs)}${mayBeNew ? ` (${durationText(newMs)} if it's a new kind)` : ""} · parents rest ${eff.restMinutes} min`),
         h(
           "button",
           {
@@ -163,7 +164,8 @@ export function openGenePool(store: Store): void {
               picking = null;
               redraw();
               content.closest(".body")?.scrollTo({ top: 0, behavior: "smooth" });
-              toast(`An egg! It hatches at ${clockTime(store.now() + ms)}.`);
+              const laid = store.state.eggs[store.state.eggs.length - 1];
+              toast(`An egg! It hatches at ${clockTime(laid.hatchAt)}.`);
             },
           },
           `Lay an egg · ${cost} gold`,

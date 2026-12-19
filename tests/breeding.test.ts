@@ -12,11 +12,11 @@ const MIN = 60_000;
 const byElement = (s: ReturnType<typeof newGame>, el: string) => s.dragons.find((d) => d.element === el)!.id;
 
 describe("breeding odds", () => {
-  it("uses 40/40/20 with a recipe, 50/50 without, 100% for the same element", () => {
+  it("uses 25/25/50 with a recipe, 50/50 without, 100% for the same element", () => {
     expect(breedingOutcomes(E, "fire", "water", B)).toEqual([
-      { element: "fire", chance: 0.4 },
-      { element: "water", chance: 0.4 },
-      { element: "steam", chance: 0.2 },
+      { element: "fire", chance: 0.25 },
+      { element: "water", chance: 0.25 },
+      { element: "steam", chance: 0.5 },
     ]);
     const noRecipe = E.list.find((x) => x.tier > 0 && !E.combine("fire", x.id))!;
     expect(breedingOutcomes(E, "fire", noRecipe.id, B).map((o) => o.chance)).toEqual([0.5, 0.5]);
@@ -27,9 +27,18 @@ describe("breeding odds", () => {
     for (const e of E.list) if (e.parents) expect(breedingOutcomes(E, e.parents[0], e.parents[1], B).map((o) => o.element)).toContain(e.id);
   });
 
-  it("hatch time depends on the pair, not on the result", () => {
-    const o = breedingOutcomes(E, "fire", "water", B);
-    expect(hatchMs(E, o, B)).toBe((B.breeding.hatchMinutesBase + B.breeding.hatchMinutesPerTier * 1) * MIN);
+  it("a kind's first egg takes 6 hours, later ones 3, sped up by the Hatchery", () => {
+    expect(hatchMs(true, B)).toBe(6 * 60 * MIN);
+    expect(hatchMs(false, B)).toBe(3 * 60 * MIN);
+    expect(hatchMs(true, B, 70)).toBe(Math.round(6 * 60 * MIN * 0.7));
+    const s = newGame(DATA, 0, 1);
+    let i = 0, egg;
+    do egg = breed(newGame(DATA, 0, 1), byElement(s, "fire"), byElement(s, "water"), 0, i++, E, B);
+    while (egg.element !== "steam");
+    expect(egg.hatchAt).toBe(6 * 60 * MIN); // steam is new
+    do egg = breed(newGame(DATA, 0, 1), byElement(s, "fire"), byElement(s, "water"), 0, i++, E, B);
+    while (egg.element !== "fire");
+    expect(egg.hatchAt).toBe(3 * 60 * MIN); // fire you already have
   });
 
   it("produces roughly the right share of combined babies", () => {
@@ -39,8 +48,8 @@ describe("breeding odds", () => {
       const s = newGame(DATA, 0, 1);
       if (breed(s, byElement(s, "fire"), byElement(s, "water"), 0, i, E, B).element === "steam") combined++;
     }
-    expect(combined / n).toBeGreaterThan(0.17);
-    expect(combined / n).toBeLessThan(0.23);
+    expect(combined / n).toBeGreaterThan(0.46);
+    expect(combined / n).toBeLessThan(0.54);
   });
 });
 
