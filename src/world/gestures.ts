@@ -1,4 +1,5 @@
 // Touch camera controls: one finger drags to pan, two fingers pinch to zoom, short touches are taps.
+// A finger held still is a hold; a drag that starts on something the scene claims moves that instead.
 // Zoom is free during a pinch and snaps to a whole-number zoom (crisp pixels) when fingers lift.
 import Phaser from "phaser";
 
@@ -8,6 +9,12 @@ export interface GestureOptions {
   tapMaxMove: number; // game pixels
   tapMaxMs: number;
   onTap: (worldX: number, worldY: number) => void;
+  /** A finger held still for holdMs. Return true if it was used (then lifting it isn't a tap). */
+  onHold?: (worldX: number, worldY: number) => boolean;
+  holdMs?: number;
+  /** A one-finger touch starts here: return true to drag this thing instead of panning. */
+  onDragStart?: (worldX: number, worldY: number) => boolean;
+  onDrag?: (worldX: number, worldY: number) => void;
 }
 
 export class CameraGestures {
@@ -17,6 +24,9 @@ export class CameraGestures {
   private moved = false;
   private snapTween: Phaser.Tweens.Tween | null = null;
   private lastMid = { x: 0, y: 0 };
+  private holdTimer: number | null = null;
+  private held = false;
+  private dragging = false;
 
   constructor(private scene: Phaser.Scene, private opts: GestureOptions) {
     this.cam = scene.cameras.main;
@@ -34,8 +44,21 @@ export class CameraGestures {
   private onDown(p: Phaser.Input.Pointer): void {
     this.snapTween?.stop();
     this.down.set(p.id, { x: p.x, y: p.y, startX: p.x, startY: p.y, t: p.downTime });
-    if (this.down.size === 1) this.moved = false;
+    if (this.down.size === 1) {
+      this.moved = false;
+      this.held = false;
+      const w = this.cam.getWorldPoint(p.x, p.y);
+      this.dragging = this.opts.onDragStart?.(w.x, w.y) ?? false;
+      this.clearHold();
+      if (this.opts.onHold && !this.dragging)
+        this.holdTimer = window.setTimeout(() => {
+          this.holdTimer = null;
+          if (this.down.size === 1 && !this.moved && this.opts.onHold!(w.x, w.y)) this.held = true;
+        }, this.opts.holdMs ?? 450);
+    }
     if (this.down.size === 2) {
+      this.clearHold();
+      this.dragging = false;
       this.pinch = { dist: this.spread(), zoom: this.cam.zoom };
       this.moved = true; // a two-finger touch is never a tap
     }
@@ -47,7 +70,16 @@ export class CameraGestures {
     const dx = p.x - d.x, dy = p.y - d.y;
     d.x = p.x;
     d.y = p.y;
-    if (Math.hypot(p.x - d.startX, p.y - d.startY) > this.opts.tapMaxMove) this.moved = true;
+    if (Math.hypot(p.x - d.startX, p.y - d.startY) > this.opts.tapMaxMove) {
+      this.moved = true;
+      this.clearHold();
+    }
+    if (this.dragging && this.down.size === 1) {
+      const w = this.cam.getWorldPoint(p.x, p.y);
+      this.opts.onDrag?.(w.x, w.y);
+      return;
+    }
+    if (this.held) return;
 
     if (this.down.size >= 2 && this.pinch) {
       const mid = this.midpoint();
@@ -66,7 +98,16 @@ export class CameraGestures {
   private onUp(p: Phaser.Input.Pointer): void {
     const d = this.down.get(p.id);
     this.down.delete(p.id);
+    this.clearHold();
     if (!d) return;
+    if (this.held) {
+      if (this.down.size === 0) this.held = false;
+      return;
+    }
+    if (this.dragging && this.down.size === 0) {
+      this.dragging = false;
+      if (this.moved) return;
+    }
     if (this.pinch && this.down.size < 2) {
       this.pinch = null;
       this.snapZoom(this.lastMid.x, this.lastMid.y);
@@ -76,6 +117,11 @@ export class CameraGestures {
       const w = this.cam.getWorldPoint(p.x, p.y);
       this.opts.onTap(w.x, w.y);
     }
+  }
+
+  private clearHold(): void {
+    if (this.holdTimer !== null) window.clearTimeout(this.holdTimer);
+    this.holdTimer = null;
   }
 
   private spread(): number {

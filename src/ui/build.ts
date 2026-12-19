@@ -518,7 +518,7 @@ export function beginBuildingPlacement(store: Store, world: WorldScene, id: stri
     "div",
     { class: "place-banner", role: "status" },
     h("img", { class: "pixel", src: buildingImg(id, Math.max(level, 1)), alt: "", width: 40, height: 40, style: "object-fit: contain" }),
-    h("span", {}, `Tap the ground where the ${def.name} should go.`),
+    h("span", {}, `Tap or drag to where the ${def.name} should go.`),
     h("div", { class: "place-buttons" }, h("button", { class: "btn small secondary", onclick: () => (end(), toast(mode === "build" ? `${def.name} is waiting in Build.` : "Left where it was.")) }, "Cancel"), confirm),
   );
   document.getElementById("ui")!.append(banner);

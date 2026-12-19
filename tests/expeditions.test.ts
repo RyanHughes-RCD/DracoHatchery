@@ -50,12 +50,12 @@ describe("expeditions", () => {
   it("timing: one encounter every encounterMinutes", () => {
     const s = fresh();
     const e = startExpedition(s, "fishing", "medium", [2], 1000, 42, B);
-    expect(e.encounterCount).toBe(6);
-    expect(endAt(e)).toBe(1000 + 6 * B.expeditions.encounterMinutes * MIN);
+    expect(e.encounterCount).toBe(12);
+    expect(endAt(e)).toBe(1000 + 12 * B.expeditions.encounterMinutes * MIN);
     expect(encountersSoFar(e, 1000, B)).toHaveLength(0);
     expect(encountersSoFar(e, 1000 + 5 * MIN, B)).toHaveLength(1);
     expect(encountersSoFar(e, 1000 + 29 * MIN, B)).toHaveLength(5);
-    expect(encountersSoFar(e, endAt(e) + 10 * 3600_000, B)).toHaveLength(6);
+    expect(encountersSoFar(e, endAt(e) + 10 * 3600_000, B)).toHaveLength(12);
   });
 
   it("is deterministic: the same seed and party give the same log and loot", () => {

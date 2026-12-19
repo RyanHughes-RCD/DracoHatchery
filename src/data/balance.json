@@ -38,13 +38,7 @@
     }
   },
   "stats": {
-    "names": [
-      "gathering",
-      "hunting",
-      "mining",
-      "logging",
-      "fishing"
-    ],
+    "names": ["gathering", "hunting", "mining", "logging", "fishing"],
     "creationPoints": 20,
     "minPerStat": 1,
     "maxPerStat": 50,
@@ -68,22 +62,27 @@
       {
         "id": "short",
         "name": "Short",
-        "encounters": 3
+        "encounters": 6
       },
       {
         "id": "medium",
         "name": "Medium",
-        "encounters": 6
+        "encounters": 12
       },
       {
         "id": "long",
         "name": "Long",
-        "encounters": 12
+        "encounters": 24
       },
       {
         "id": "epic",
         "name": "Epic",
-        "encounters": 24
+        "encounters": 48
+      },
+      {
+        "id": "legendary",
+        "name": "Legendary",
+        "encounters": 96
       }
     ],
     "partyHelpShare": 0.5,

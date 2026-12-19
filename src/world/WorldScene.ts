@@ -16,6 +16,8 @@ import { sfx } from "../game/sound";
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
   onBuilding: (id: string) => void;
+  /** Press and hold on a building: pick it up to move it. */
+  onBuildingHold: (id: string) => void;
   onDecoration: (id: number) => void;
   onIsland: (id: string) => void;
 }
@@ -50,7 +52,8 @@ export class WorldScene extends Phaser.Scene {
   placing: ((x: number, y: number) => void) | null = null;
   /** While placing a building, taps go here instead: the top corner of the 2x2 under the finger. */
   placingBuilding: ((x: number, y: number) => void) | null = null;
-  private ghost: { id: string; img: Phaser.GameObjects.Image; tiles: Phaser.GameObjects.Graphics } | null = null;
+  private ghost: { id: string; x: number; y: number; img: Phaser.GameObjects.Image; tiles: Phaser.GameObjects.Graphics } | null = null;
+  private ghostGrab: { dx: number; dy: number } | null = null;
 
   constructor(private store: Store, private events_: WorldEvents) {
     super("world");
@@ -97,6 +100,9 @@ export class WorldScene extends Phaser.Scene {
       tapMaxMove: cfg.tapMaxMovePx * this.dpr,
       tapMaxMs: cfg.tapMaxMs,
       onTap: (x, y) => this.tap(x, y),
+      onHold: (x, y) => this.hold(x, y),
+      onDragStart: (x, y) => this.dragGhostStart(x, y),
+      onDrag: (x, y) => this.dragGhost(x, y),
     });
 
     const splash = document.getElementById("splash");
@@ -501,10 +507,12 @@ export class WorldScene extends Phaser.Scene {
     const tex = level === 0 ? "building:construction" : `building:${id}_${level}`;
     if (!this.ghost || this.ghost.id !== id) {
       this.clearGhost();
-      this.ghost = { id, img: this.add.image(0, 0, tex).setOrigin(0.5, 1), tiles: this.add.graphics() };
+      this.ghost = { id, x, y, img: this.add.image(0, 0, tex).setOrigin(0.5, 1), tiles: this.add.graphics() };
       this.buildingSprites.get(id)?.setAlpha(0.35);
     }
     const g = this.ghost;
+    g.x = x;
+    g.y = y;
     g.img.setTexture(tex);
     const bottom = tileToWorld(x + 2, y + 2);
     g.img.setPosition(bottom.x, bottom.y + 1).setDepth(5e5 + 1).setAlpha(ok ? 0.75 : 0.5).setTint(ok ? 0xffffff : 0xff8080);
@@ -572,6 +580,38 @@ export class WorldScene extends Phaser.Scene {
         return wx >= x0 + ob.left - m && wx <= x0 + ob.right + 1 + m && wy >= y0 + ob.top - m && wy <= img.y + m;
       },
     };
+  }
+
+  /** Press and hold on a building (when not already placing something) picks it up. */
+  private hold(wx: number, wy: number): boolean {
+    if (this.placing || this.placingBuilding) return false;
+    const hits = [...this.buildingSprites].filter(([, img]) => this.opaqueBounds(img.texture.key).contains(img, wx, wy));
+    if (!hits.length) return false;
+    const [id] = hits.sort((a, b) => b[1].depth - a[1].depth)[0];
+    sfx("chirp");
+    this.select(null);
+    this.events_.onBuildingHold(id);
+    return true;
+  }
+
+  /** While placing a building, a drag that starts on its preview carries it around. */
+  private dragGhostStart(wx: number, wy: number): boolean {
+    this.ghostGrab = null;
+    const g = this.ghost;
+    if (!this.placingBuilding || !g) return false;
+    const t = worldToTile(wx, wy);
+    const onTiles = t.x >= g.x - 0.5 && t.x <= g.x + 2.5 && t.y >= g.y - 0.5 && t.y <= g.y + 2.5;
+    if (!onTiles && !g.img.getBounds().contains(wx, wy)) return false;
+    this.ghostGrab = { dx: g.x - t.x, dy: g.y - t.y };
+    return true;
+  }
+
+  private dragGhost(wx: number, wy: number): void {
+    const g = this.ghost, grab = this.ghostGrab;
+    if (!this.placingBuilding || !g || !grab) return;
+    const t = worldToTile(wx, wy);
+    const x = Math.round(t.x + grab.dx), y = Math.round(t.y + grab.dy);
+    if (x !== g.x || y !== g.y) this.placingBuilding(x, y);
   }
 
   private tap(wx: number, wy: number): void {

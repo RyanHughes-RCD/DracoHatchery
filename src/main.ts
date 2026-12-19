@@ -5,7 +5,7 @@ import Phaser from "phaser";
 import { registerSW } from "virtual:pwa-register";
 import { Store } from "./game/store";
 import { Hud, debugEnabled } from "./ui/hud";
-import { openBuilding, openDecoration, openIsland } from "./ui/build";
+import { beginBuildingPlacement, openBuilding, openDecoration, openIsland } from "./ui/build";
 import { openStation } from "./ui/refine";
 import { isStation } from "./core/refining";
 import { levelOf } from "./core/buildings";
@@ -38,6 +38,7 @@ const hud = new Hud(
 );
 world = new WorldScene(store, {
   onSelect: (id) => hud.showDragon(id),
+  onBuildingHold: (id) => beginBuildingPlacement(store, world, id, "move"),
   onBuilding: (id) => (isStation(id) && levelOf(store.state, id) > 0 ? openStation(store, world, id) : openBuilding(store, world, id)),
   onDecoration: (id) => openDecoration(store, world, id),
   onIsland: (id) => openIsland(store, id),

@@ -315,7 +315,7 @@
           "effects": {
             "maxActive": 4,
             "maxParty": 4,
-            "lengths": ["short", "medium", "long", "epic"]
+            "lengths": ["short", "medium", "long", "epic", "legendary"]
           }
         }
       ]

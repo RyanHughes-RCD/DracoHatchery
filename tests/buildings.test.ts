@@ -135,8 +135,12 @@ describe("upgrades", () => {
     const s = rich();
     expect(() => startExpedition(s, "mining", "epic", [1], 0, 1, B)).toThrow(/Expedition Gate/);
     expect(() => startExpedition(s, "mining", "short", [1, 2, 3, 4], 0, 1, B)).toThrow(/At most 3/);
+    expect(() => startExpedition(s, "mining", "legendary", [1], 0, 1, B)).toThrow(/Expedition Gate/);
     s.buildings.expedition_gate = 3;
     expect(startExpedition(s, "mining", "epic", [1, 2, 3, 4], 0, 1, B).party).toHaveLength(4);
+    // Legendary trips (8 hours) open at the top gate.
+    const leg = startExpedition(s, "fishing", "legendary", [5], 0, 1, B);
+    expect(leg.encounterCount * B.expeditions.encounterMinutes).toBe(8 * 60);
   });
 
   it("the hatchery speeds up hatching and breeding costs gold", () => {
