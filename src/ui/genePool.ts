@@ -19,6 +19,7 @@ import type { Store } from "../game/store";
 import { h, toast } from "./dom";
 import { portrait } from "./expeditions";
 import { clockTime, liveSheet, until } from "./live";
+import { sfx } from "../game/sound";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -156,6 +157,8 @@ export function openGenePool(store: Store): void {
                 if (e instanceof BreedingError) return toast(e.message, "error");
                 throw e;
               }
+              sfx("pop");
+              store.emitEvent({ type: "action", action: "bred" });
               pair[0] = pair[1] = null;
               picking = null;
               redraw();
@@ -255,6 +258,7 @@ export function openHatch(store: Store, eggId: number): void {
       overlay.remove();
       const { dragon } = result!;
       store.emitEvent({ type: "hatched", dragonId: dragon.id });
+      if (isNew) sfx("discover");
       toast(`Welcome to the hatchery, ${dragon.name}!`);
     };
     input.addEventListener("keydown", (e) => e.key === "Enter" && (input.blur(), welcome()));

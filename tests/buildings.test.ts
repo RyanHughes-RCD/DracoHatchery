@@ -192,6 +192,7 @@ describe("passive gold", () => {
   it("fills each island's bubble from its nest, dragons and decor, up to the bubble's cap", () => {
     const s = newGame(DATA, 0, 1);
     s.gold = 0;
+    s.pendingGold = {};
     const rate = goldPerHour(s, B);
     expect(rate).toBe(20 + 4 * (5 + 1.5)); // the Earth starter is happy on the home meadow
     expect(islandRates(s, B).get("home")).toBe(rate);
@@ -227,6 +228,7 @@ describe("passive gold", () => {
   it("only counts the storehouse's offline hours while the app is closed", () => {
     const s = newGame(DATA, 0, 1);
     s.buildings.storehouse = 3; // 12 h offline
+    s.pendingGold = {};
     settleOffline(s, 3 * HOUR, B);
     expect(s.pendingGold.home).toBeCloseTo(goldPerHour(s, B) * 3);
     s.pendingGold.home = 0;
@@ -242,7 +244,7 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(9);
+    expect(out.version).toBe(10);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
@@ -259,7 +261,7 @@ describe("passive gold", () => {
       { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
     ];
     const out = migrate(v);
-    expect(out.version).toBe(9);
+    expect(out.version).toBe(10);
     expect(out.islands).toEqual(["home", "mossy_islet"]);
     expect("clearedPlots" in out).toBe(false);
     expect(out.decorations[0].tile).toBeNull();

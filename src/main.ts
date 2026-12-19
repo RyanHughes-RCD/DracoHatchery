@@ -11,10 +11,24 @@ import { isStation } from "./core/refining";
 import { levelOf } from "./core/buildings";
 import { h, toast } from "./ui/dom";
 import { WorldScene } from "./world/WorldScene";
+import { Tutorial } from "./ui/tutorial";
+import { sfx, sound } from "./game/sound";
 
 blockBrowserGestures();
+sound.install();
+// Every button taps softly; bigger moments add their own sound on top.
+document.addEventListener("click", (e) => {
+  const b = (e.target as Element | null)?.closest?.("button");
+  if (b && !b.disabled) sfx("tap");
+}, { capture: true });
 
 const { store, loadError } = await Store.load();
+store.onEvent((e) => {
+  if (e.type === "fed") sfx("feed");
+  else if (e.type === "hatched") sfx("hatch");
+  else if (e.type === "built") sfx("built");
+  else if (e.type === "refined") sfx("refine");
+});
 let world: WorldScene;
 const hud = new Hud(
   store,
@@ -31,6 +45,8 @@ world = new WorldScene(store, {
 
 const dpr = Math.min(window.devicePixelRatio || 1, 3);
 const size = () => ({ w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) });
+new Tutorial(store, () => world);
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",

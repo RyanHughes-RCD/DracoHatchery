@@ -1,4 +1,5 @@
 // Minimal DOM helpers for the HTML UI layer.
+import { sfx } from "../game/sound";
 
 type Attrs = Record<string, string | number | boolean | ((e: Event) => void) | undefined>;
 
@@ -21,6 +22,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 
 let toastTimer: number | undefined;
 export function toast(message: string, kind: "info" | "error" = "info", ms = 2600): void {
+  if (kind === "error") sfx("error");
   document.querySelector(".toast")?.remove();
   const el = h("div", { class: `toast ${kind === "error" ? "error" : ""}`, role: "status" }, message);
   document.getElementById("ui")!.append(el);
@@ -30,6 +32,7 @@ export function toast(message: string, kind: "info" | "error" = "info", ms = 260
 
 /** A bottom sheet. Tapping the backdrop or the close button dismisses it. */
 export function openSheet(title: string, body: HTMLElement[], onClose?: () => void): () => void {
+  sfx("open");
   const close = () => {
     backdrop.remove();
     onClose?.();

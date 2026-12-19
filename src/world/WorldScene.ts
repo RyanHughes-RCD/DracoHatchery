@@ -11,6 +11,7 @@ import type { Store } from "../game/store";
 import { createDragonAnims, DragonActor, dragonAnimTextureKey, dragonTextureKey } from "./DragonActor";
 import { CameraGestures } from "./gestures";
 import { toast } from "../ui/dom";
+import { sfx } from "../game/sound";
 
 export interface WorldEvents {
   onSelect: (dragonId: number | null) => void;
@@ -292,6 +293,7 @@ export class WorldScene extends Phaser.Scene {
       throw e;
     }
     if (!got || !b) return;
+    sfx("coins");
     const t = this.add
       .text(b.x, b.y - b.displayHeight, `+${got}`, { fontFamily: "monospace", fontSize: `${Math.round(22 * this.dpr) / this.dpr}px`, fontStyle: "bold", color: "#ffe17a", stroke: "#4a2a00", strokeThickness: 5 })
       .setOrigin(0.5, 1)
@@ -397,6 +399,13 @@ export class WorldScene extends Phaser.Scene {
     return () => this.tweens.add({ targets: cam, ...before, duration: 260, ease: "Quad.easeOut" });
   }
 
+  /** Glide back to the middle of the home island (the tutorial uses it so what it points at is on screen). */
+  focusHome(): void {
+    const c = islandDef("home").centre;
+    const cam = this.cameras.main;
+    this.tweens.add({ targets: cam, scrollX: c[0] - cam.width / 2, scrollY: c[1] - cam.height / 2, duration: 400, ease: "Quad.easeOut" });
+  }
+
   private focusWorld(x: number, y: number): void {
     const cam = this.cameras.main;
     // Put the point about 21% of the way down, between the top bar and an open sheet.
@@ -416,6 +425,25 @@ export class WorldScene extends Phaser.Scene {
     if (!a) return null;
     const b = a.sprite.getBounds();
     return this.toScreen(b.centerX, b.centerY);
+  }
+
+  /** Middle of an island's gold bubble, if it's showing. */
+  bubbleScreenPoint(island: string): { x: number; y: number } | null {
+    const b = this.bubbleSprites.get(island);
+    return b ? this.toScreen(b.x, b.y - b.displayHeight / 2) : null;
+  }
+
+  /** The dragon nearest the middle of the screen. */
+  nearestDragonScreenPoint(): { x: number; y: number } | null {
+    let best: { x: number; y: number } | null = null, bestD = Infinity;
+    const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    for (const id of this.actors.keys()) {
+      const p = this.dragonScreenPoint(id);
+      if (!p) continue;
+      const d = (p.x - cx) ** 2 + (p.y - cy) ** 2;
+      if (d < bestD) (best = p), (bestD = d);
+    }
+    return best;
   }
 
   buildingScreenPoint(id: string): { x: number; y: number } | null {
@@ -494,6 +522,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   select(id: number | null): void {
+    if (id !== null && id !== this.selectedId) sfx("chirp");
     this.selectedId = id;
     this.marker.setVisible(id !== null);
     this.events_.onSelect(id);

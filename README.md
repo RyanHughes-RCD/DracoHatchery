@@ -61,6 +61,8 @@ only dragon food. Every building level costs refined goods of a rarer tier (leve
 | `src/data/expeditions.json` | The five expedition types: encounter text templates and loot tables |
 | `src/data/islands.json` | The floating islands: names, biomes, which start unlocked, unlock cost and time |
 | `src/data/habitats.json` | Each element's favourite biome, comfort from biomes and loved decorations, and the moods (gold and rest bonuses) it gives |
+| `src/data/sounds.json` | Sound hooks: which sound each game moment plays (a file in `public/audio/` or a small synthesised chiptune sound), volumes, optional music track |
+| `src/data/tutorial.json` | The first-time tutorial's steps: text, what each points at, and the action that moves it on |
 | `src/data/names.json` | Names offered to newly hatched dragons |
 | `src/data/buildings.json` | Buildings and refining stations (island and lot, levels, upgrade costs and times, effects), decorations (cost, gold, biomes that love them) |
 | `public/art/` | Placeholder art (tiles, trees, decor, item and stat icons). Replace any PNG with real art of the same size |

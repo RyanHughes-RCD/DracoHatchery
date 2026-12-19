@@ -43,6 +43,7 @@ import { openGenePool } from "./genePool";
 import { clockTime, liveSheet, until } from "./live";
 import { openStation } from "./refine";
 import { isStation, stationLevel, TIER_LEVEL } from "../core/refining";
+import { sfx } from "../game/sound";
 
 const BASE = import.meta.env.BASE_URL;
 const COIN = `${BASE}art/ui/coin.png`;
@@ -155,6 +156,7 @@ function progress(b: Build): HTMLElement {
 // ---------------------------------------------------------------- Build menu
 
 export function openBuildMenu(store: Store, world: WorldScene): void {
+  store.emitEvent({ type: "action", action: "buildMenu" });
   const sig = () => {
     const s = live(store);
     const afford = BUILDINGS.map((b) => {
@@ -307,6 +309,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
                   if (e instanceof BuildError) return toast(e.message, "error");
                   throw e;
                 }
+                sfx("build");
                 toast(`Building started! Back at ${clockTime(store.now() + (next.minutes ?? 0) * 60_000)}.`);
               },
             },
@@ -376,6 +379,7 @@ export function openIsland(store: Store, id: string): void {
                 if (e instanceof BuildError) return toast(e.message, "error");
                 throw e;
               }
+              sfx("build");
               close();
               toast(`Your builder is off to build the bridge. Done at ${clockTime(store.now() + isl.minutes * 60_000)}.`);
             },

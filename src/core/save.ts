@@ -66,6 +66,8 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
   // v8: passive gold collects in island bubbles you tap. Gold already banked stays banked.
   7: (s) => ({ ...s, version: 8, pendingGold: {} }),
   // v9: remember which expedition loot has been found, so the planner can show it. Start from what's in the bag.
+  // v10: the first-time tutorial. Existing players have already learned the ropes.
+  9: (s) => ({ ...s, version: 10, tutorial: { step: 0, done: true } }),
   8: (s) => ({ ...s, version: 9, foundItems: Object.keys((s.inventory as Record<string, number>) ?? {}).filter((id) => ((s.inventory as Record<string, number>)[id] ?? 0) > 0) }),
 };
 

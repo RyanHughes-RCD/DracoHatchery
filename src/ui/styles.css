@@ -491,3 +491,32 @@ input[type="text"] {
 .loot-chip.unknown img { filter: brightness(0) opacity(0.35); }
 .found-count { font-size: 13px; }
 .loot-new { position: absolute; top: -10px; right: -6px; padding: 0 6px; border-radius: 999px; background: var(--accent, #e85d75); color: #fff; font-size: 12px; font-weight: 700; transform: rotate(8deg); }
+
+/* ---------- Tutorial coach ---------- */
+#ui > .coach { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.coach-ring { pointer-events: none; }
+.coach[hidden] { display: none; }
+.coach-ring {
+  position: absolute; border: 3px solid #ffe17a; border-radius: 16px; box-sizing: border-box;
+  box-shadow: 0 0 0 4px rgba(30, 40, 60, 0.35), 0 0 18px #ffe17a; animation: coach-pulse 1.2s ease-in-out infinite;
+}
+.coach-ring[hidden] { display: none; }
+@keyframes coach-pulse { 50% { transform: scale(1.08); opacity: 0.75; } }
+.coach-bubble {
+  position: absolute; left: calc(var(--safe-left) + 12px); right: calc(var(--safe-right) + 12px);
+  pointer-events: auto; padding: 12px 14px 10px; background: var(--paper); color: var(--ink);
+  border: 3px solid #ffe17a; border-radius: 14px; box-shadow: 0 4px 0 var(--line);
+  transition: top 0.25s ease;
+}
+.coach-bubble.tucked { margin-top: calc(var(--safe-top) + 64px); }
+.coach-count { font-size: 12px; color: var(--ink-soft); }
+.coach-text { margin: 2px 0 8px; font-size: 17px; line-height: 1.3; }
+.coach-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.coach-skip { background: none; border: none; color: var(--ink-soft); font: inherit; font-size: 14px; text-decoration: underline; padding: 8px 0; min-height: 36px; }
+@media (prefers-reduced-motion: reduce) { .coach-ring { animation: none; } .coach-bubble { transition: none; } }
+.coach-short { display: none; margin: 0; font-size: 15px; line-height: 1.25; }
+.coach-bubble.tucked { padding: 8px 12px; }
+.coach-bubble.tucked .coach-text, .coach-bubble.tucked .coach-actions, .coach-bubble.tucked .coach-count { display: none; }
+.coach-bubble.tucked .coach-short { display: block; }
+.coach-bubble.tucked.button-only .coach-actions { display: flex; margin-top: 6px; }
+.coach-bubble.tucked.button-only .coach-skip { visibility: hidden; }

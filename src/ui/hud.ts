@@ -16,6 +16,7 @@ import type { WorldScene } from "../world/WorldScene";
 import { isEggReady } from "../core/breeding";
 import { expeditionType, isComplete } from "../core/expeditions";
 import { FOODS, ITEMS } from "../core/items";
+import { sfx, sound } from "../game/sound";
 
 declare const __BUILD_INFO__: string;
 
@@ -24,7 +25,7 @@ export class Hud {
   private goldFill = h("span", { class: "fill" });
   private card: HTMLElement | null = null;
   private exploreBadge = h("span", { class: "badge-dot", hidden: true });
-  private exploreBtn = h("button", { class: "fab", onclick: () => openExpeditions(this.store) }, uiIcon("explore"), h("span", {}, "Explore"), this.exploreBadge);
+  private exploreBtn = h("button", { class: "fab fab-explore", onclick: () => openExpeditions(this.store) }, uiIcon("explore"), h("span", {}, "Explore"), this.exploreBadge);
   private knownDone = new Set<number>();
   private poolBadge = h("span", { class: "badge-dot", hidden: true });
   private poolBtn = h("button", { class: "fab pool", onclick: () => openGenePool(this.store) }, uiIcon("gene_pool"), h("span", {}, "Gene Pool"), this.poolBadge);
@@ -97,6 +98,7 @@ export class Hud {
     for (const e of done) {
       if (this.knownDone.has(e.id)) continue;
       this.knownDone.add(e.id);
+      sfx("back");
       toast(`Your ${expeditionType(e.type).name.toLowerCase()} party is back! Tap Explore to unpack.`, "info", 4000);
     }
     this.exploreBadge.hidden = exps.length === 0;
@@ -146,6 +148,7 @@ export class Hud {
   showDragon(id: number | null): void {
     this.selectedId = id;
     const d = id === null ? undefined : this.store.state.dragons.find((x) => x.id === id);
+    if (d) this.store.emitEvent({ type: "action", action: "dragonSelected" });
     if (!d) {
       this.card?.remove();
       this.card = null;
@@ -193,6 +196,7 @@ export class Hud {
         h("h3", {}, "Your hatchery"),
         h("p", {}, `${s.dragons.length} dragons${s.eggs.length ? ` and ${s.eggs.length} egg${s.eggs.length > 1 ? "s" : ""}` : ""} · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
       ),
+      h("div", {}, h("h3", {}, "Sound"), h("div", { class: "row", style: "margin-top:8px" }, soundToggle("Sound effects", "sfx"), sound.hasMusic ? soundToggle("Music", "music") : null)),
       h(
         "div",
         {},
@@ -200,6 +204,7 @@ export class Hud {
         h("p", {}, "Your game saves automatically on this phone. Copy a backup now and then and keep it somewhere safe, like Notes."),
         h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn", onclick: sub(() => this.openExport()) }, "Copy backup"), h("button", { class: "btn secondary", onclick: sub(() => this.openImport()) }, "Restore backup")),
       ),
+      h("button", { class: "btn secondary", onclick: sub(() => this.store.update((st) => (st.tutorial = { step: 0, done: false }))) }, "Show the tutorial again"),
       debugEnabled() ? h("button", { class: "btn danger", onclick: sub(() => this.openDebug()) }, "Debug tools") : null,
       h("p", { class: "mono" }, `Build ${__BUILD_INFO__}`),
     ];
@@ -376,4 +381,20 @@ function formatDuration(ms: number): string {
 /** A 32 px pixel-art icon from public/art/ui/. */
 function uiIcon(name: string): HTMLElement {
   return h("img", { class: "pixel ui-icon", src: `${import.meta.env.BASE_URL}art/ui/${name}.png`, alt: "", width: 32, height: 32 });
+}
+
+/** An on/off button for a sound setting (kept on this phone, not in the save). */
+function soundToggle(label: string, key: "sfx" | "music"): HTMLElement {
+  const btn = h("button", { class: "btn secondary toggle", "aria-pressed": String(sound.settings[key]) }, "");
+  const render = () => {
+    btn.textContent = `${label}: ${sound.settings[key] ? "On" : "Off"}`;
+    btn.setAttribute("aria-pressed", String(sound.settings[key]));
+  };
+  btn.addEventListener("click", () => {
+    sound.set({ [key]: !sound.settings[key] });
+    render();
+    if (key === "sfx" && sound.settings.sfx) sfx("chirp");
+  });
+  render();
+  return btn;
 }

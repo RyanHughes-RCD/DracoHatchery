@@ -13,7 +13,21 @@ describe("found loot", () => {
     s.version = 8;
     s.inventory = { acorn: 3, venison: 0 };
     const out = migrate(s);
-    expect(out.version).toBe(9);
+    expect(out.version).toBe(10);
     expect(out.foundItems).toEqual(["acorn"]);
+  });
+});
+
+describe("tutorial save", () => {
+  it("a new game starts the tutorial with a little gold in the home bubble", () => {
+    const s = newGame(DATA, 0, 1);
+    expect(s.tutorial).toEqual({ step: 0, done: false });
+    expect(s.pendingGold.home).toBe(DATA.balance.start.goldBubble);
+  });
+  it("older saves skip the tutorial", () => {
+    const s = newGame(DATA, 0, 1) as unknown as Record<string, unknown>;
+    delete s.tutorial;
+    s.version = 9;
+    expect(migrate(s).tutorial).toEqual({ step: 0, done: true });
   });
 });

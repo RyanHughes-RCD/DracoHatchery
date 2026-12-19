@@ -22,6 +22,7 @@ import type { Store } from "../game/store";
 import { h, toast } from "./dom";
 import { statIcon } from "./dragonSheet";
 import { clockTime, liveSheet, until } from "./live";
+import { sfx } from "../game/sound";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -219,6 +220,8 @@ function openPlanner(store: Store, typeId: string): void {
                 throw e;
               }
               close();
+              sfx("depart");
+              store.emitEvent({ type: "action", action: "expeditionSent" });
               toast("Off they go!");
               openLog(store, exp!.id);
             },
@@ -293,6 +296,8 @@ export function openReveal(store: Store, expId: number): void {
   const order: Rarity[] = ["epic", "rare", "uncommon", "common"];
   loot.sort((a, b) => order.indexOf(item(a[0]).rarity) - order.indexOf(item(b[0]).rarity) || b[1] - a[1]);
 
+  sfx("loot");
+  if (loot.some(([id]) => item(id).rarity === "rare" || item(id).rarity === "epic")) window.setTimeout(() => sfx("rare"), 600);
   const fresh = new Set(loot.map(([id]) => id).filter((id) => !store.state.foundItems.includes(id)));
   const cells = loot.map(([id, n], i) => {
     const it = item(id);
@@ -329,6 +334,7 @@ export function openReveal(store: Store, expId: number): void {
               else throw err;
             }
             overlay.remove();
+            sfx("coins");
             toast("Added to your bag");
           },
         },

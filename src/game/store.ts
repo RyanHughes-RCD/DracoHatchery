@@ -12,7 +12,11 @@ import { backupUnreadable, readSave, writeSave, deleteSave } from "./storage";
 type Listener = (state: GameState) => void;
 
 /** One-off happenings the world or UI may want to animate. */
-export type GameEvent = { type: "fed" | "hatched"; dragonId: number } | { type: "built"; build: Build } | { type: "refined"; job: RefineJob };
+/** Player actions the tutorial waits for. */
+export type PlayerAction = "dragonSelected" | "fed" | "expeditionSent" | "bred" | "goldCollected" | "buildMenu";
+export type GameEvent =
+  | { type: "action"; action: PlayerAction }
+  | { type: "fed" | "hatched"; dragonId: number } | { type: "built"; build: Build } | { type: "refined"; job: RefineJob };
 type EventListener = (e: GameEvent) => void;
 
 export class Store {
@@ -100,6 +104,7 @@ export class Store {
   collect(island: string): number {
     let got = 0;
     this.update((s) => (got = collectGold(s, island, this.now(), DATA.balance)));
+    if (got) this.emitEvent({ type: "action", action: "goldCollected" });
     return got;
   }
 

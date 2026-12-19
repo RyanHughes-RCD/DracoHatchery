@@ -1,0 +1,104 @@
+{
+  "_readme": "Sound hooks. Each game moment (the keys under sounds) plays either an audio file or, if it has none, a tiny synthesised chiptune sound. To use real audio, put the file in public/audio/ and set \"file\": \"audio/<name>.mp3\" (mp3, m4a or wav; keep clips short). Synth notes: wave is square, triangle, sine, sawtooth or noise; f is the start pitch in Hz and to the end pitch (a slide); at is when it starts and dur how long it lasts, in seconds; vol is 0-1. masterVolume scales everything. music is an optional looping background track file (null = no music).",
+  "masterVolume": 0.6,
+  "music": null,
+  "musicVolume": 0.35,
+  "sounds": {
+    "tap": { "notes": [{ "wave": "triangle", "f": 880, "to": 700, "at": 0, "dur": 0.05, "vol": 0.25 }] },
+    "open": { "notes": [{ "wave": "noise", "f": 2400, "to": 900, "at": 0, "dur": 0.12, "vol": 0.12 }, { "wave": "triangle", "f": 520, "to": 780, "at": 0, "dur": 0.09, "vol": 0.12 }] },
+    "error": { "notes": [{ "wave": "square", "f": 220, "to": 180, "at": 0, "dur": 0.09, "vol": 0.18 }, { "wave": "square", "f": 180, "to": 150, "at": 0.1, "dur": 0.12, "vol": 0.18 }] },
+    "coins": {
+      "notes": [
+        { "wave": "square", "f": 988, "at": 0, "dur": 0.07, "vol": 0.2 },
+        { "wave": "square", "f": 1319, "at": 0.07, "dur": 0.18, "vol": 0.2 },
+        { "wave": "triangle", "f": 1976, "at": 0.12, "dur": 0.2, "vol": 0.12 }
+      ]
+    },
+    "build": {
+      "notes": [
+        { "wave": "noise", "f": 900, "at": 0, "dur": 0.05, "vol": 0.35 },
+        { "wave": "triangle", "f": 180, "to": 120, "at": 0, "dur": 0.06, "vol": 0.3 },
+        { "wave": "noise", "f": 900, "at": 0.16, "dur": 0.05, "vol": 0.35 },
+        { "wave": "triangle", "f": 200, "to": 130, "at": 0.16, "dur": 0.06, "vol": 0.3 }
+      ]
+    },
+    "built": {
+      "notes": [
+        { "wave": "square", "f": 523, "at": 0, "dur": 0.1, "vol": 0.16 },
+        { "wave": "square", "f": 659, "at": 0.1, "dur": 0.1, "vol": 0.16 },
+        { "wave": "square", "f": 784, "at": 0.2, "dur": 0.1, "vol": 0.16 },
+        { "wave": "square", "f": 1047, "at": 0.3, "dur": 0.35, "vol": 0.16 },
+        { "wave": "triangle", "f": 523, "at": 0.3, "dur": 0.35, "vol": 0.2 }
+      ]
+    },
+    "feed": {
+      "notes": [
+        { "wave": "noise", "f": 1600, "at": 0, "dur": 0.05, "vol": 0.25 },
+        { "wave": "noise", "f": 1400, "at": 0.11, "dur": 0.05, "vol": 0.25 },
+        { "wave": "noise", "f": 1600, "at": 0.22, "dur": 0.05, "vol": 0.25 },
+        { "wave": "triangle", "f": 660, "to": 990, "at": 0.3, "dur": 0.12, "vol": 0.18 }
+      ]
+    },
+    "chirp": { "notes": [{ "wave": "sine", "f": 1400, "to": 2100, "at": 0, "dur": 0.07, "vol": 0.18 }, { "wave": "sine", "f": 1600, "to": 2400, "at": 0.09, "dur": 0.08, "vol": 0.16 }] },
+    "pop": { "notes": [{ "wave": "sine", "f": 300, "to": 900, "at": 0, "dur": 0.09, "vol": 0.3 }, { "wave": "triangle", "f": 1200, "at": 0.08, "dur": 0.12, "vol": 0.1 }] },
+    "hatch": {
+      "notes": [
+        { "wave": "noise", "f": 3000, "at": 0, "dur": 0.04, "vol": 0.3 },
+        { "wave": "noise", "f": 2500, "at": 0.12, "dur": 0.05, "vol": 0.3 },
+        { "wave": "sine", "f": 600, "to": 1200, "at": 0.25, "dur": 0.15, "vol": 0.25 },
+        { "wave": "triangle", "f": 1568, "at": 0.38, "dur": 0.1, "vol": 0.14 },
+        { "wave": "triangle", "f": 2093, "at": 0.46, "dur": 0.25, "vol": 0.14 }
+      ]
+    },
+    "depart": {
+      "notes": [
+        { "wave": "sawtooth", "f": 392, "at": 0, "dur": 0.14, "vol": 0.12 },
+        { "wave": "sawtooth", "f": 523, "at": 0.15, "dur": 0.14, "vol": 0.12 },
+        { "wave": "sawtooth", "f": 659, "at": 0.3, "dur": 0.32, "vol": 0.12 },
+        { "wave": "triangle", "f": 196, "at": 0, "dur": 0.62, "vol": 0.18 }
+      ]
+    },
+    "loot": {
+      "notes": [
+        { "wave": "triangle", "f": 784, "at": 0, "dur": 0.08, "vol": 0.18 },
+        { "wave": "triangle", "f": 988, "at": 0.07, "dur": 0.08, "vol": 0.18 },
+        { "wave": "triangle", "f": 1175, "at": 0.14, "dur": 0.08, "vol": 0.18 },
+        { "wave": "triangle", "f": 1568, "at": 0.21, "dur": 0.3, "vol": 0.18 },
+        { "wave": "square", "f": 392, "at": 0.21, "dur": 0.3, "vol": 0.08 }
+      ]
+    },
+    "rare": {
+      "notes": [
+        { "wave": "sine", "f": 2093, "at": 0, "dur": 0.1, "vol": 0.14 },
+        { "wave": "sine", "f": 2637, "at": 0.06, "dur": 0.1, "vol": 0.14 },
+        { "wave": "sine", "f": 3136, "at": 0.12, "dur": 0.1, "vol": 0.14 },
+        { "wave": "sine", "f": 4186, "at": 0.18, "dur": 0.3, "vol": 0.12 }
+      ]
+    },
+    "discover": {
+      "notes": [
+        { "wave": "square", "f": 523, "at": 0, "dur": 0.12, "vol": 0.14 },
+        { "wave": "square", "f": 784, "at": 0.12, "dur": 0.12, "vol": 0.14 },
+        { "wave": "square", "f": 1047, "at": 0.24, "dur": 0.12, "vol": 0.14 },
+        { "wave": "square", "f": 988, "at": 0.36, "dur": 0.08, "vol": 0.14 },
+        { "wave": "square", "f": 1047, "at": 0.44, "dur": 0.4, "vol": 0.14 },
+        { "wave": "triangle", "f": 262, "at": 0, "dur": 0.84, "vol": 0.2 },
+        { "wave": "sine", "f": 2093, "to": 4186, "at": 0.44, "dur": 0.4, "vol": 0.06 }
+      ]
+    },
+    "refine": {
+      "notes": [
+        { "wave": "square", "f": 1760, "to": 1700, "at": 0, "dur": 0.15, "vol": 0.1 },
+        { "wave": "sine", "f": 2637, "at": 0, "dur": 0.25, "vol": 0.1 },
+        { "wave": "noise", "f": 5000, "to": 2000, "at": 0.08, "dur": 0.25, "vol": 0.06 }
+      ]
+    },
+    "back": {
+      "notes": [
+        { "wave": "triangle", "f": 659, "at": 0, "dur": 0.1, "vol": 0.18 },
+        { "wave": "triangle", "f": 880, "at": 0.12, "dur": 0.2, "vol": 0.18 }
+      ]
+    },
+    "step": { "notes": [{ "wave": "triangle", "f": 660, "to": 990, "at": 0, "dur": 0.08, "vol": 0.16 }, { "wave": "triangle", "f": 990, "at": 0.08, "dur": 0.12, "vol": 0.14 }] }
+  }
+}

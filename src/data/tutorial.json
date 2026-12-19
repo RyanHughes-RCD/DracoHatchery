@@ -1,0 +1,13 @@
+{
+  "_readme": "The first-time tutorial: one coach bubble per step, in order. text is what it says; short (optional) is what it says while a menu is open, tucked at the top. target points at something: a CSS selector for the HTML UI, or world:dragon (a dragon), world:bubble (home's gold bubble). until is the player action that moves it on: dragonSelected, fed, expeditionSent, bred, goldCollected or buildMenu; a step with button instead waits for that button. Players can skip it, and replay it from the Menu.",
+  "steps": [
+    {"id": "welcome", "text": "Welcome to your hatchery! These six dragons are your first friends. Let's look around.", "button": "Let's go"},
+    {"id": "select", "text": "Tap one of your dragons to say hello.", "target": "world:dragon", "until": "dragonSelected"},
+    {"id": "feed", "text": "Tap Stats & feeding, then give your dragon a snack. Each food raises a stat.", "target": ".card-action", "until": "fed", "short": "Scroll down, pick a food and tap Feed."},
+    {"id": "explore", "text": "Dragons find food, ores and wood on expeditions. Tap Explore and send a party out.", "target": ".fab-explore", "until": "expeditionSent", "short": "Pick a place, choose your party, then tap Send."},
+    {"id": "breed", "text": "Pair two dragons in the Gene Pool to lay an egg. New pairings can discover new elements!", "target": ".fab.pool", "until": "bred", "short": "Pick two dragons, then lay an egg."},
+    {"id": "gold", "text": "Your islands make gold over time, and it collects in a bubble. Tap the bubble to bank it.", "target": "world:bubble", "until": "goldCollected"},
+    {"id": "build", "text": "Spend gold and materials in Build: upgrade buildings, place decorations your dragons love, and open new islands.", "target": ".fab.build", "until": "buildMenu", "button": "Got it"},
+    {"id": "done", "text": "That's the basics! Eggs hatch, expeditions return and bubbles fill even while the app is closed, so check back often.", "button": "Start playing"}
+  ]
+}

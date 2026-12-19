@@ -2,6 +2,7 @@
   "_readme": "Every tunable number in DracoHatchery. Times are in seconds unless the key says otherwise.",
   "start": {
     "gold": 100,
+    "goldBubble": 15,
     "dragons": [
       {
         "element": "fire",
