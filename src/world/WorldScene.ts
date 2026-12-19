@@ -53,6 +53,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The loading screen in index.html shows how far along the art is.
+    const bar = document.querySelector<HTMLElement>("#splash .bar span");
+    this.load.on("progress", (p: number) => bar && (bar.style.width = `${Math.max(4, Math.round(p * 100))}%`));
     this.load.setPath(import.meta.env.BASE_URL);
     for (const a of [...ISLAND_ARTS, "cloud"]) this.load.image(`island:${a}`, `generated/islands/${a}.png`);
     for (const i of ISLANDS) this.load.image(`grid:${i.id}`, `generated/islands/grid_${i.id}.png`);
@@ -93,6 +96,11 @@ export class WorldScene extends Phaser.Scene {
       onTap: (x, y) => this.tap(x, y),
     });
 
+    const splash = document.getElementById("splash");
+    if (splash) {
+      splash.classList.add("gone");
+      window.setTimeout(() => splash.remove(), 500);
+    }
     this.marker = this.add.image(0, 0, "fx:select").setOrigin(0.5, 1).setVisible(false).setDepth(1e6);
     this.syncDragons();
     this.store.subscribe(() => this.onStateChange());

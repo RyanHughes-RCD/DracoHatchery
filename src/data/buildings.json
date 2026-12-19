@@ -673,7 +673,7 @@
           "cut_ruby": 2
         }
       },
-      "goldPerHour": 8,
+      "goldPerHour": 11,
       "group": "decor",
       "biomes": ["meadow", "grove", "lagoon", "volcanic", "crags", "frost", "dunes", "bog", "starfall", "shrine", "shadow"]
     },
@@ -687,7 +687,7 @@
           "cut_diamond": 1
         }
       },
-      "goldPerHour": 16,
+      "goldPerHour": 33,
       "group": "decor",
       "biomes": ["lagoon", "shrine"]
     },
@@ -713,7 +713,7 @@
           "cut_quartz": 1
         }
       },
-      "goldPerHour": 6,
+      "goldPerHour": 8,
       "biomes": ["starfall"]
     },
     "rune_obelisk": {
@@ -726,7 +726,7 @@
           "cut_topaz": 1
         }
       },
-      "goldPerHour": 6,
+      "goldPerHour": 8,
       "biomes": ["shadow"]
     },
     "cherry_blossom": {
@@ -738,7 +738,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["shrine"]
     },
     "weeping_cherry": {
@@ -750,7 +750,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["shrine"]
     },
     "autumn_maple": {
@@ -762,7 +762,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["grove"]
     },
     "flame_maple": {
@@ -774,7 +774,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["volcanic"]
     },
     "coconut_palm": {
@@ -786,7 +786,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["lagoon"]
     },
     "baobab": {
@@ -798,7 +798,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["dunes"]
     },
     "desert_yucca": {
@@ -810,7 +810,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["dunes"]
     },
     "snowy_pine": {
@@ -822,7 +822,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["frost"]
     },
     "apple_tree": {
@@ -834,7 +834,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["meadow"]
     },
     "bonsai": {
@@ -846,7 +846,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["crags"]
     },
     "winter_tree": {
@@ -858,7 +858,7 @@
           "wyrmwood_plank": 2
         }
       },
-      "goldPerHour": 3,
+      "goldPerHour": 5,
       "biomes": ["frost"]
     },
     "spooky_tree": {
@@ -871,7 +871,7 @@
           "cut_emerald": 1
         }
       },
-      "goldPerHour": 6,
+      "goldPerHour": 11,
       "biomes": ["bog"]
     },
     "ancient_tree": {
@@ -884,7 +884,7 @@
           "cut_emerald": 1
         }
       },
-      "goldPerHour": 6,
+      "goldPerHour": 11,
       "biomes": ["grove"]
     },
     "fairy_tree": {
@@ -897,7 +897,7 @@
           "cut_emerald": 1
         }
       },
-      "goldPerHour": 6,
+      "goldPerHour": 11,
       "biomes": ["meadow"]
     },
     "starlight_tree": {
@@ -910,7 +910,7 @@
           "cut_diamond": 1
         }
       },
-      "goldPerHour": 12,
+      "goldPerHour": 25,
       "biomes": ["starfall"]
     },
     "glowbloom_tree": {
@@ -923,7 +923,7 @@
           "cut_diamond": 1
         }
       },
-      "goldPerHour": 12,
+      "goldPerHour": 25,
       "biomes": ["grove"]
     },
     "red_maple": {
@@ -935,7 +935,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["volcanic"]
     },
     "golden_birch": {
@@ -947,7 +947,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["dunes"]
     },
     "copper_cone": {
@@ -959,7 +959,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["crags"]
     },
     "frosted_fir": {
@@ -971,7 +971,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["frost"]
     },
     "bare_sapling": {
@@ -983,7 +983,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["bog"]
     },
     "twin_palm": {
@@ -995,7 +995,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["lagoon"]
     },
     "acacia": {
@@ -1007,7 +1007,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["dunes"]
     },
     "mangrove": {
@@ -1019,7 +1019,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["bog"]
     },
     "banana_tree": {
@@ -1031,7 +1031,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["lagoon"]
     },
     "island_palm": {
@@ -1043,7 +1043,7 @@
           "greenwood_plank": 1
         }
       },
-      "goldPerHour": 1,
+      "goldPerHour": 2,
       "biomes": ["lagoon"]
     },
     "pink_blossom": {
@@ -1212,7 +1212,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["crags"]
     },
     "frost_tree": {
@@ -1225,7 +1225,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["frost"]
     },
     "giant_mushroom": {
@@ -1238,7 +1238,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["bog"]
     },
     "crystal_tree": {
@@ -1251,7 +1251,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["shrine"]
     },
     "shadow_tree": {
@@ -1264,7 +1264,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["shadow"]
     },
     "golden_tree": {
@@ -1277,7 +1277,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["dunes"]
     },
     "rainbow_grove": {
@@ -1290,7 +1290,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["meadow"]
     },
     "nebula_tree": {
@@ -1303,7 +1303,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["starfall"]
     },
     "twilight_tree": {
@@ -1316,7 +1316,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["starfall"]
     },
     "void_crystal": {
@@ -1329,7 +1329,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["shadow"]
     },
     "shadowcap": {
@@ -1342,7 +1342,7 @@
           "cut_sapphire": 1
         }
       },
-      "goldPerHour": 5,
+      "goldPerHour": 10,
       "biomes": ["shadow"]
     },
     "phoenix_tree": {
@@ -1355,7 +1355,7 @@
           "cut_diamond": 1
         }
       },
-      "goldPerHour": 12,
+      "goldPerHour": 25,
       "biomes": ["volcanic"]
     }
   }

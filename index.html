@@ -13,8 +13,20 @@
     <meta name="format-detection" content="telephone=no" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <style>
+      #splash {
+        position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        background: linear-gradient(#5696de, #a9d4f5); color: #1a2433; font: 600 28px system-ui, sans-serif; transition: opacity 0.4s;
+      }
+      #splash img { width: 96px; height: 96px; image-rendering: pixelated; animation: splash-wobble 1.6s ease-in-out infinite; }
+      #splash .bar { width: 180px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 2px #1a2433; overflow: hidden; }
+      #splash .bar span { display: block; height: 100%; width: 4%; background: #ffd25a; transition: width 0.2s; }
+      #splash.gone { opacity: 0; pointer-events: none; }
+      @keyframes splash-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-9deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-label="Loading"><img src="/art/ui/egg.png" alt="" /><div>DracoHatchery</div><div class="bar"><span></span></div></div>
     <div id="game"></div>
     <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>

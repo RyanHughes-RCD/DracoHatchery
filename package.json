@@ -9,7 +9,8 @@
     "dev": "npm run data && vite",
     "build": "npm run data && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "npm run data && vitest run"
+    "test": "npm run data && vitest run",
+    "balance": "vite-node scripts/balance-report.ts"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.2.6",

@@ -12,6 +12,7 @@ npm install
 npm run dev        # local dev server
 npm test           # unit tests
 npm run build      # production build into dist/
+npm run balance    # writes docs/balance-report.md: how long each goal takes with the current data
 ```
 
 Long-press the gold counter (or add `?debug=1` and use Menu → Debug tools) for the debug panel: skip time, add gold and food, reset the save.

@@ -87,7 +87,7 @@
       }
     ],
     "partyHelpShare": 0.5,
-    "baseDifficulty": 8,
+    "baseDifficulty": 5,
     "difficultyGrowthPerEncounter": 0.04,
     "difficultyVariance": 0.3,
     "greatShare": 0.4,
