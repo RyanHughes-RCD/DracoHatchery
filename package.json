@@ -13,7 +13,7 @@
     "balance": "vite-node scripts/balance-report.ts"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "5.2.6",
+    "@fontsource/nunito": "5.2.7",
     "idb-keyval": "6.2.2",
     "phaser": "3.90.0"
   },

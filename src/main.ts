@@ -1,5 +1,6 @@
-import "@fontsource/pixelify-sans/400.css";
-import "@fontsource/pixelify-sans/600.css";
+import "@fontsource/nunito/600.css";
+import "@fontsource/nunito/700.css";
+import "@fontsource/nunito/800.css";
 import "./ui/styles.css";
 import Phaser from "phaser";
 import { registerSW } from "virtual:pwa-register";
