@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DATA } from "../src/core/data";
 import {
   claimExpedition,
+  totalGold,
   dragonsAway,
   encountersSoFar,
   endAt,
@@ -121,6 +122,27 @@ describe("expeditions", () => {
     expect(strong.rare).toBeGreaterThan(weak.rare);
   });
 
+  it("gathering trips find bags of stray coins, banked up to the Storehouse's cap", () => {
+    let found = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const e = startExpedition(fresh(), "gathering", "long", [1, 2], 0, seed, B);
+      const encs = resolveEncounters(e, B);
+      for (const enc of encs) if (enc.gold) expect(enc.gold).toBeGreaterThanOrEqual(8), expect(enc.gold).toBeLessThanOrEqual(20);
+      found += totalGold(encs);
+    }
+    expect(found).toBeGreaterThan(0);
+    const s = fresh();
+    const e = startExpedition(s, "gathering", "long", [1, 2], 0, 3, B);
+    const coins = totalGold(resolveEncounters(e, B));
+    s.gold = 0;
+    expect(claimExpedition(s, e.id, endAt(e), B).gold).toBe(coins);
+    expect(s.gold).toBe(coins);
+    const full = fresh();
+    const e2 = startExpedition(full, "gathering", "long", [1, 2], 0, 3, B);
+    full.gold = 1e9;
+    expect(claimExpedition(full, e2.id, endAt(e2), B).gold).toBe(0);
+  });
+
   it("keeps dragons away until the end, then unpacks loot into the bag", () => {
     const s = fresh();
     const e = startExpedition(s, "logging", "short", [1, 4], 0, 9, B);
@@ -130,8 +152,9 @@ describe("expeditions", () => {
     expect(dragonsAway(s, endAt(e)).size).toBe(0);
     const expected = totalLoot(resolveEncounters(e, B));
     const before = { ...s.inventory };
-    const got = claimExpedition(s, e.id, endAt(e), B);
+    const { loot: got, gold } = claimExpedition(s, e.id, endAt(e), B);
     expect(got).toEqual(expected);
+    expect(gold).toBe(0); // only gathering trips find coin bags
     for (const [id, n] of Object.entries(got)) expect(s.inventory[id]).toBe((before[id] ?? 0) + n);
     expect(s.expeditions).toHaveLength(0);
     expect(new Set(s.foundItems)).toEqual(new Set(Object.keys(got)));

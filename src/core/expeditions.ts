@@ -32,6 +32,8 @@ export interface ExpeditionType {
   description: string;
   encounters: EncounterTemplate[];
   loot: LootEntry[];
+  /** Bags of stray coins: a chance per encounter (by outcome), each worth min..max gold. */
+  coinBags?: { chance: Record<Outcome, number>; min: number; max: number };
 }
 
 export const EXPEDITION_TYPES: ExpeditionType[] = Object.entries(expeditionsJson.types).map(([id, t]) => ({
@@ -71,6 +73,8 @@ export interface Encounter {
   outcomeText: string;
   outcome: Outcome;
   loot: Record<string, number>;
+  /** Gold from a bag of stray coins (0 if none). */
+  gold: number;
 }
 
 export class ExpeditionError extends Error {}
@@ -190,7 +194,12 @@ export function resolveEncounters(e: Expedition, balance: Balance): Encounter[] 
       const qty = entry.min + rng.int(entry.max - entry.min + 1);
       loot[entry.item] = (loot[entry.item] ?? 0) + qty;
     }
+    // Rolled after the loot, so adding coin bags didn't change anyone's item finds.
+    let gold = 0;
+    const bags = type.coinBags;
+    if (bags && rng.next() < bags.chance[outcome]) gold = bags.min + rng.int(bags.max - bags.min + 1);
     out.push({
+      gold,
       index: i,
       at: e.startAt + (i + 1) * e.encounterMs,
       dragonName: member.name,
@@ -215,17 +224,27 @@ export function totalLoot(encounters: Encounter[]): Record<string, number> {
   return total;
 }
 
-/** Unpack a finished expedition: add its loot to the inventory and remove it. */
-export function claimExpedition(state: GameState, expId: number, now: number, balance: Balance): Record<string, number> {
+export function totalGold(encounters: Encounter[]): number {
+  return encounters.reduce((sum, enc) => sum + enc.gold, 0);
+}
+
+/**
+ * Unpack a finished expedition: add its loot to the inventory and its coins to the Storehouse (what
+ * doesn't fit under the gold cap is lost), and remove it. Returns the loot and the gold banked.
+ */
+export function claimExpedition(state: GameState, expId: number, now: number, balance: Balance): { loot: Record<string, number>; gold: number } {
   const idx = state.expeditions.findIndex((e) => e.id === expId);
   if (idx < 0) throw new ExpeditionError("That expedition has already been unpacked.");
   const e = state.expeditions[idx];
   if (!isComplete(e, now)) throw new ExpeditionError("The dragons aren't back yet.");
-  const loot = totalLoot(resolveEncounters(e, balance));
+  const encounters = resolveEncounters(e, balance);
+  const loot = totalLoot(encounters);
+  const gold = Math.max(0, Math.min(totalGold(encounters), Math.floor(effects(state).goldCap - state.gold)));
+  state.gold += gold;
   for (const [id, n] of Object.entries(loot)) {
     state.inventory[id] = (state.inventory[id] ?? 0) + n;
     if (!state.foundItems.includes(id)) state.foundItems.push(id);
   }
   state.expeditions.splice(idx, 1);
-  return loot;
+  return { loot, gold };
 }

@@ -1,11 +1,12 @@
 {
-  "_readme": "Expedition types. Each encounter shows 'text' (with {dragon} replaced by a party member's name) plus one outcome line: great, good or poor. The log never names loot. Loot entries: an item id, a relative weight, and how many to give per roll. Rarer items get more likely as the party's power grows (see balance.json -> expeditions).",
+  "_readme": "Expedition types. Each encounter shows 'text' (with {dragon} replaced by a party member's name) plus one outcome line: great, good or poor. The log never names loot. Loot entries: an item id, a relative weight, and how many to give per roll. Rarer items get more likely as the party's power grows (see balance.json -> expeditions). coinBags (optional): each encounter may also turn up a bag of stray coins, with chance by outcome, worth min to max gold; it goes into the Storehouse when the haul is unpacked (up to its goldCap).",
   "types": {
     "gathering": {
       "name": "Gathering",
       "stat": "gathering",
       "place": "the Bramble Meadows",
       "description": "Forage the meadows and woodland edges for anything useful.",
+      "coinBags": { "chance": { "great": 0.4, "good": 0.2, "poor": 0.05 }, "min": 8, "max": 20 },
       "encounters": [
         {
           "text": "{dragon} wandered into a meadow humming with bees.",

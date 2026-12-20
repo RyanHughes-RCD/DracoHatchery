@@ -14,6 +14,7 @@ import {
   partyPower,
   resolveEncounters,
   startExpedition,
+  totalGold,
   type Expedition,
 } from "../core/expeditions";
 import { effects } from "../core/buildings";
@@ -53,9 +54,17 @@ function lootOf(typeId: string): string[] {
 /** Loot icons for a trip: what you've found in colour, the rest as dark mystery shapes. */
 function lootStrip(store: Store, typeId: string, size: number): HTMLElement {
   const found = new Set(store.state.foundItems);
+  const coins = expeditionType(typeId).coinBags
+    ? h(
+        "button",
+        { class: "loot-chip coins", style: "--rarity:#e8b83a", "aria-label": "Bags of stray coins", onclick: (ev: Event) => (ev.stopPropagation(), toast("Bags of stray coins turn up now and then.")) },
+        h("img", { class: "pixel", src: BASE + "art/ui/coin.png", alt: "", width: size, height: size }),
+      )
+    : null;
   return h(
     "div",
     { class: "loot-strip" },
+    coins,
     ...lootOf(typeId).map((id) => {
       const it = item(id);
       const known = found.has(id);
@@ -303,9 +312,19 @@ export function openReveal(store: Store, expId: number): void {
   const order: Rarity[] = ["epic", "rare", "uncommon", "common"];
   loot.sort((a, b) => order.indexOf(item(a[0]).rarity) - order.indexOf(item(b[0]).rarity) || b[1] - a[1]);
 
+  const coins = totalGold(encounters);
   sfx("loot");
   if (loot.some(([id]) => item(id).rarity === "rare" || item(id).rarity === "epic")) window.setTimeout(() => sfx("rare"), 600);
   const fresh = new Set(loot.map(([id]) => id).filter((id) => !store.state.foundItems.includes(id)));
+  const coinCell = coins
+    ? h(
+        "div",
+        { class: "loot-cell coins", style: `--rarity:#e8b83a; animation-delay:300ms` },
+        h("img", { class: "pixel loot-icon", src: BASE + "art/ui/coin.png", alt: "", width: 64, height: 64 }),
+        h("div", { class: "loot-name" }, "Stray coins"),
+        h("div", { class: "loot-qty" }, `${coins} gold`),
+      )
+    : null;
   const cells = loot.map(([id, n], i) => {
     const it = item(id);
     return h(
@@ -328,21 +347,22 @@ export function openReveal(store: Store, expId: number): void {
       h("h2", {}, `${t.name} haul!`),
       h("div", { class: "party center" }, ...e.party.map((m) => portrait(store, m.element, 56))),
       h("p", { class: "reveal-sum" }, `${counts.great} great · ${counts.good} good · ${counts.poor} oops`),
-      h("div", { class: "loot-grid" }, ...cells),
+      h("div", { class: "loot-grid" }, coinCell, ...cells),
       h(
         "button",
         {
           class: "btn big",
           onclick: () => {
+            let banked = 0;
             try {
-              store.update((s) => claimExpedition(s, expId, store.now(), store.data.balance));
+              store.update((s) => (banked = claimExpedition(s, expId, store.now(), store.data.balance).gold));
             } catch (err) {
               if (err instanceof ExpeditionError) toast(err.message, "error");
               else throw err;
             }
             overlay.remove();
             sfx("coins");
-            toast("Added to your bag");
+            toast(coins && banked < coins ? `Added to your bag. Your Storehouse only had room for ${banked} of the ${coins} gold.` : "Added to your bag");
           },
         },
         "Collect all",
