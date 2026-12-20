@@ -493,6 +493,8 @@ input[type="text"] {
 .gold-cap .fill { display: block; height: 100%; width: 0; background: var(--gold); transition: width 0.4s; }
 .icon-pill { flex-direction: column; gap: 0; padding: 2px 8px 4px; min-width: 56px; font-size: 13px; line-height: 1; }
 .topbar .pill-row, .topbar nav { gap: 6px; }
+.topbar .icon-pill { padding: 2px 3px 4px; min-width: 52px; }
+.topbar .row.tight { gap: 5px; }
 .fab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding-top: 4px; padding-bottom: 6px; }
 .bottom-bar .fab { font-size: 15px; min-height: 66px; }
 
@@ -537,3 +539,20 @@ input[type="text"] {
 .coach-bubble.tucked .coach-short { display: block; }
 .coach-bubble.tucked.button-only .coach-actions { display: flex; margin-top: 6px; }
 .coach-bubble.tucked.button-only .coach-skip { visibility: hidden; }
+
+/* ---------- the flock ---------- */
+.flock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.flock-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; text-align: left;
+  background: var(--paper-2); border: 3px solid var(--line); border-radius: 14px; color: inherit; font: inherit;
+}
+.flock-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.flock-head img { flex: none; image-rendering: pixelated; }
+.flock-name { display: flex; flex-direction: column; min-width: 0; }
+.flock-name strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+.flock-name small { color: var(--ink-soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flock-card .radar { max-width: none; }
+.flock-total { text-align: center; font-size: 16px; color: var(--ink-soft); }
+.flock-total strong { color: var(--ink); font-size: 20px; }
+.flock-away { text-align: center; font-size: 13px; color: var(--gold, #e8b83a); }
+.sell-row { margin-top: 8px; }

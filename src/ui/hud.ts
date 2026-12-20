@@ -6,6 +6,7 @@ import { openBag } from "./bag";
 import { openBook } from "./book";
 import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
 import { openDragonSheet } from "./dragonSheet";
+import { openFlock } from "./flock";
 import { openExpeditions } from "./expeditions";
 import { openGenePool } from "./genePool";
 import { openBuildMenu } from "./build";
@@ -69,6 +70,7 @@ export class Hud {
       h(
         "div",
         { class: "row tight" },
+        h("button", { class: "pill icon-pill", "aria-label": "Flock", onclick: () => openFlock(this.store) }, uiIcon("nest"), h("span", {}, "Flock")),
         h("button", { class: "pill icon-pill", "aria-label": "Book", onclick: () => openBook(this.store) }, uiIcon("book"), h("span", {}, "Book")),
         h("button", { class: "pill icon-pill", "aria-label": "Bag", onclick: () => openBag(this.store) }, uiIcon("bag"), h("span", {}, "Bag")),
         h("button", { class: "pill icon-pill", "aria-label": "Menu", onclick: () => this.openMenu() }, uiIcon("menu"), h("span", {}, "Menu")),

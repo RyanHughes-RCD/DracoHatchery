@@ -59,7 +59,10 @@ function backButton(onclick: () => void): HTMLButtonElement {
 }
 
 /** A bottom sheet. Tapping the backdrop or the close button dismisses it. */
-export function openSheet(title: string, body: HTMLElement[], onClose?: () => void): () => void {
+/** Closes a sheet. Its back() goes back to the menu it was opened from, or just closes it. */
+export type CloseSheet = (() => void) & { back: () => void };
+
+export function openSheet(title: string, body: HTMLElement[], onClose?: () => void): CloseSheet {
   sfx("open");
   const hasBack = nextHasBack && backStack.length > 0;
   nextHasBack = false;
@@ -101,7 +104,7 @@ export function openSheet(title: string, body: HTMLElement[], onClose?: () => vo
     ),
   );
   document.getElementById("ui")!.append(backdrop);
-  return close;
+  return Object.assign(close, { back: hasBack ? back : close });
 }
 
 /** In-game yes/no confirmation. */

@@ -724,6 +724,7 @@ export class WorldScene extends Phaser.Scene {
         const bob = Math.round(Math.sin(time / 180) * 1.5);
         this.marker.setPosition(Math.round(a.position.x), a.headY - 2 + bob);
       }
+      else this.select(null); // the dragon left (sold)
     }
   }
 }

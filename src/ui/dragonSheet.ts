@@ -5,7 +5,9 @@ import { feed, FeedError, nutritionFor, renameDragon, xpToNext } from "../core/f
 import { moodNotes } from "../core/habitats";
 import { FOODS, item, itemIcon } from "../core/items";
 import type { Store } from "../game/store";
-import { h, openSheet, toast } from "./dom";
+import { confirmSheet, h, openSheet, toast } from "./dom";
+import { sellBlocker, sellDragon, SellError, sellPrice } from "../core/selling";
+import { sfx } from "../game/sound";
 import { radarChart, radarScale } from "./radar";
 
 const BASE = import.meta.env.BASE_URL;
@@ -21,7 +23,7 @@ export function openDragonSheet(store: Store, dragonId: number): void {
 
   const render = () => {
     const d = store.state.dragons.find((x) => x.id === dragonId);
-    if (!d) return close();
+    if (!d) return close.back(); // sold: back to the flock if that's where we came from
     const b = store.data.balance;
     const el = store.elements.get(d.element);
     const scroller = content.closest(".body");
@@ -90,6 +92,9 @@ export function openDragonSheet(store: Store, dragonId: number): void {
       h("h3", { class: "feed-title" }, `Feed ${statLabel(selected)}`),
       h("p", { class: "hint" }, `${d.statXp[selected]} / ${xpToNext(d.stats[selected], b)} XP to the next point. Tap a stat above to choose what to train.`),
       feedList,
+      h("h3", {}, "Sell"),
+      h("p", { class: "hint" }, `${d.name} would fetch ${sellPrice(d, b)} gold. Selling can't be undone.`),
+      h("div", { class: "row sell-row" }, h("button", { class: "btn danger", onclick: () => sell() }, `Sell for ${sellPrice(d, b)} gold`)),
     );
     if (scroller) scroller.scrollTop = keepScroll;
   };
@@ -108,6 +113,24 @@ export function openDragonSheet(store: Store, dragonId: number): void {
     store.emitEvent({ type: "fed", dragonId });
     if (r.gained > 0) toast(`${statLabel(r.stat)} +${r.gained}, now ${r.value}!${r.maxed ? " That's the maximum." : ""}`);
     else toast(`${item(itemId).name}: yum!`, "info", 1200);
+  };
+
+  const sell = async () => {
+    const d = store.state.dragons.find((x) => x.id === dragonId);
+    if (!d) return;
+    const b = store.data.balance;
+    const why = sellBlocker(store.state, dragonId, store.now(), b);
+    if (why) return toast(why, "error");
+    const price = sellPrice(d, b);
+    if (!(await confirmSheet(`Sell ${d.name}?`, `${d.name} will leave your hatchery for good, and you'll get ${price} gold.`, `Sell for ${price} gold`, true))) return;
+    try {
+      store.update((s) => sellDragon(s, dragonId, store.now(), b));
+    } catch (e) {
+      if (e instanceof SellError) return toast(e.message, "error");
+      throw e;
+    }
+    sfx("coins");
+    toast(`${d.name} found a new home. +${price} gold`);
   };
 
   const rename = () => {
