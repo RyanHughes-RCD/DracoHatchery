@@ -88,8 +88,17 @@ if (debugEnabled()) Object.assign(window, { draco: { store, world, game } });
 if (loadError) toast(`Couldn't load your save: ${loadError}`, "error", 8000);
 else if (store.offlineGold >= 1) toast(`+${Math.floor(store.offlineGold)} gold while you were away`);
 
+// Updates: check whenever the app comes back to the front (an installed iPhone app can stay open
+// for days) and every half hour. One that turns up right after launch is applied at once, since
+// nothing is lost yet; later ones wait for a tap so they never interrupt play.
+const launchedAt = Date.now();
 const updateSW = registerSW({
   onNeedRefresh() {
+    if (Date.now() - launchedAt < 8000) {
+      void store.saveNow().then(() => updateSW(true));
+      return;
+    }
+    if (document.querySelector(".update-pill")) return;
     const pill = h(
       "button",
       {
@@ -105,6 +114,12 @@ const updateSW = registerSW({
   },
   onOfflineReady() {
     toast("Ready to play offline");
+  },
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => void reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
+    window.setInterval(check, 30 * 60_000);
   },
 });
 

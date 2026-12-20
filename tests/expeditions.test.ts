@@ -11,6 +11,7 @@ import {
   startExpedition,
   totalLoot,
   type Expedition,
+  rarityMultiplier,
 } from "../src/core/expeditions";
 import { feed, FeedError } from "../src/core/feeding";
 import { isItem, item } from "../src/core/items";
@@ -56,6 +57,15 @@ describe("expeditions", () => {
     expect(encountersSoFar(e, 1000 + 5 * MIN, B)).toHaveLength(1);
     expect(encountersSoFar(e, 1000 + 29 * MIN, B)).toHaveLength(5);
     expect(encountersSoFar(e, endAt(e) + 10 * 3600_000, B)).toHaveLength(12);
+  });
+
+  it("stronger parties find rarer loot, with a bonus that levels off", () => {
+    const m = (p: number) => rarityMultiplier(p, "epic", B);
+    expect(rarityMultiplier(50, "common", B)).toBe(1);
+    expect(m(20)).toBeCloseTo(1 + B.expeditions.rarityBoost.epic); // the old formula's value at power 20
+    expect(m(40)).toBeGreaterThan(m(20));
+    expect(m(250)).toBeGreaterThan(m(100));
+    expect(m(250)).toBeLessThan(1 + B.expeditions.rarityBoost.epic * B.expeditions.rarityMaxBonus);
   });
 
   it("is deterministic: the same seed and party give the same log and loot", () => {

@@ -83,6 +83,12 @@ export function isComplete(e: Expedition, now: number): boolean {
   return now >= endAt(e);
 }
 
+/** How much more often a rarity turns up for a party this strong. Levels off for very strong parties. */
+export function rarityMultiplier(power: number, rarity: Rarity, balance: Balance): number {
+  const cfg = balance.expeditions;
+  return 1 + cfg.rarityBoost[rarity] * cfg.rarityMaxBonus * (power / (power + cfg.rarityPowerScale));
+}
+
 /** Party power: the best dragon's stat plus a share of everyone else's. */
 export function partyPower(stats: number[], balance: Balance): number {
   if (!stats.length) return 0;
@@ -169,7 +175,7 @@ export function resolveEncounters(e: Expedition, balance: Balance): Encounter[] 
     const outcome: Outcome = r < chance * cfg.greatShare ? "great" : r < chance ? "good" : "poor";
     const loot: Record<string, number> = {};
     const rolls = cfg.lootRolls[outcome];
-    const weights = type.loot.map((l) => l.weight * (1 + (power / cfg.rarityPowerScale) * cfg.rarityBoost[item(l.item).rarity as Rarity]));
+    const weights = type.loot.map((l) => l.weight * rarityMultiplier(power, item(l.item).rarity as Rarity, balance));
     for (let k = 0; k < rolls; k++) {
       const entry = rng.weighted(type.loot, weights);
       const qty = entry.min + rng.int(entry.max - entry.min + 1);

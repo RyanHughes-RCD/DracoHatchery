@@ -57,7 +57,7 @@
     "step": 10
   },
   "expeditions": {
-    "_readme": "Each encounter happens encounterMinutes after the previous one. Party power = best dragon's stat + partyHelpShare x the others' stats. Chance of a good-or-better result = power / (power + difficulty). Difficulty starts at baseDifficulty, rises by difficultyGrowthPerEncounter (fraction) each encounter, and varies by +/- difficultyVariance. lootRolls is how many loot rolls each outcome gets. Rarer items' weights are multiplied by (1 + power / rarityPowerScale x rarityBoost). How many expeditions, party size and which lengths are open come from the Expedition Gate in buildings.json.",
+    "_readme": "Each encounter happens encounterMinutes after the previous one. Party power = best dragon's stat + partyHelpShare x the others' stats. Chance of a good-or-better result = power / (power + difficulty). Difficulty starts at baseDifficulty, rises by difficultyGrowthPerEncounter (fraction) each encounter, and varies by +/- difficultyVariance. lootRolls is how many loot rolls each outcome gets. Rarer items' weights are multiplied by (1 + rarityBoost x rarityMaxBonus x power / (power + rarityPowerScale)): the bonus grows quickly at first, is half its most at rarityPowerScale power, and levels off toward rarityMaxBonus x rarityBoost however strong the party is. How many expeditions, party size and which lengths are open come from the Expedition Gate in buildings.json.",
     "encounterMinutes": 5,
     "lengths": [
       {
@@ -97,6 +97,7 @@
       "poor": 1
     },
     "rarityPowerScale": 20,
+    "rarityMaxBonus": 2,
     "rarityBoost": {
       "common": 0,
       "uncommon": 0.5,
