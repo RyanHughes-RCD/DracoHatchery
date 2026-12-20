@@ -39,7 +39,7 @@ import type { GameState } from "../core/state";
 import type { Store } from "../game/store";
 import type { WorldScene } from "../world/WorldScene";
 import { openBag } from "./bag";
-import { h, toast } from "./dom";
+import { h, navigate, toast } from "./dom";
 import { openExpeditions } from "./expeditions";
 import { openGenePool } from "./genePool";
 import { clockTime, liveSheet, until } from "./live";
@@ -188,7 +188,7 @@ export function openBuildMenu(store: Store, world: WorldScene): void {
             : canAfford(s, next.cost ?? {}) ? "Upgrade ready" : `Next: level ${level + 1}`;
       return h(
         "button",
-        { class: `type-row ${next && !job && canAfford(s, next.cost ?? {}) ? "ready" : ""}`, onclick: () => (close(), openBuilding(store, world, def.id)) },
+        { class: `type-row ${next && !job && canAfford(s, next.cost ?? {}) ? "ready" : ""}`, onclick: () => navigate(close, () => openBuildMenu(store, world), () => openBuilding(store, world, def.id)) },
         h("img", { class: "pixel building-thumb", src: buildingImg(def.id, level), alt: "", width: 64, height: 64 }),
         h("div", { class: "trip-info" }, h("div", { class: "trip-title" }, def.name, h("span", { class: "level-tag" }, level === 0 ? "Not built" : `Lv ${level}`)), h("div", { class: "trip-status" }, status)),
       );
@@ -331,7 +331,7 @@ export function openBuilding(store: Store, world: WorldScene, id: string): void 
         h("img", { class: "pixel building-portrait", src: buildingImg(id, level), alt: "", width: 96, height: 96 }),
         h("div", { class: "info" }, h("div", { class: "sub" }, h("span", { class: "chip" }, level === 0 ? "Not built" : `Level ${level} of ${maxLevel(def)}`)), h("p", { class: "hint" }, def.description)),
       ),
-      ...(action ? [h("button", { class: "btn secondary", onclick: () => (close(), action[1]()) }, action[0])] : []),
+      ...(action ? [h("button", { class: "btn secondary", onclick: () => navigate(close, () => openBuilding(store, world, id), action[1]) }, action[0])] : []),
       ...(level > 0 || job
         ? [h("button", { class: "btn secondary", onclick: () => (close(), beginBuildingPlacement(store, world, id, "move")) }, spotOf(s, id) ? "Move it" : "Place it")]
         : []),

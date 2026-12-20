@@ -10,15 +10,15 @@
   ],
   "biomes": {
     "meadow": { "name": "Meadow", "elements": ["earth", "life", "plant", "beast", "wild", "fae"] },
-    "grove": { "name": "Grove", "elements": ["wood", "spiritwood", "dream", "blood"] },
-    "lagoon": { "name": "Lagoon", "elements": ["water", "mist", "steam", "song"] },
-    "volcanic": { "name": "Volcanic", "elements": ["fire", "magma", "ash", "lightning", "abyssal"] },
+    "grove": { "name": "Grove", "elements": ["wood", "spiritwood", "dream", "blood", "worldtree"] },
+    "lagoon": { "name": "Lagoon", "elements": ["water", "mist", "steam", "song", "leviathan"] },
+    "volcanic": { "name": "Volcanic", "elements": ["fire", "magma", "ash", "lightning", "abyssal", "phoenix"] },
     "crags": { "name": "Crags", "elements": ["stone", "metal", "crystal", "rune", "gravity", "order"] },
-    "frost": { "name": "Frost", "elements": ["ice", "air", "sky", "frostfire", "storm"] },
+    "frost": { "name": "Frost", "elements": ["ice", "air", "sky", "frostfire", "storm", "aurora"] },
     "dunes": { "name": "Dunes", "elements": ["sand", "sun", "glass", "alchemy", "time"] },
-    "bog": { "name": "Bog", "elements": ["mud", "poison", "death", "necromancy", "curse", "bone"] },
-    "starfall": { "name": "Starfall", "elements": ["star", "moon", "space", "void", "celestial", "aether", "fate", "starlight"] },
-    "shrine": { "name": "Shrine", "elements": ["light", "holy", "divinity", "soul", "spirit", "dawn", "magic", "arcane", "mind"] },
-    "shadow": { "name": "Shadow", "elements": ["shadow", "unholy", "eldritch", "chaos", "dusk", "illusion"] }
+    "bog": { "name": "Bog", "elements": ["mud", "poison", "death", "necromancy", "curse", "bone", "oblivion", "lich"] },
+    "starfall": { "name": "Starfall", "elements": ["star", "moon", "space", "void", "celestial", "aether", "fate", "starlight", "eclipse", "nebula", "singularity"] },
+    "shrine": { "name": "Shrine", "elements": ["light", "holy", "divinity", "soul", "spirit", "dawn", "magic", "arcane", "mind", "genesis", "quintessence", "prophecy"] },
+    "shadow": { "name": "Shadow", "elements": ["shadow", "unholy", "eldritch", "chaos", "dusk", "illusion", "infinity", "nightmare", "paradox"] }
   }
 }

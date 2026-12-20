@@ -12,8 +12,8 @@ import { newGame, SAVE_VERSION } from "../src/core/state";
 const elements = new Elements(DATA);
 
 describe("data files", () => {
-  it("loads all 64 elements from the spreadsheet, 6 of them base", () => {
-    expect(DATA.elements).toHaveLength(64);
+  it("loads all 79 elements from the spreadsheet, 6 of them base", () => {
+    expect(DATA.elements).toHaveLength(79);
     expect(DATA.elements.filter((e) => e.base).map((e) => e.id)).toEqual(["fire", "water", "earth", "air", "light", "shadow"]);
   });
 

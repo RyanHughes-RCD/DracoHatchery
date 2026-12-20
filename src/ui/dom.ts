@@ -30,12 +30,59 @@ export function toast(message: string, kind: "info" | "error" = "info", ms = 260
   toastTimer = window.setTimeout(() => el.remove(), ms);
 }
 
+// Back navigation: a sheet that opens another in its place (navigate) leaves a way back to itself.
+const backStack: (() => void)[] = [];
+let nextHasBack = false;
+let keepBackStack = false;
+
+/**
+ * Closes the current sheet and runs `next` (which usually opens another sheet). The sheet that
+ * opens gets a back button that runs `reopen` to bring the first one back.
+ */
+export function navigate(close: () => void, reopen: () => void, next: () => void): void {
+  backStack.push(reopen);
+  keepBackStack = true;
+  close();
+  keepBackStack = false;
+  nextHasBack = true;
+  try {
+    next();
+  } finally {
+    nextHasBack = false;
+  }
+}
+
+function backButton(onclick: () => void): HTMLButtonElement {
+  const btn = h("button", { class: "icon-btn back-btn", "aria-label": "Back", onclick });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return btn;
+}
+
 /** A bottom sheet. Tapping the backdrop or the close button dismisses it. */
 export function openSheet(title: string, body: HTMLElement[], onClose?: () => void): () => void {
   sfx("open");
+  const hasBack = nextHasBack && backStack.length > 0;
+  nextHasBack = false;
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     backdrop.remove();
     onClose?.();
+    // Leaving a chain of menus any way but "back" forgets the way back.
+    if (hasBack && !keepBackStack) backStack.length = 0;
+  };
+  const back = () => {
+    keepBackStack = true;
+    close();
+    keepBackStack = false;
+    const reopen = backStack.pop();
+    nextHasBack = backStack.length > 0;
+    try {
+      reopen?.();
+    } finally {
+      nextHasBack = false;
+    }
   };
   const backdrop: HTMLDivElement = h(
     "div",
@@ -43,7 +90,13 @@ export function openSheet(title: string, body: HTMLElement[], onClose?: () => vo
     h(
       "section",
       { class: "sheet", role: "dialog", "aria-label": title },
-      h("header", {}, h("h2", {}, title), h("button", { class: "icon-btn", "aria-label": "Close", onclick: close }, "×")),
+      h(
+        "header",
+        {},
+        hasBack ? backButton(back) : null,
+        h("h2", {}, title),
+        h("button", { class: "icon-btn", "aria-label": "Close", onclick: close }, "×"),
+      ),
       h("div", { class: "body" }, ...body),
     ),
   );

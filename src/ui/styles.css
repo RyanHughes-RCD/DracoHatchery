@@ -136,7 +136,8 @@ button {
   animation: rise 180ms ease-out;
 }
 .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.sheet h2 { margin: 0; font-size: 26px; }
+.sheet h2 { margin: 0; font-size: 26px; flex: 1; min-width: 0; }
+.back-btn { display: grid; place-items: center; padding: 0; color: inherit; }
 .sheet .body { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; }
 .sheet h3 { margin: 0 0 6px; font-size: 18px; }
 .sheet p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }

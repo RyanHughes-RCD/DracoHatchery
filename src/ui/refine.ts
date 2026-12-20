@@ -24,7 +24,7 @@ import { BuildError } from "../core/buildings";
 import type { Store } from "../game/store";
 import type { WorldScene } from "../world/WorldScene";
 import { openBuilding } from "./build";
-import { h, toast } from "./dom";
+import { h, navigate, toast } from "./dom";
 import { clockTime, liveSheet, until } from "./live";
 
 const BASE = import.meta.env.BASE_URL;
@@ -89,7 +89,7 @@ export function openRefining(store: Store, world: WorldScene): void {
         "button",
         {
           class: `type-row ${level > 0 && jobs.length < slots && hasWorkFor(s, def.id) ? "ready" : ""}`,
-          onclick: () => (close(), level > 0 ? openStation(store, world, def.id) : openBuilding(store, world, def.id)),
+          onclick: () => navigate(close, () => openRefining(store, world), () => (level > 0 ? openStation(store, world, def.id) : openBuilding(store, world, def.id))),
         },
         h("img", { class: "pixel building-thumb", src: art(def.id, level), alt: "", width: 64, height: 64 }),
         h(
@@ -189,7 +189,7 @@ export function openStation(store: Store, world: WorldScene, id: string): void {
             next ? h("p", { class: "hint" }, `Level ${level + 1}: ${next.slots} jobs, faster${unlockNext.length ? `, unlocks ${unlockNext.join(" and ")} recipes` : ""}.`) : null,
           ),
         ),
-        h("button", { class: "btn secondary", onclick: () => (close(), openBuilding(store, world, id)) }, level < maxLevel(def) ? "Upgrade" : "Building details"),
+        h("button", { class: "btn secondary", onclick: () => navigate(close, () => openStation(store, world, id), () => openBuilding(store, world, id)) }, level < maxLevel(def) ? "Upgrade" : "Building details"),
         h("h3", { class: "section-title" }, `Working (${jobs.length} of ${slots})`),
         jobs.length ? h("div", { class: "stack tight" }, ...jobs.map(jobRow)) : h("p", { class: "hint" }, "Nothing on the go. Pick a recipe below."),
         h("h3", { class: "section-title" }, "You can make"),

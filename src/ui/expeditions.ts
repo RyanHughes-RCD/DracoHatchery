@@ -19,7 +19,7 @@ import { effects } from "../core/buildings";
 import { item, itemIcon, RARITY_COLORS, type Rarity } from "../core/items";
 import { randomSeed } from "../core/rng";
 import type { Store } from "../game/store";
-import { h, toast } from "./dom";
+import { h, navigate, toast } from "./dom";
 import { statIcon } from "./dragonSheet";
 import { clockTime, liveSheet, until } from "./live";
 import { sfx } from "../game/sound";
@@ -85,7 +85,7 @@ export function openExpeditions(store: Store): void {
       const seen = encountersSoFar(e, now, store.data.balance).length;
       return h(
         "button",
-        { class: `trip-row ${done ? "done" : ""}`, onclick: () => (close(), done ? openReveal(store, e.id) : openLog(store, e.id)) },
+        { class: `trip-row ${done ? "done" : ""}`, onclick: () => navigate(close, () => openExpeditions(store), () => (done ? openReveal(store, e.id) : openLog(store, e.id))) },
         h("img", { class: "pixel stat-icon", src: statIcon(t.stat), alt: "", width: 28, height: 28 }),
         h(
           "div",
@@ -102,7 +102,7 @@ export function openExpeditions(store: Store): void {
     const types = EXPEDITION_TYPES.map((t) =>
       h(
         "button",
-        { class: "type-row", disabled: full, onclick: () => (close(), openPlanner(store, t.id)) },
+        { class: "type-row", disabled: full, onclick: () => navigate(close, () => openExpeditions(store), () => openPlanner(store, t.id)) },
         h("img", { class: "pixel stat-icon", src: statIcon(t.stat), alt: "", width: 28, height: 28 }),
         h(
           "div",
