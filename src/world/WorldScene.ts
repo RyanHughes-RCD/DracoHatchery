@@ -4,7 +4,7 @@ import { EGG_ART, eggArt, isEggReady } from "../core/breeding";
 import { DATA } from "../core/data";
 import { GoldError } from "../core/economy";
 import { habitats, islandAt, lovesDecoration } from "../core/habitats";
-import { BUILDINGS, buildingArt, buildFor, canPlaceBuilding, DECORATIONS, decorationArt, footprint, islandBuild, levelOf, maxLevel, occupiedTiles, spotOf, unlockableIslands } from "../core/buildings";
+import { BUILDINGS, buildingArt, buildingShadowArt, buildFor, decorationShadowArt, canPlaceBuilding, DECORATIONS, decorationArt, footprint, islandBuild, levelOf, maxLevel, occupiedTiles, spotOf, unlockableIslands } from "../core/buildings";
 import { dragonsAway } from "../core/expeditions";
 import { FALLS, ISLAND_ARTS, ISLANDS, IslandMap, islandDef, tileToWorld, worldToTile } from "../core/map";
 import type { Store } from "../game/store";
@@ -22,6 +22,9 @@ export interface WorldEvents {
   onIsland: (id: string) => void;
 }
 
+/** How dark buildings' cast shadows are. */
+const SHADOW_ALPHA = 0.3;
+
 /** Something tappable in the world, drawn at `depth`. */
 interface Hit {
   depth: number;
@@ -37,6 +40,8 @@ export class WorldScene extends Phaser.Scene {
   private worldObjects: Phaser.GameObjects.GameObject[] = [];
   private builtKey = "";
   private buildingSprites = new Map<string, Phaser.GameObjects.Image>();
+  private buildingShadows = new Map<string, Phaser.GameObjects.Image>();
+  private decorShadows = new Map<number, Phaser.GameObjects.Image>();
   private decorSprites = new Map<number, Phaser.GameObjects.Image>();
   private signs = new Map<string, Phaser.GameObjects.Container>();
   private islandSprites = new Map<string, Phaser.GameObjects.Image>();
@@ -72,7 +77,18 @@ export class WorldScene extends Phaser.Scene {
     for (const el of EGG_ART) this.load.image(`egg:${el}`, eggArt(el));
     for (const b of BUILDINGS) for (let l = 1; l <= maxLevel(b); l++) this.load.image(`building:${b.id}_${l}`, buildingArt(b.id, l));
     this.load.image("building:construction", buildingArt("construction"));
+    for (const b of BUILDINGS)
+      for (let l = 1; l <= maxLevel(b); l++) {
+        const sh = buildingShadowArt(b.id, l);
+        if (sh) this.load.image(`shadow:${b.id}_${l}`, sh);
+      }
+    const constructionShadow = buildingShadowArt("construction");
+    if (constructionShadow) this.load.image("shadow:construction", constructionShadow);
     for (const d of DECORATIONS) this.load.image(`deco:${d.id}`, decorationArt(d.id));
+    for (const d of DECORATIONS) {
+      const sh = decorationShadowArt(d.id);
+      if (sh) this.load.image(`shadow:deco:${d.id}`, sh);
+    }
     for (const [id, s] of Object.entries(this.store.data.sprites)) {
       if (s.anim) this.load.spritesheet(dragonAnimTextureKey(id), s.anim.file, { frameWidth: s.anim.frame, frameHeight: s.anim.frame });
       else this.load.image(dragonTextureKey(id), s.file);
@@ -215,6 +231,8 @@ export class WorldScene extends Phaser.Scene {
       if (!spot || (level === 0 && !job)) {
         this.buildingSprites.get(b.id)?.destroy();
         this.buildingSprites.delete(b.id);
+        this.buildingShadows.get(b.id)?.destroy();
+        this.buildingShadows.delete(b.id);
         continue;
       }
       const tex = job ? "building:construction" : `building:${b.id}_${level}`;
@@ -227,6 +245,7 @@ export class WorldScene extends Phaser.Scene {
       img.setPosition(bottom.x, bottom.y + 1);
       // Sort by the footprint's middle, so dragons beside it are drawn in front.
       img.setDepth(tileToWorld(spot[0] + 1, spot[1] + 1).y + 8);
+      this.syncShadow(this.buildingShadows, b.id, img);
     }
 
     const placed = new Set<number>();
@@ -241,8 +260,10 @@ export class WorldScene extends Phaser.Scene {
       }
       img.setPosition(bottom.x, bottom.y);
       img.setDepth(tileToWorld(d.tile[0] + 0.5, d.tile[1] + 0.5).y + 2);
+      this.syncShadow(this.decorShadows, d.id, img);
     }
     for (const [id, img] of this.decorSprites) if (!placed.has(id)) (img.destroy(), this.decorSprites.delete(id));
+    for (const [id, sh] of this.decorShadows) if (!placed.has(id)) (sh.destroy(), this.decorShadows.delete(id));
 
     // A sign on every locked island: its price, or that the builder is working on it.
     const unlockable = new Set(unlockableIslands(s));
@@ -401,6 +422,25 @@ export class WorldScene extends Phaser.Scene {
     this.floatUp(a.position.x, a.headY + 4, "fx:heart", 3);
   }
 
+  /**
+   * The shadow a building or decoration casts lies flat on the ground under everything standing on
+   * the island. Its image shares the art's centre line and top edge, so their top centres line up.
+   */
+  private syncShadow<K>(shadows: Map<K, Phaser.GameObjects.Image>, id: K, img: Phaser.GameObjects.Image): void {
+    const key = img.texture.key.replace(/^building:/, "shadow:").replace(/^deco:/, "shadow:deco:");
+    let sh = shadows.get(id);
+    if (!this.textures.exists(key)) {
+      sh?.destroy();
+      shadows.delete(id);
+      return;
+    }
+    if (!sh) {
+      sh = this.add.image(0, 0, key).setOrigin(0.5, 0).setTint(0x14203a).setAlpha(SHADOW_ALPHA);
+      shadows.set(id, sh);
+    } else if (sh.texture.key !== key) sh.setTexture(key);
+    sh.setPosition(img.x, img.y - img.height).setDepth(-1e6 + img.y);
+  }
+
   /** Hearts over a building that just finished. */
   private sparkle(buildingId: string): void {
     const img = this.buildingSprites.get(buildingId);
@@ -509,6 +549,7 @@ export class WorldScene extends Phaser.Scene {
       this.clearGhost();
       this.ghost = { id, x, y, img: this.add.image(0, 0, tex).setOrigin(0.5, 1), tiles: this.add.graphics() };
       this.buildingSprites.get(id)?.setAlpha(0.35);
+      this.buildingShadows.get(id)?.setAlpha(SHADOW_ALPHA * 0.35);
     }
     const g = this.ghost;
     g.x = x;
@@ -532,6 +573,7 @@ export class WorldScene extends Phaser.Scene {
   clearGhost(): void {
     if (!this.ghost) return;
     this.buildingSprites.get(this.ghost.id)?.setAlpha(1);
+    this.buildingShadows.get(this.ghost.id)?.setAlpha(SHADOW_ALPHA);
     this.ghost.img.destroy();
     this.ghost.tiles.destroy();
     this.ghost = null;

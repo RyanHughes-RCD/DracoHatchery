@@ -3,6 +3,7 @@
 import buildingsJson from "../data/buildings.json";
 import decorationArtJson from "../data/generated/decoration-art.json";
 import buildingArtJson from "../data/generated/building-art.json";
+import decorationShadowsJson from "../data/generated/decoration-shadows.json";
 import type { GameData } from "./data";
 import { item } from "./items";
 import { islandDef, ISLANDS, neighbours, type IslandMap } from "./map";
@@ -98,7 +99,19 @@ export function buildingArt(id: string, level?: number): string {
   return SHEET_BUILDINGS.has(name) ? `generated/buildings/${name}.png` : `art/buildings/${name}.png`;
 }
 
+/** The shadow a building's art casts (made by scripts/build-buildings.mjs), if it has drawn art. */
+export function buildingShadowArt(id: string, level?: number): string | null {
+  const name = level === undefined ? id : level === 0 ? "lot" : `${id}_${level}`;
+  return SHEET_BUILDINGS.has(name) ? `generated/buildings/${name}_shadow.png` : null;
+}
+
 /** Image for a decoration: drawn art from assets-source/decorations, else the placeholder. */
+/** The shadow an upright decoration casts (made by scripts/build-decorations.mjs). */
+const DECORATION_SHADOWS = new Set<string>(decorationShadowsJson);
+export function decorationShadowArt(id: string): string | null {
+  return DECORATION_SHADOWS.has(id) ? `generated/decorations/${id}_shadow.png` : null;
+}
+
 export function decorationArt(id: string): string {
   return SHEET_DECORATIONS.has(id) ? `generated/decorations/${id}.png` : `art/decorations/${id}.png`;
 }

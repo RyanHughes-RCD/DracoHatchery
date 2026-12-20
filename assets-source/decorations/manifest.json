@@ -1,5 +1,6 @@
 {
-  "_readme": "Decoration art, one <id>.png per decoration in src/data/buildings.json, drawn at the islands pixel density with PixelLab (create_1_direction_object).  `stand` lists pieces that stand on the middle of their tile (trees, posts); the rest fill their tile, with their lowest pixel on its front corner. extras/ holds unused bonus pieces from the same generations, kept for future decorations.",
+  "_readme": "Decoration art, one <id>.png per decoration in src/data/buildings.json, drawn at the islands pixel density with PixelLab (create_1_direction_object).  `stand` lists pieces that stand on the middle of their tile (trees, posts); the rest fill their tile, with their lowest pixel on its front corner. Every piece casts a shadow (scripts/lib/shadow.mjs) except those in `flat`, which lie on the ground. extras/ holds unused bonus pieces from the same generations, kept for future decorations.",
+  "flat": ["pond", "flower_bed", "stone_path"],
   "stand": [
     "cherry_blossom",
     "weeping_cherry",

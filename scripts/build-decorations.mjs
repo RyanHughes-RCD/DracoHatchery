@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 import { ROOT, SOURCE, GEN_DATA, GEN_PUBLIC, fail, readPng, writePng, writeJson } from "./lib/common.mjs";
+import { castShadow } from "./lib/shadow.mjs";
 
 const SCALE = 2;
 const TILE_HALF_H = 16; // world pixels from a tile's middle down to its front corner
@@ -15,9 +16,11 @@ const dir = path.join(SOURCE, "decorations");
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
 const decorations = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "buildings.json"), "utf8")).decorations;
 const stand = new Set(manifest.stand);
+const flat = new Set(manifest.flat ?? []);
 const outDir = path.join(GEN_PUBLIC, "decorations");
 fs.rmSync(outDir, { recursive: true, force: true });
 const done = [];
+const shadows = [];
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort()) {
   const id = file.slice(0, -4);
   if (!decorations[id]) fail(`assets-source/decorations/${file} doesn't name a decoration in buildings.json`);
@@ -44,9 +47,15 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort())
       img.data.copy(out.data, (y * w + x) * 4, (sy * img.width + sx) * 4, (sy * img.width + sx) * 4 + 4);
     }
   writePng(path.join(outDir, file), out);
+  // Everything casts a shadow except the pieces that lie flat on the ground (manifest "flat").
+  if (!flat.has(id)) {
+    writePng(path.join(outDir, `${id}_shadow.png`), castShadow(img, minX, maxX, minY, maxY, anchor, half, SCALE));
+    shadows.push(id);
+  }
   done.push(id);
 }
 for (const id of Object.keys(decorations)) if (!done.includes(id)) console.warn(`[build] decorations: ${id} has no art, using the placeholder`);
-for (const id of manifest.stand) if (!decorations[id]) fail(`assets-source/decorations/manifest.json names "${id}", which isn't a decoration`);
+for (const id of [...manifest.stand, ...(manifest.flat ?? [])]) if (!decorations[id]) fail(`assets-source/decorations/manifest.json names "${id}", which isn't a decoration`);
 writeJson(path.join(GEN_DATA, "decoration-art.json"), done);
-console.log(`[build] decorations: ${done.length} images`);
+writeJson(path.join(GEN_DATA, "decoration-shadows.json"), shadows);
+console.log(`[build] decorations: ${done.length} images, ${shadows.length} with shadows`);

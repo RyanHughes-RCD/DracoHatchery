@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 import { ROOT, SOURCE, GEN_DATA, GEN_PUBLIC, fail, readPng, writePng, writeJson } from "./lib/common.mjs";
+import { castShadow } from "./lib/shadow.mjs";
 
 const SCALE = 2;
 const dir = path.join(SOURCE, "buildings", "art");
@@ -48,6 +49,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort())
       bare.data.copy(out.data, (y * w + x) * 4, (sy * img.width + sx) * 4, (sy * img.width + sx) * 4 + 4);
     }
   writePng(path.join(outDir, file), out);
+  writePng(path.join(outDir, `${name}_shadow.png`), castShadow(bare, minX, maxX, minY, maxY, anchor, half, SCALE));
   done.push(name);
 }
 for (const [id, b] of Object.entries(buildings))
