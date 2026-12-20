@@ -41,6 +41,9 @@ export class WorldScene extends Phaser.Scene {
   private builtKey = "";
   private buildingSprites = new Map<string, Phaser.GameObjects.Image>();
   private buildingShadows = new Map<string, Phaser.GameObjects.Image>();
+  /** Time-of-day light: a colour filter over the whole world, off in full daylight. */
+  private lightFx: Phaser.FX.ColorMatrix | null = null;
+  private light: [number, number, number] = [1, 1, 1];
   private decorShadows = new Map<number, Phaser.GameObjects.Image>();
   private decorSprites = new Map<number, Phaser.GameObjects.Image>();
   private signs = new Map<string, Phaser.GameObjects.Container>();
@@ -109,6 +112,8 @@ export class WorldScene extends Phaser.Scene {
     const home = islandDef("home");
     cam.centerOn(home.centre[0], home.centre[1]);
     this.clouds();
+    this.lightFx = cam.postFX.addColorMatrix();
+    this.applyLight();
 
     new CameraGestures(this, {
       minZoom,
@@ -188,6 +193,21 @@ export class WorldScene extends Phaser.Scene {
     }
     this.objectsKey = "";
     this.syncObjects();
+  }
+
+  /** Tints the whole world: [1, 1, 1] is daylight, lower and bluer for dusk and night. */
+  setLight(light: [number, number, number]): void {
+    this.light = light;
+    this.applyLight();
+  }
+
+  private applyLight(): void {
+    const fx = this.lightFx;
+    if (!fx) return;
+    const [r, g, b] = this.light;
+    fx.active = Math.abs(r - 1) + Math.abs(g - 1) + Math.abs(b - 1) > 0.01;
+    // Multiplies colour only: alpha (and with it the see-through sky) is left alone.
+    fx.set([r, 0, 0, 0, 0, 0, g, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 1, 0]);
   }
 
   /** Slow clouds drifting behind the islands. */

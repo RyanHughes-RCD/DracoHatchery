@@ -13,6 +13,7 @@ import { levelOf } from "./core/buildings";
 import { h, toast } from "./ui/dom";
 import { WorldScene } from "./world/WorldScene";
 import { Tutorial } from "./ui/tutorial";
+import { startSky } from "./ui/sky";
 import { sfx, sound } from "./game/sound";
 
 blockBrowserGestures();
@@ -63,6 +64,7 @@ const game = new Phaser.Game({
   scene: [world],
 });
 game.registry.set("dpr", dpr);
+startSky((light) => world.setLight(light));
 window.addEventListener("resize", () => {
   const s = size();
   game.scale.resize(s.w, s.h);
