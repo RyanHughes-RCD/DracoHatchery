@@ -59,25 +59,25 @@
         },
         {
           "item": "honeycomb",
-          "weight": 12,
+          "weight": 6,
           "min": 1,
           "max": 2
         },
         {
           "item": "moonpetal",
-          "weight": 10,
+          "weight": 5,
           "min": 1,
           "max": 2
         },
         {
           "item": "glow_moss",
-          "weight": 10,
+          "weight": 5,
           "min": 1,
           "max": 2
         },
         {
           "item": "spider_silk",
-          "weight": 5,
+          "weight": 2,
           "min": 1,
           "max": 1
         }

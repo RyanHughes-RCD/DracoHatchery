@@ -83,6 +83,12 @@ export function isComplete(e: Expedition, now: number): boolean {
   return now >= endAt(e);
 }
 
+/** How much a trip's length scales a rarity's weight: short trips find few rare things. */
+export function lengthRarity(lengthId: string, rarity: Rarity, balance: Balance): number {
+  const length = balance.expeditions.lengths.find((l) => l.id === lengthId);
+  return (length?.rarity as Partial<Record<Rarity, number>> | undefined)?.[rarity] ?? 1;
+}
+
 /** How much more often a rarity turns up for a party this strong. Levels off for very strong parties. */
 export function rarityMultiplier(power: number, rarity: Rarity, balance: Balance): number {
   const cfg = balance.expeditions;
@@ -175,7 +181,10 @@ export function resolveEncounters(e: Expedition, balance: Balance): Encounter[] 
     const outcome: Outcome = r < chance * cfg.greatShare ? "great" : r < chance ? "good" : "poor";
     const loot: Record<string, number> = {};
     const rolls = cfg.lootRolls[outcome];
-    const weights = type.loot.map((l) => l.weight * rarityMultiplier(power, item(l.item).rarity as Rarity, balance));
+    const weights = type.loot.map((l) => {
+      const rarity = item(l.item).rarity as Rarity;
+      return l.weight * rarityMultiplier(power, rarity, balance) * lengthRarity(e.lengthId, rarity, balance);
+    });
     for (let k = 0; k < rolls; k++) {
       const entry = rng.weighted(type.loot, weights);
       const qty = entry.min + rng.int(entry.max - entry.min + 1);

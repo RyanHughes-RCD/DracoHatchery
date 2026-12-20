@@ -11,6 +11,7 @@ import {
   startExpedition,
   totalLoot,
   type Expedition,
+  lengthRarity,
   rarityMultiplier,
 } from "../src/core/expeditions";
 import { feed, FeedError } from "../src/core/feeding";
@@ -66,6 +67,16 @@ describe("expeditions", () => {
     expect(m(40)).toBeGreaterThan(m(20));
     expect(m(250)).toBeGreaterThan(m(100));
     expect(m(250)).toBeLessThan(1 + B.expeditions.rarityBoost.epic * B.expeditions.rarityMaxBonus);
+  });
+
+  it("short trips rarely find rare things; longer trips find them more", () => {
+    expect(lengthRarity("short", "common", B)).toBe(1);
+    const order = B.expeditions.lengths.map((l) => l.id);
+    for (const r of ["uncommon", "rare", "epic"] as const) {
+      const scale = order.map((id) => lengthRarity(id, r, B));
+      for (let i = 1; i < scale.length; i++) expect(scale[i]).toBeGreaterThan(scale[i - 1]);
+    }
+    expect(lengthRarity("short", "rare", B)).toBeLessThan(lengthRarity("short", "uncommon", B));
   });
 
   it("is deterministic: the same seed and party give the same log and loot", () => {

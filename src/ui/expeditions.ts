@@ -10,6 +10,7 @@ import {
   expeditionType,
   firstEncounterChance,
   isComplete,
+  lengthRarity,
   partyPower,
   resolveEncounters,
   startExpedition,
@@ -36,6 +37,12 @@ function minutes(store: Store, encounters: number): string {
 }
 
 const RARITY_ORDER: Rarity[] = ["common", "uncommon", "rare", "epic"];
+
+/** How a trip's length affects rare finds, in words. */
+function rareFindsText(store: Store, lengthId: string): string {
+  const r = lengthRarity(lengthId, "rare", store.data.balance);
+  return r < 0.15 ? "Mostly common finds." : r < 0.3 ? "Rare finds are unlikely." : r < 0.6 ? "Rare finds turn up now and then." : r < 1 ? "A good chance of rare finds." : "The best odds of rare and epic finds.";
+}
 
 /** An expedition type's loot, commonest first. */
 function lootOf(typeId: string): string[] {
@@ -199,7 +206,7 @@ function openPlanner(store: Store, typeId: string): void {
       lootStrip(store, t.id, 32),
       h("h3", {}, "How long?"),
       lengths,
-      h("p", { class: "hint" }, `${length.encounters} encounters, one every ${cfg.encounterMinutes} minutes.`),
+      h("p", { class: "hint" }, `${length.encounters} encounters, one every ${cfg.encounterMinutes} minutes. ${rareFindsText(store, length.id)}`),
       h("h3", {}, `Who's going? (up to ${gate.maxParty})`),
       h("div", { class: "stack tight" }, ...rows),
       h(
