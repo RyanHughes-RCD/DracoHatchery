@@ -306,6 +306,7 @@ input[type="text"] {
 .mini-portrait { background: var(--paper-2); border-radius: 8px; }
 
 .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.segmented.two { grid-template-columns: repeat(2, 1fr); }
 .segmented button {
   min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--paper); border: 3px solid var(--row-line); border-radius: 12px; font-size: 16px;

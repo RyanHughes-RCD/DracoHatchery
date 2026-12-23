@@ -65,7 +65,7 @@ export function renameDragon(state: GameState, dragonId: number, name: string, b
   const clean = name.replace(/\s+/g, " ").trim();
   if (!clean) throw new FeedError("Names can't be empty.");
   if (clean.length > balance.stats.nameMaxLength) throw new FeedError(`Names can be at most ${balance.stats.nameMaxLength} letters.`);
-  const d = state.dragons.find((x) => x.id === dragonId);
+  const d = state.dragons.find((x) => x.id === dragonId) ?? state.storage.find((x) => x.id === dragonId);
   if (!d) throw new FeedError("That dragon isn't here.");
   d.name = clean;
   return clean;

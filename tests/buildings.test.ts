@@ -28,7 +28,7 @@ import { startExpedition } from "../src/core/expeditions";
 import { isItem, item } from "../src/core/items";
 import { IslandMap, islandDef, ISLANDS } from "../src/core/map";
 import { migrate } from "../src/core/save";
-import { newGame } from "../src/core/state";
+import { newGame, SAVE_VERSION } from "../src/core/state";
 
 const B = DATA.balance;
 
@@ -233,7 +233,7 @@ describe("placing buildings", () => {
     v.buildings = { ...(v.buildings as object), woodcutting: 1, smelter: 0 };
     v.builds = [{ id: 1, kind: "building", building: "cookery", toLevel: 1, startAt: 0, doneAt: 10 }];
     const out = migrate(v);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     const home = islandDef("home").anchor;
     expect(out.buildingSpots.woodcutting).toEqual([home[0] - 4, home[1] + 3]);
     expect(out.buildingSpots.cookery).toEqual([home[0] + 4, home[1]]);
@@ -317,7 +317,7 @@ describe("passive gold", () => {
     v.version = 4;
     v.savedAt = 1234;
     const out = migrate(v);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.goldAccruedAt).toBe(1234);
     expect(levelOf(out, "storehouse")).toBe(0);
     expect(out.builds).toEqual([]);
@@ -334,7 +334,7 @@ describe("passive gold", () => {
       { id: 2, kind: "building", building: "nest", toLevel: 2, startAt: 0, doneAt: 10 },
     ];
     const out = migrate(v);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.islands).toEqual(["home", "mossy_islet"]);
     expect("clearedPlots" in out).toBe(false);
     expect(out.decorations[0].tile).toBeNull();

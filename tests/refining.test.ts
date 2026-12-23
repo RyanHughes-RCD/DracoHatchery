@@ -15,7 +15,7 @@ import {
   STATION_IDS,
 } from "../src/core/refining";
 import { migrate } from "../src/core/save";
-import { newGame } from "../src/core/state";
+import { newGame, SAVE_VERSION } from "../src/core/state";
 
 const RAW = ["wood", "ore", "gem", "fish", "meat", "hide", "bone", "forage"];
 const find = (input: string) => RECIPES.find((r) => input in r.inputs)!;
@@ -142,7 +142,7 @@ describe("v6 save migration", () => {
     v.version = 5;
     v.inventory = { pine_log: 4, river_fish: 2, river_shell: 9, copper_ore: 3, amethyst: 1, wild_berries: 5 };
     const out = migrate(v);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.inventory).toEqual({ greenwood_log: 4, bluegill: 2, copper_ore: 3, rough_amethyst: 1, wild_berries: 5 });
     expect(out.refining).toEqual([]);
     expect(out.nextRefineId).toBe(1);

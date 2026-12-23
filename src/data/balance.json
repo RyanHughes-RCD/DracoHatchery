@@ -149,6 +149,15 @@
   "save": {
     "autosaveDebounceMs": 400
   },
+  "storage": {
+    "_readme": "Dragons in storage rest out of sight: they don't live on an island, earn gold, breed, explore or eat, and don't count towards the Dragon Nest's limit. capacity is how many storage holds. Taking one out needs room in the nest.",
+    "capacity": 100
+  },
+  "shop": {
+    "_readme": "The shop sells generation-0 eggs of any element you've discovered, for eggBase + eggPerTier x the element's tier gold. They need a free Hatchery slot and room in the nest like laid eggs, and hatch in breeding.hatchMinutesRepeat (scaled by the Hatchery's speed).",
+    "eggBase": 40,
+    "eggPerTier": 40
+  },
   "selling": {
     "_readme": "Selling a dragon banks base + perTier x its element's tier + perStatPoint x its stats' total + perGeneration x its generation gold (rounded), if the Storehouse has room. Dragons out on an expedition can't be sold, and you always keep at least keepAtLeast dragons.",
     "base": 10,

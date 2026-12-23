@@ -3,7 +3,7 @@ import { DATA } from "../src/core/data";
 import { feed, FeedError, nutritionFor, renameDragon, xpToNext } from "../src/core/feeding";
 import { ITEMS } from "../src/core/items";
 import { migrate } from "../src/core/save";
-import { newGame } from "../src/core/state";
+import { newGame, SAVE_VERSION } from "../src/core/state";
 
 const B = DATA.balance;
 
@@ -86,7 +86,7 @@ describe("save migration from v1", () => {
     delete v1.eggs;
     delete v1.expeditions;
     const out = migrate(v1);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.refining).toEqual([]);
     expect(out.expeditions).toEqual([]);
     expect(out.eggs).toEqual([]);

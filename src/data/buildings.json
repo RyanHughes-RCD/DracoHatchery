@@ -175,7 +175,7 @@
         null,
         {
           "effects": {
-            "maxDragons": 12,
+            "maxDragons": 20,
             "goldPerHour": 20
           }
         },
@@ -190,7 +190,7 @@
           },
           "minutes": 20,
           "effects": {
-            "maxDragons": 20,
+            "maxDragons": 35,
             "goldPerHour": 35
           }
         },
@@ -205,7 +205,7 @@
           },
           "minutes": 90,
           "effects": {
-            "maxDragons": 30,
+            "maxDragons": 60,
             "goldPerHour": 55
           }
         }

@@ -9,7 +9,7 @@ import type { RefineJob } from "./refining";
 import { START_ISLANDS } from "./map";
 import { Rng, randomSeed } from "./rng";
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export interface GameState {
   version: number;
@@ -23,6 +23,8 @@ export interface GameState {
   gold: number;
   inventory: Record<string, number>;
   dragons: Dragon[];
+  /** Dragons put away in storage: off the islands, out of the nest's count. */
+  storage: Dragon[];
   nextDragonId: number;
   discovered: string[];
   expeditions: Expedition[];
@@ -66,6 +68,7 @@ export function newGame(data: GameData, now: number, seed = randomSeed()): GameS
     gold: data.balance.start.gold,
     inventory: { ...data.balance.start.inventory },
     dragons,
+    storage: [],
     nextDragonId: dragons.length + 1,
     discovered: [...new Set(dragons.map((d) => d.element))],
     expeditions: [],

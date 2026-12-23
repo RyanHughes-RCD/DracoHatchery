@@ -80,6 +80,8 @@ export const migrations: Record<number, (save: AnySave) => AnySave> = {
     }
     return { ...s, version: 11, buildingSpots: spots };
   },
+  // v12: dragons can be put in storage.
+  11: (s) => ({ ...s, version: 12, storage: [] }),
   8: (s) => ({ ...s, version: 9, foundItems: Object.keys((s.inventory as Record<string, number>) ?? {}).filter((id) => ((s.inventory as Record<string, number>)[id] ?? 0) > 0) }),
 };
 
@@ -176,7 +178,7 @@ function validate(s: AnySave): void {
   ];
   for (const [k, t] of need) if (typeof s[k] !== t) throw new SaveError(`Save is missing "${k}".`);
   if (!s.buildingSpots || typeof s.buildingSpots !== "object") throw new SaveError('Save is missing "buildingSpots".');
-  for (const k of ["dragons", "discovered", "islands", "expeditions", "eggs", "builds", "decorations", "refining"]) {
+  for (const k of ["dragons", "storage", "discovered", "islands", "expeditions", "eggs", "builds", "decorations", "refining"]) {
     if (!Array.isArray(s[k])) throw new SaveError(`Save is missing "${k}".`);
   }
 }

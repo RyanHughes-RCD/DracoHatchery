@@ -1,4 +1,4 @@
-// Dragon details: radar chart, stats with feeding progress, feeding, renaming.
+// Dragon details: radar chart, stats with feeding progress, feeding, renaming, storage and selling.
 import type { StatName } from "../core/data";
 import type { Dragon } from "../core/dragons";
 import { feed, FeedError, nutritionFor, renameDragon, xpToNext } from "../core/feeding";
@@ -6,6 +6,7 @@ import { moodNotes } from "../core/habitats";
 import { FOODS, item, itemIcon } from "../core/items";
 import type { Store } from "../game/store";
 import { confirmSheet, h, openSheet, toast } from "./dom";
+import { retrieveBlocker, retrieveDragon, storeBlocker, storeDragon, StorageError } from "../core/storage";
 import { sellBlocker, sellDragon, SellError, sellPrice } from "../core/selling";
 import { sfx } from "../game/sound";
 import { radarChart, radarScale } from "./radar";
@@ -21,9 +22,12 @@ export function openDragonSheet(store: Store, dragonId: number): void {
   let unsubscribe = () => {};
   const close = openSheet("Dragon", [content], () => unsubscribe());
 
+  const findDragon = () => store.state.dragons.find((x) => x.id === dragonId) ?? store.state.storage.find((x) => x.id === dragonId);
+
   const render = () => {
-    const d = store.state.dragons.find((x) => x.id === dragonId);
+    const d = findDragon();
     if (!d) return close.back(); // sold: back to the flock if that's where we came from
+    const stored = store.state.storage.includes(d);
     const b = store.data.balance;
     const el = store.elements.get(d.element);
     const scroller = content.closest(".body");
@@ -84,14 +88,28 @@ export function openDragonSheet(store: Store, dragonId: number): void {
             }),
           );
 
+    const storeBlock = stored ? retrieveBlocker(store.state, dragonId) : storeBlocker(store.state, dragonId, store.now(), b);
     content.replaceChildren(
       header,
-      moodBox(store, d) ?? "",
+      stored ? h("div", { class: "mood-box" }, h("strong", {}, "In storage."), " Resting out of sight: no gold, breeding or expeditions until you take it out.") : (moodBox(store, d) ?? ""),
       h("div", { class: "radar-wrap" }, chart),
       h("div", { class: "stat-list" }, ...rows),
-      h("h3", { class: "feed-title" }, `Feed ${statLabel(selected)}`),
-      h("p", { class: "hint" }, `${d.statXp[selected]} / ${xpToNext(d.stats[selected], b)} XP to the next point. Tap a stat above to choose what to train.`),
-      feedList,
+      ...(stored
+        ? []
+        : [
+            h("h3", { class: "feed-title" }, `Feed ${statLabel(selected)}`),
+            h("p", { class: "hint" }, `${d.statXp[selected]} / ${xpToNext(d.stats[selected], b)} XP to the next point. Tap a stat above to choose what to train.`),
+            feedList,
+          ]),
+      h("h3", {}, "Storage"),
+      h(
+        "p",
+        { class: "hint" },
+        stored
+          ? (storeBlock ?? `Bring ${d.name} back to the islands. It needs room in the Dragon Nest.`)
+          : (storeBlock ?? `Put ${d.name} away to free room in the nest without losing it. Storage holds ${b.storage.capacity} (${store.state.storage.length} used).`),
+      ),
+      h("div", { class: "row" }, h("button", { class: `btn ${storeBlock ? "secondary" : ""}`, onclick: () => toggleStorage(stored) }, stored ? "Take out of storage" : "Put in storage")),
       h("h3", {}, "Sell"),
       h("p", { class: "hint" }, `${d.name} would fetch ${sellPrice(d, b)} gold. Selling can't be undone.`),
       h("div", { class: "row sell-row" }, h("button", { class: "btn danger", onclick: () => sell() }, `Sell for ${sellPrice(d, b)} gold`)),
@@ -115,8 +133,20 @@ export function openDragonSheet(store: Store, dragonId: number): void {
     else toast(`${item(itemId).name}: yum!`, "info", 1200);
   };
 
+  const toggleStorage = (stored: boolean) => {
+    const b = store.data.balance;
+    const name = findDragon()?.name ?? "";
+    try {
+      store.update((s) => (stored ? retrieveDragon(s, dragonId, store.now(), b) : storeDragon(s, dragonId, store.now(), b)));
+    } catch (e) {
+      if (e instanceof StorageError) return toast(e.message, "error");
+      throw e;
+    }
+    toast(stored ? `${name} is back on the islands.` : `${name} is resting in storage.`);
+  };
+
   const sell = async () => {
-    const d = store.state.dragons.find((x) => x.id === dragonId);
+    const d = findDragon();
     if (!d) return;
     const b = store.data.balance;
     const why = sellBlocker(store.state, dragonId, store.now(), b);
@@ -134,7 +164,7 @@ export function openDragonSheet(store: Store, dragonId: number): void {
   };
 
   const rename = () => {
-    const d = store.state.dragons.find((x) => x.id === dragonId);
+    const d = findDragon();
     if (!d) return;
     const input = h("input", { type: "text", value: d.name, maxlength: store.data.balance.stats.nameMaxLength, "aria-label": "Dragon name", autocomplete: "off", enterkeyhint: "done" }) as HTMLInputElement;
     const save = () => {

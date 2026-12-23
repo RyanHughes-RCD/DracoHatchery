@@ -133,7 +133,7 @@ export function breed(
     const avg = (a.stats[s] + b.stats[s]) / 2;
     stats[s] = Math.min(maxPerStat, Math.max(minPerStat, Math.round(cfg.inheritShare * avg + (1 - cfg.inheritShare) * fresh[s])));
   }
-  const taken = new Set(state.dragons.map((d) => d.name));
+  const taken = new Set([...state.dragons, ...state.storage].map((d) => d.name));
   const free = DRAGON_NAMES.filter((n) => !taken.has(n));
   const egg: Egg = {
     id: state.nextEggId++,

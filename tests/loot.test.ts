@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DATA } from "../src/core/data";
 import { migrate } from "../src/core/save";
-import { newGame } from "../src/core/state";
+import { newGame, SAVE_VERSION } from "../src/core/state";
 
 describe("found loot", () => {
   it("a new game has found nothing", () => {
@@ -13,7 +13,7 @@ describe("found loot", () => {
     s.version = 8;
     s.inventory = { acorn: 3, venison: 0 };
     const out = migrate(s);
-    expect(out.version).toBe(11);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.foundItems).toEqual(["acorn"]);
   });
 });

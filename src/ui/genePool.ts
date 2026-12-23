@@ -16,7 +16,8 @@ import {
 import { dragonsAway } from "../core/expeditions";
 import { randomSeed } from "../core/rng";
 import type { Store } from "../game/store";
-import { h, toast } from "./dom";
+import { h, navigate, toast } from "./dom";
+import { openShop } from "./shop";
 import { portrait } from "./expeditions";
 import { clockTime, liveSheet, until } from "./live";
 import { sfx } from "../game/sound";
@@ -176,7 +177,7 @@ export function openGenePool(store: Store): void {
     }
 
     content.replaceChildren(
-      nestSection(store, now),
+      nestSection(store, now, _close),
       h("h3", { class: "section-title" }, "Breed"),
       h("div", { class: "pair" }, slot(0), h("span", { class: "pair-plus", "aria-hidden": "true" }, "+"), slot(1)),
       ...(picker ? [picker] : []),
@@ -186,7 +187,7 @@ export function openGenePool(store: Store): void {
   });
 }
 
-function nestSection(store: Store, now: number): HTMLElement {
+function nestSection(store: Store, now: number, close: () => void): HTMLElement {
   const eggs = store.state.eggs;
   const rows = eggs.map((egg) => {
     const ready = isEggReady(egg, now);
@@ -215,6 +216,7 @@ function nestSection(store: Store, now: number): HTMLElement {
     { class: "stack tight" },
     h("h3", { class: "section-title" }, `Hatchery · ${eggs.length} of ${effects(store.state).maxEggs} eggs`),
     ...(rows.length ? rows : [h("p", { class: "hint" }, "No eggs yet. Pair two dragons below to lay one.")]),
+    h("button", { class: "btn secondary", onclick: () => navigate(close, () => openGenePool(store), () => openShop(store)) }, "Buy eggs in the shop"),
   );
 }
 

@@ -4,7 +4,8 @@ import { exportText, importText } from "../core/save";
 import type { Store } from "../game/store";
 import { openBag } from "./bag";
 import { openBook } from "./book";
-import { confirmSheet, h, onLongPress, openSheet, toast } from "./dom";
+import { confirmSheet, h, navigate, onLongPress, openSheet, toast } from "./dom";
+import { openShop } from "./shop";
 import { openDragonSheet } from "./dragonSheet";
 import { openFlock } from "./flock";
 import { openExpeditions } from "./expeditions";
@@ -196,7 +197,14 @@ export class Hud {
         "div",
         {},
         h("h3", {}, "Your hatchery"),
-        h("p", {}, `${s.dragons.length} dragons${s.eggs.length ? ` and ${s.eggs.length} egg${s.eggs.length > 1 ? "s" : ""}` : ""} · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
+        h("p", {}, `${s.dragons.length} dragons${s.storage.length ? ` (+${s.storage.length} in storage)` : ""}${s.eggs.length ? ` and ${s.eggs.length} egg${s.eggs.length > 1 ? "s" : ""}` : ""} · ${s.discovered.length} of ${this.store.elements.list.length} elements discovered`),
+      ),
+      h(
+        "div",
+        {},
+        h("h3", {}, "Shop"),
+        h("p", {}, "Buy generation-0 eggs of any element you've discovered."),
+        h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn", onclick: () => navigate(closeMenu, () => this.openMenu(), () => openShop(this.store)) }, "Open the shop")),
       ),
       h("div", {}, h("h3", {}, "Sound"), h("div", { class: "row", style: "margin-top:8px" }, soundToggle("Sound effects", "sfx"), sound.hasMusic ? soundToggle("Music", "music") : null)),
       h(
